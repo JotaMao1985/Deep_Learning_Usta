@@ -244,6 +244,12 @@
             vertical-align: top;
         }
 
+        /* Tablas en teléfono: menos relleno y letra algo menor para que tres columnas quepan sin desplazamiento lateral. */
+        @media (max-width: 480px) {
+            .prose-usta table { font-size: 0.82rem; }
+            .prose-usta th, .prose-usta td { padding: 0.45rem 0.4rem; }
+        }
+
         /* Ecuación destacada */
         .eq-block {
             background: #FAF8FF;
@@ -625,11 +631,14 @@
         const Timeline = ({ eventos }) => (
             <div className="relative border-l-2 border-primary/30 ml-3 my-6 space-y-5">
                 {eventos.map((e, i) => (
-                    <div key={i} className="ml-6 relative">
-                        <span className="absolute left-[-1.95rem] top-1 w-4 h-4 rounded-full usta-gradient border-2 border-white shadow"></span>
-                        <span className="text-sm font-extrabold text-secondary">{e.year}</span>
-                        <p className="text-sm text-gray-700 mt-0.5">{e.text}</p>
-                    </div>
+                    <React.Fragment key={i}>
+                        {e.ola && <div className="ml-6 text-xs font-extrabold uppercase tracking-wide text-primary bg-primary/10 rounded px-2 py-1 block w-fit">{e.ola}</div>}
+                        <div className="ml-6 relative">
+                            <span className="absolute left-[-1.95rem] w-4 h-4 rounded-full usta-gradient border-2 border-white shadow" style={{ top: '0.25rem' }}></span>
+                            <span className="text-sm font-extrabold text-secondary">{e.year}</span>
+                            <p className="text-sm text-gray-700 mt-0.5">{e.text}</p>
+                        </div>
+                    </React.Fragment>
                 ))}
             </div>
         );
@@ -774,6 +783,9 @@
                     </div>
                     {checked && (
                         <div className="mt-3 text-[0.9rem] text-gray-700 bg-bg rounded-lg p-3 border-l-4 animate-fade-in" style={{ borderColor: '#FDB913' }}>
+                            {sel.filter(i => !opciones[i].correcta && opciones[i].justificacion).map(i => (
+                                <p key={i} className="mb-2"><strong>Sobre la opción {String.fromCharCode(97 + i)}: </strong>{opciones[i].justificacion}</p>
+                            ))}
                             <strong>Explicación: </strong>
                             {opciones.find(o => o.correcta)?.justificacion ||
                                 opciones.filter(o => o.correcta).map(o => o.justificacion).filter(Boolean).join(' ')}
@@ -853,6 +865,9 @@
                                     );
                                 })}
                             </div>
+                            {enviado && (resp[qi] || []).filter(oi => !q.opciones[oi].correcta && q.opciones[oi].nota).map(oi => (
+                                <p key={oi} className="text-xs text-red-800 mt-1.5 ml-1"><strong>Sobre la opción {String.fromCharCode(97 + oi)}:</strong> {q.opciones[oi].nota}</p>
+                            ))}
                             {enviado && q.justificacion && (
                                 <p className="text-xs text-gray-600 mt-1.5 ml-1 italic">{q.justificacion}</p>
                             )}
@@ -1096,6 +1111,11 @@
         const REFS = {
             goodfellow2016deep: { a: 'Goodfellow et al.', y: '2016', u: 'https://www.deeplearningbook.org', r: [['Goodfellow, I., Bengio, Y. y Courville, A. (2016). ', 0], ['Deep learning', 1], ['. ', 0], ['MIT Press.', 0]] },
             zhang2023dive: { a: 'Zhang et al.', y: '2023', u: 'https://d2l.ai/', r: [['Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. (2023). ', 0], ['Dive into deep learning', 1], ['. ', 0], ['Cambridge University Press.', 0]] },
+            castrilloncuervo2018tecnicas: { a: 'Castrillón-Cuervo et al.', y: '2018', u: 'https://doi.org/10.38141/10778/69107', r: [['Castrillón-Cuervo, J. M., Sanz-Uribe, J. R. y Ramos-Giraldo, P. J. (2018). ', 0], ['Técnicas de visión artificial para la identificación de dos defectos del café lavado. ', 0], ['Revista Cenicafé', 1], [', ', 0], ['69', 1], ['(1)', 0], [', 83-90', 0], ['.', 0]] },
+            dnp2025conpes4144: { a: 'DNP', y: '2025', u: 'https://normograma.mintic.gov.co/mintic/compilacion/docs/conpes_dnp_4144_2025.htm', r: [['Departamento Nacional de Planeación. (2025). ', 0], ['Política Nacional de Inteligencia Artificial', 1], [' (4144)', 0], [' [Documento CONPES]. ', 0], ['Consejo Nacional de Política Económica y Social.', 0]] },
+            cepal2026ilia: { a: 'CEPAL y CENIA', y: '2026', u: 'https://indicelatam.cl/', r: [['Comisión Económica para América Latina y el Caribe y Centro Nacional de Inteligencia Artificial. (2026). ', 0], ['Índice Latinoamericano de Inteligencia Artificial (ILIA 2026)', 1], ['.', 0]] },
+            ins2026epimodelling: { a: 'INS', y: '2026', u: 'https://www.ins.gov.co/epi-modelling-hub/Paginas/convocatoria.html', r: [['Instituto Nacional de Salud. (2026). ', 0], ['EpiModelling Hub: primera convocatoria 2026', 1], ['.', 0]] },
+            ideam_deteccion: { a: 'IDEAM', y: 's. f.', u: 'https://www.ideam.gov.co/nuestra-entidad/ecosistemas-e-informacion-ambiental/sistema-monitoreo-bosques-carbono/deteccion-temprana-de-la-deforestacion', r: [['Instituto de Hidrología, Meteorología y Estudios Ambientales. (s. f.). ', 0], ['Detección temprana de la deforestación', 1], ['. ', 0], ['Sistema de Monitoreo de Bosques y Carbono.', 0]] },
             lecun2015deep: { a: 'LeCun et al.', y: '2015', u: 'https://doi.org/10.1038/nature14539', r: [['LeCun, Y., Bengio, Y. y Hinton, G. (2015). ', 0], ['Deep learning. ', 0], ['Nature', 1], [', ', 0], ['521', 1], ['(7553)', 0], [', 436–444', 0], ['.', 0]] },
             schmidhuber2015deep: { a: 'Schmidhuber', y: '2015', u: 'https://doi.org/10.1016/j.neunet.2014.09.003', r: [['Schmidhuber, J. (2015). ', 0], ['Deep learning in neural networks: An overview. ', 0], ['Neural Networks', 1], [', ', 0], ['61', 1], [', 85–117', 0], ['.', 0]] },
             mcculloch1943logical: { a: 'McCulloch y Pitts', y: '1943', u: 'https://doi.org/10.1007/BF02478259', r: [['McCulloch, W. S. y Pitts, W. (1943). ', 0], ['A logical calculus of the ideas immanent in nervous activity. ', 0], ['The Bulletin of Mathematical Biophysics', 1], [', ', 0], ['5', 1], ['(4)', 0], [', 115–133', 0], ['.', 0]] },
@@ -1313,8 +1333,9 @@ def caracteristicas_manuales(imagen):
     return np.array([largo_mm, pct_amarillo, manchas])
 
 # Deep Learning: la RED aprende sola las características desde el píxel crudo
-# capa1 -> bordes ; capa2 -> texturas ; capa3 -> partes ; capa4 -> defectos
-# El humano NO diseña nada: solo aporta miles de imágenes etiquetadas.`;
+# capa1 -> bordes ; capa2 -> motivos ; capa3 -> partes ; capa4 -> defectos
+# Las características no se diseñan a mano: la red las aprende de imágenes etiquetadas.
+# (La persona sigue eligiendo la arquitectura, los datos y las etiquetas.)`;
 
         /* Término con definición emergente (para conceptos aún no vistos) */
         const Termino = ({ children, def }) => {
@@ -1399,9 +1420,9 @@ def caracteristicas_manuales(imagen):
             const ref = useRef(null);
             const pts = [[0, 0], [0, 1], [1, 0], [1, 1]];
             const tablas = {
-                AND: { salidas: [0, 0, 0, 1], recta: (x) => 1.5 - x, sep: true, desc: 'Se activa (1) solo cuando AMBAS entradas valen 1.', eq: String.raw`\(x_1 + x_2 - 1.5 = 0\)`, wb: String.raw`\(\mathbf{w}=(1,1),\ b=-1.5\)` },
-                OR: { salidas: [0, 1, 1, 1], recta: (x) => 0.5 - x, sep: true, desc: 'Se activa (1) cuando AL MENOS UNA entrada vale 1.', eq: String.raw`\(x_1 + x_2 - 0.5 = 0\)`, wb: String.raw`\(\mathbf{w}=(1,1),\ b=-0.5\)` },
-                XOR: { salidas: [0, 1, 1, 0], recta: null, sep: false, desc: 'Se activa (1) cuando las entradas son DIFERENTES. Ninguna recta las separa.', eq: null, wb: null },
+                AND: { salidas: [0, 0, 0, 1], recta: (x) => 1.5 - x, sep: true, desc: 'La salida es 1 solo cuando ambas entradas valen 1.', eq: String.raw`\(x_1 + x_2 - 1{,}5 = 0\)`, wb: String.raw`\(\mathbf{w}=(1,1),\ b=-1{,}5\)` },
+                OR: { salidas: [0, 1, 1, 1], recta: (x) => 0.5 - x, sep: true, desc: 'La salida es 1 cuando al menos una entrada vale 1.', eq: String.raw`\(x_1 + x_2 - 0{,}5 = 0\)`, wb: String.raw`\(\mathbf{w}=(1,1),\ b=-0{,}5\)` },
+                XOR: { salidas: [0, 1, 1, 0], recta: null, sep: false, desc: 'La salida es 1 cuando las entradas son diferentes. Ninguna recta separa las salidas.', eq: null, wb: null },
             };
             const cfg = tablas[puerta];
             useTypeset(ref, [puerta]);
@@ -1415,13 +1436,14 @@ def caracteristicas_manuales(imagen):
                 ];
                 if (cfg.sep) {
                     const lx = [-0.3, 1.3];
-                    traces.push({ x: lx, y: lx.map(cfg.recta), mode: 'lines', name: 'Frontera del perceptrón', line: { color: '#ED1E79', width: 3, dash: 'dash' } });
+                    traces.push({ x: lx, y: lx.map(cfg.recta), mode: 'lines', name: 'Frontera', line: { color: '#ED1E79', width: 3, dash: 'dash' } });
                 }
                 return traces;
             }, () => ({
                 margin: { t: 10, r: 10, b: 40, l: 40 }, legend: { orientation: 'h', y: -0.2 },
-                xaxis: { title: 'Entrada x₁', range: [-0.35, 1.35], tick0: 0, dtick: 1, gridcolor: '#eee', zeroline: false },
-                yaxis: { title: 'Entrada x₂', range: [-0.35, 1.35], tick0: 0, dtick: 1, gridcolor: '#eee', zeroline: false },
+                // Escala 1:1: una unidad mide lo mismo en ambos ejes, para que la pendiente de la recta (−1) se vea a 45°.
+                xaxis: { title: 'Entrada x₁', range: [-0.35, 1.35], tick0: 0, dtick: 1, gridcolor: '#eee', zeroline: false, constrain: 'domain' },
+                yaxis: { title: 'Entrada x₂', range: [-0.35, 1.35], tick0: 0, dtick: 1, gridcolor: '#eee', zeroline: false, scaleanchor: 'x', scaleratio: 1, constrain: 'domain' },
                 font: { family: 'Montserrat', size: 11 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
                 annotations: cfg.sep ? [] : [{ x: 0.5, y: 0.5, text: '✗ ninguna recta separa los puntos', showarrow: false, font: { color: '#B91C1C', size: 12 } }]
             }), [puerta]);
@@ -1436,12 +1458,12 @@ def caracteristicas_manuales(imagen):
                             </button>
                         ))}
                     </div>
-                    <ChartFrame id="chart-compuertas" height="chart-h-360" fig="1.2" caption={`Compuerta ${puerta} sobre el plano de entradas. ${cfg.desc}`}
+                    <ChartFrame id="chart-compuertas" height="chart-h-360" fig="1.3" caption={`Compuerta ${puerta} sobre el plano de entradas, con los dos ejes a la misma escala. ${cfg.desc}`}
                         alt={`Gráfica de las cuatro combinaciones de entradas binarias (x₁, x₂) coloreadas según la salida de la compuerta ${puerta}${cfg.sep ? ', con la recta de frontera del perceptrón' : '; ninguna recta separa las salidas'}.`} />
                     <div key={puerta} className="text-[0.9rem] text-gray-700 bg-bg rounded-lg p-4 border-l-4" style={{ borderColor: '#3D008D' }}>
                         {cfg.sep
                             ? <span>Una sola neurona puede resolver <strong>{puerta}</strong>: existe una recta ({cfg.eq}) que separa las salidas 1 de las 0. Esa recta es exactamente su frontera de decisión, con {cfg.wb}.</span>
-                            : <span><strong>XOR no es linealmente separable:</strong> no existen pesos {String.raw`\(w_1, w_2\)`} ni sesgo {String.raw`\(b\)`} que tracen una única recta capaz de separar los puntos verdes de los blancos. Se necesita una <strong>capa oculta</strong> (un MLP), tema del Capítulo 2.</span>}
+                            : <span><strong>XOR no es linealmente separable:</strong> no existen pesos {String.raw`\(w_1, w_2\)`} ni sesgo {String.raw`\(b\)`} que tracen una única recta capaz de separar los puntos verdes de los blancos. Se necesita una <strong>capa oculta</strong> (un MLP): la Figura 2.3 del Capítulo 2 muestra cómo lo logran dos rectas.</span>}
                     </div>
                 </div>
             );
@@ -1453,23 +1475,23 @@ def caracteristicas_manuales(imagen):
             return (
             <div ref={ref} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4 overflow-x-auto">
                 {angosto ? (
-                <svg viewBox="0 0 320 392" className="w-full block mx-auto" style={SVG_MOVIL} role="img" aria-label="Diagrama de un perceptrón: tres entradas x1, x2, x3 con sus pesos w1, w2, w3 convergen en una neurona que suma, aplica el sesgo y produce una salida.">
-                    <title>Perceptrón: entradas ponderadas que se suman y producen una salida</title>
+                <svg viewBox="0 0 320 392" className="w-full block mx-auto" style={SVG_MOVIL} role="img" aria-label="Tres entradas x1, x2 y x3, con sus pesos w1, w2 y w3, llegan a una unidad que las suma y añade el sesgo b; el resultado, z, pasa por una de dos activaciones: un escalón, en el perceptrón, con salida 0 o 1, o una sigmoide, con salida entre 0 y 1. Rótulos de la analogía biológica: dendritas (entradas), núcleo (suma) y axón (salida).">
+                    <title>Perceptrón y neurona sigmoide: misma suma ponderada, distinta activación</title>
                     <text x="160" y="15" textAnchor="middle" fontSize="12" fill="#64748B" fontStyle="italic">dendritas (entradas)</text>
                     {[{ x: 70, l: 'x₁', w: { x: 98, y: 102, a: 'end' } }, { x: 160, l: 'x₂', w: { x: 168, y: 94, a: 'start' } }, { x: 250, l: 'x₃', w: { x: 222, y: 102, a: 'start' } }].map((n, i) => (
                         <g key={i}>
                             <line x1={n.x} y1="66" x2="160" y2="140" stroke="#ED1E79" strokeWidth="1.6" opacity="0.7" />
-                            <text x={n.w.x} y={n.w.y} textAnchor={n.w.a} fontSize="13" fill="#ED1E79">w{i + 1}</text>
+                            <text x={n.w.x} y={n.w.y} textAnchor={n.w.a} fontSize="13" fill="#ED1E79">{'w' + '₁₂₃'[i]}</text>
                             <circle cx={n.x} cy="46" r="20" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
                             <text x={n.x} y="52" textAnchor="middle" fontSize="15" fill="#3D008D" fontWeight="bold">{n.l}</text>
                         </g>
                     ))}
 
-                    {/* soma: suma ponderada + sesgo */}
+                    {/* núcleo: suma ponderada + sesgo */}
                     <circle cx="160" cy="140" r="34" fill="#001A4D" />
                     <text x="160" y="136" textAnchor="middle" fontSize="20" fill="#FDB913" fontWeight="bold">Σ</text>
                     <text x="160" y="156" textAnchor="middle" fontSize="13" fill="#fff">+ b</text>
-                    <text x="204" y="145" textAnchor="start" fontSize="12" fill="#64748B" fontStyle="italic">soma (suma)</text>
+                    <text x="204" y="145" textAnchor="start" fontSize="12" fill="#64748B" fontStyle="italic">núcleo (suma)</text>
 
                     {/* bifurcación hacia las dos activaciones */}
                     <line x1="160" y1="174" x2="160" y2="192" stroke="#64748B" strokeWidth="2" />
@@ -1481,40 +1503,43 @@ def caracteristicas_manuales(imagen):
                     <text x="82" y="234" textAnchor="middle" fontSize="12" fill="#B45309" fontWeight="bold">PERCEPTRÓN</text>
                     <line x1="24" y1="280" x2="140" y2="280" stroke="#cbd5e1" strokeWidth="1" />
                     <path d="M 24 277 L 82 277 L 82 246 L 140 246" fill="none" stroke="#B45309" strokeWidth="2.5" />
+                    <text x="147" y="284" textAnchor="middle" fontSize="11" fontStyle="italic" fill="#64748B">z</text>
                     <text x="82" y="299" textAnchor="middle" fontSize="12" fill="#92400e">escalón → 0 o 1</text>
 
                     <rect x="164" y="214" width="148" height="96" rx="10" fill="#F0FDF4" stroke="#15803D" strokeWidth="2" />
-                    <text x="238" y="234" textAnchor="middle" fontSize="12" fill="#15803D" fontWeight="bold">NEURONA MODERNA</text>
+                    <text x="238" y="234" textAnchor="middle" fontSize="12" fill="#15803D" fontWeight="bold">NEURONA SIGMOIDE</text>
                     <line x1="180" y1="280" x2="296" y2="280" stroke="#cbd5e1" strokeWidth="1" />
                     <path d="M 180 278 C 234 278, 242 246, 296 246" fill="none" stroke="#15803D" strokeWidth="2.5" />
-                    <text x="238" y="299" textAnchor="middle" fontSize="12" fill="#166534">activación suave</text>
+                    <text x="303" y="284" textAnchor="middle" fontSize="11" fontStyle="italic" fill="#64748B">z</text>
+                    <text x="238" y="299" textAnchor="middle" fontSize="12" fill="#166534">sigmoide → (0, 1)</text>
+                    <text x="168" y="187" textAnchor="start" fontSize="12" fontStyle="italic" fill="#64748B">z</text>
 
                     {/* salidas (axón) */}
                     <line x1="82" y1="310" x2="82" y2="330" stroke="#64748B" strokeWidth="2" />
                     <line x1="238" y1="310" x2="238" y2="330" stroke="#64748B" strokeWidth="2" />
-                    <text x="82" y="350" textAnchor="middle" fontSize="16" fill="#001A4D" fontWeight="bold">ŷ</text>
-                    <text x="238" y="350" textAnchor="middle" fontSize="16" fill="#001A4D" fontWeight="bold">ŷ</text>
+                    <text x="82" y="350" textAnchor="middle" fontSize="16" fill="#001A4D" fontWeight="bold">a</text>
+                    <text x="238" y="350" textAnchor="middle" fontSize="16" fill="#001A4D" fontWeight="bold">a</text>
                     <text x="160" y="380" textAnchor="middle" fontSize="12" fill="#64748B" fontStyle="italic">axón (salida)</text>
                 </svg>
                 ) : (
-                <svg viewBox="0 0 700 300" className="w-full" style={{ minWidth: 560 }} role="img" aria-label="Diagrama de un perceptrón: tres entradas x1, x2, x3 con sus pesos w1, w2, w3 convergen en una neurona que suma, aplica el sesgo y produce una salida.">
-                    <title>Perceptrón: entradas ponderadas que se suman y producen una salida</title>
+                <svg viewBox="0 0 700 300" className="w-full" style={{ minWidth: 560 }} role="img" aria-label="Tres entradas x1, x2 y x3, con sus pesos w1, w2 y w3, llegan a una unidad que las suma y añade el sesgo b; el resultado, z, pasa por una de dos activaciones: un escalón, en el perceptrón, con salida 0 o 1, o una sigmoide, con salida entre 0 y 1. Rótulos de la analogía biológica: dendritas (entradas), núcleo (suma) y axón (salida).">
+                    <title>Perceptrón y neurona sigmoide: misma suma ponderada, distinta activación</title>
                     {/* entradas (dendritas) */}
                     {[{ y: 55, l: 'x₁' }, { y: 150, l: 'x₂' }, { y: 245, l: 'x₃' }].map((n, i) => (
                         <g key={i}>
                             <line x1="66" y1={n.y} x2="196" y2="150" stroke="#ED1E79" strokeWidth="1.6" opacity="0.7" />
-                            <text x="120" y={(n.y + 150) / 2 - 5} textAnchor="middle" fontSize="12" fill="#ED1E79">w{i + 1}</text>
+                            <text x="120" y={(n.y + 150) / 2 - 5} textAnchor="middle" fontSize="12" fill="#ED1E79">{'w' + '₁₂₃'[i]}</text>
                             <circle cx="45" cy={n.y} r="20" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
                             <text x="45" y={n.y + 5} textAnchor="middle" fontSize="14" fill="#3D008D" fontWeight="bold">{n.l}</text>
                         </g>
                     ))}
-                    <text x="8" y="288" textAnchor="start" fontSize="10" fill="#64748B" fontStyle="italic">dendritas (entradas)</text>
+                    <text x="8" y="288" textAnchor="start" fontSize="12" fill="#64748B" fontStyle="italic">dendritas (entradas)</text>
 
-                    {/* soma: suma ponderada + sesgo */}
+                    {/* núcleo: suma ponderada + sesgo */}
                     <circle cx="230" cy="150" r="36" fill="#001A4D" />
                     <text x="230" y="145" textAnchor="middle" fontSize="20" fill="#FDB913" fontWeight="bold">Σ</text>
-                    <text x="230" y="166" textAnchor="middle" fontSize="11" fill="#fff">+ b</text>
-                    <text x="230" y="205" textAnchor="middle" fontSize="10" fill="#64748B" fontStyle="italic">soma (suma)</text>
+                    <text x="230" y="166" textAnchor="middle" fontSize="12" fill="#fff">+ b</text>
+                    <text x="230" y="205" textAnchor="middle" fontSize="12" fill="#64748B" fontStyle="italic">núcleo (suma)</text>
 
                     {/* bifurcación hacia las dos activaciones */}
                     <line x1="266" y1="150" x2="330" y2="150" stroke="#64748B" strokeWidth="2" />
@@ -1523,39 +1548,42 @@ def caracteristicas_manuales(imagen):
 
                     {/* tarjeta PERCEPTRÓN: escalón */}
                     <rect x="382" y="50" width="150" height="84" rx="10" fill="#FFFBEB" stroke="#B45309" strokeWidth="2" />
-                    <text x="457" y="69" textAnchor="middle" fontSize="11" fill="#B45309" fontWeight="bold">PERCEPTRÓN</text>
+                    <text x="457" y="69" textAnchor="middle" fontSize="12" fill="#B45309" fontWeight="bold">PERCEPTRÓN</text>
                     <line x1="402" y1="120" x2="512" y2="120" stroke="#cbd5e1" strokeWidth="1" />
                     <path d="M 402 116 L 455 116 L 455 84 L 512 84" fill="none" stroke="#B45309" strokeWidth="2.5" />
-                    <text x="457" y="131" textAnchor="middle" fontSize="9" fill="#92400e">escalón → 0 o 1</text>
+                    <text x="519" y="123" textAnchor="middle" fontSize="12" fontStyle="italic" fill="#64748B">z</text>
+                    <text x="457" y="131" textAnchor="middle" fontSize="12" fill="#92400e">escalón → 0 o 1</text>
+                    <text x="298" y="142" textAnchor="middle" fontSize="12" fontStyle="italic" fill="#64748B">z</text>
 
                     {/* tarjeta NEURONA MODERNA: activación suave */}
                     <rect x="382" y="166" width="150" height="84" rx="10" fill="#F0FDF4" stroke="#15803D" strokeWidth="2" />
-                    <text x="457" y="185" textAnchor="middle" fontSize="11" fill="#15803D" fontWeight="bold">NEURONA MODERNA</text>
+                    <text x="457" y="185" textAnchor="middle" fontSize="12" fill="#15803D" fontWeight="bold">NEURONA SIGMOIDE</text>
                     <line x1="402" y1="236" x2="512" y2="236" stroke="#cbd5e1" strokeWidth="1" />
                     <path d="M 402 234 C 452 234, 462 200, 512 200" fill="none" stroke="#15803D" strokeWidth="2.5" />
-                    <text x="457" y="247" textAnchor="middle" fontSize="9" fill="#166534">activación suave</text>
+                    <text x="519" y="239" textAnchor="middle" fontSize="12" fontStyle="italic" fill="#64748B">z</text>
+                    <text x="457" y="247" textAnchor="middle" fontSize="12" fill="#166534">sigmoide → (0, 1)</text>
 
                     {/* salidas (axón) */}
                     <line x1="532" y1="92" x2="582" y2="92" stroke="#64748B" strokeWidth="2" />
                     <line x1="532" y1="208" x2="582" y2="208" stroke="#64748B" strokeWidth="2" />
-                    <text x="600" y="97" textAnchor="middle" fontSize="14" fill="#001A4D" fontWeight="bold">ŷ</text>
-                    <text x="600" y="213" textAnchor="middle" fontSize="14" fill="#001A4D" fontWeight="bold">ŷ</text>
-                    <text x="648" y="285" textAnchor="end" fontSize="10" fill="#64748B" fontStyle="italic">axón (salida)</text>
+                    <text x="600" y="97" textAnchor="middle" fontSize="14" fill="#001A4D" fontWeight="bold">a</text>
+                    <text x="600" y="213" textAnchor="middle" fontSize="14" fill="#001A4D" fontWeight="bold">a</text>
+                    <text x="648" y="285" textAnchor="end" fontSize="12" fill="#64748B" fontStyle="italic">axón (salida)</text>
                 </svg>
                 )}
-                <PieFigura n="1.1" className="mt-2">
-                    Perceptrón y neurona moderna, con los nombres biológicos de cada parte: misma estructura (entradas · pesos · suma · sesgo). La diferencia está en la activación: el perceptrón usa un escalón (salida 0 o 1); la neurona moderna, una función suave.
+                <PieFigura n="1.2" className="mt-2">
+                    Perceptrón y neurona sigmoide (un caso de la «neurona actual» de la tabla siguiente), con los nombres biológicos de la analogía: la misma estructura (entradas, pesos, suma y sesgo) y distinta activación. El perceptrón aplica un escalón a {String.raw`\(z\)`} y su salida es 0 o 1; la neurona sigmoide aplica una función suave y su salida, {String.raw`\(a = f(z)\)`}, queda entre 0 y 1. En cada recuadro, el eje horizontal es {String.raw`\(z\)`} y el vertical, la salida.
                 </PieFigura>
             </div>
             );
         };
 
         /* Diagrama SVG: jerarquía de características (píxeles -> bordes -> texturas -> concepto) */
-        const JerarquiaCaracteristicasSVG = () => {
+        const JerarquiaCaracteristicasSVG = ({ fuente }) => {
             const cards = [
                 { x: 14, c: '#001A4D', t: 'Entrada', s: 'Píxeles crudos' },
                 { x: 198, c: '#3D008D', t: 'Capa 1', s: 'Bordes' },
-                { x: 382, c: '#ED1E79', t: 'Capas 2–3', s: 'Texturas y partes' },
+                { x: 382, c: '#ED1E79', t: 'Capas 2–3', s: 'Motivos y partes' },
                 { x: 566, c: '#15803D', t: 'Salida', s: '¿Apto para exportar?' },
             ];
             const W = 150, Y = 22, H = 120;
@@ -1588,7 +1616,7 @@ def caracteristicas_manuales(imagen):
                 <div ref={ref} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4 overflow-x-auto">
                     {angosto ? (
                     <svg viewBox="0 0 320 416" className="w-full block mx-auto" style={SVG_MOVIL} role="img"
-                        aria-label="Jerarquía de características que aprende una red profunda sobre la imagen de un plátano: de los píxeles crudos a los bordes, luego texturas y partes, y finalmente el concepto de si es apto para exportación.">
+                        aria-label="Jerarquía de características que aprende una red profunda sobre la imagen de un plátano: de los píxeles crudos a los bordes, luego motivos y partes, y finalmente el concepto de si es apto para exportación.">
                         <title>De los píxeles al concepto: características cada vez más abstractas</title>
                         <defs><marker id="jcArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#94A3B8" /></marker></defs>
                         {cards.slice(0, -1).map((cd, i) => (
@@ -1605,7 +1633,7 @@ def caracteristicas_manuales(imagen):
                     </svg>
                     ) : (
                     <svg viewBox="0 0 730 210" className="w-full" style={{ minWidth: 620 }} role="img"
-                        aria-label="Jerarquía de características que aprende una red profunda sobre la imagen de un plátano: de los píxeles crudos a los bordes, luego texturas y partes, y finalmente el concepto de si es apto para exportación.">
+                        aria-label="Jerarquía de características que aprende una red profunda sobre la imagen de un plátano: de los píxeles crudos a los bordes, luego motivos y partes, y finalmente el concepto de si es apto para exportación.">
                         <title>De los píxeles al concepto: características cada vez más abstractas</title>
                         <defs><marker id="jcArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#94A3B8" /></marker></defs>
                         {cards.slice(0, -1).map((cd, i) => (
@@ -1615,14 +1643,111 @@ def caracteristicas_manuales(imagen):
                             <g key={i}>
                                 <rect x={cd.x} y={Y} width={W} height={H} rx="12" fill="#fff" stroke={cd.c} strokeWidth="2.5" />
                                 <text x={cd.x + W / 2} y={Y + H + 22} textAnchor="middle" fontSize="12" fill={cd.c} fontWeight="bold">{cd.t}</text>
-                                <text x={cd.x + W / 2} y={Y + H + 38} textAnchor="middle" fontSize="10.5" fill="#64748B">{cd.s}</text>
+                                <text x={cd.x + W / 2} y={Y + H + 38} textAnchor="middle" fontSize="12" fill="#64748B">{cd.s}</text>
                             </g>
                         ))}
                         {dibujos}
                     </svg>
                     )}
-                    <PieFigura n="1.3" className="mt-2">
-                        Jerarquía de características. En Deep Learning nadie programa estas etapas: la red las aprende sola, capa a capa —de los píxeles crudos al concepto final—.
+                    <PieFigura n="1.4" className="mt-2" fuente={fuente}>
+                        Jerarquía de características en una imagen, con el plátano como ejemplo: de los píxeles a los bordes, de los bordes a motivos y partes, y de estos al concepto. Las etapas no se programan: se aprenden de los datos, capa a capa.
+                    </PieFigura>
+                </div>
+            );
+        };
+
+        /* Figura 1.1: las tres olas sobre un eje de tiempo a escala (fase 7 del plan m1c1). */
+        const OlasSVG = ({ fuente }) => {
+            const [ref, angosto] = useDiagramaAngosto(720);
+            const olas = [
+                { d: 1940, h: 1970, c: '#3D008D', ct: '#3D008D', t: 'Primera ola', s: 'cibernética' },
+                { d: 1980, h: 1995, c: '#ED1E79', ct: '#B5125A', t: 'Segunda ola', s: 'conexionismo' },
+                { d: 2006, h: 2025, c: '#15803D', ct: '#166534', t: 'Tercera ola', s: 'aprendizaje profundo' },
+            ];
+            const hitos = [
+                { y: 1943, n: 'neurona de McCulloch y Pitts', f: 'a', a: 'start', dx: -24 },
+                { y: 1958, n: 'perceptrón', f: 'b' },
+                { y: 1969, n: 'crítica de Minsky y Papert', f: 'c' },
+                { y: 1972, n: 'informe Lighthill', f: 'a' },
+                { y: 1986, n: 'retropropagación', f: 'a' },
+                { y: 1989, n: 'red para códigos postales', f: 'b' },
+                { y: 1998, n: 'LeNet-5', f: 'a' },
+                { y: 2006, n: 'redes de creencia profundas', f: 'c' },
+                { y: 2012, n: 'AlexNet (ILSVRC)', f: 'a' },
+                { y: 2017, n: 'Transformer', f: 'b' },
+                { y: 2020, n: 'GPT-3', f: 'a', a: 'start', dx: -8 },
+            ];
+            const inviernos = [1975, 2000.5];
+            const decadas = [1940, 1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020];
+            const alt = 'Eje de tiempo a escala, de 1940 a 2025, con tres franjas: primera ola (cibernética, décadas de 1940 a 1960), segunda ola (conexionismo, 1980 a 1995) y tercera ola (aprendizaje profundo, desde 2006). Sobre el eje, once hitos: 1943, neurona de McCulloch y Pitts; 1958, perceptrón; 1969, crítica de Minsky y Papert; 1972, informe Lighthill; 1986, retropropagación; 1989, red para códigos postales; 1998, LeNet-5; 2006, redes de creencia profundas; 2012, AlexNet; 2017, Transformer; 2020, GPT-3. Los dos intervalos entre franjas llevan el rótulo «invierno».';
+            const X = a => 40 + 8 * (a - 1940);       // escritorio: 8 unidades por año
+            const Y = a => 24 + 5.5 * (a - 1940);     // teléfono: 5,5 unidades por año
+            const filas = { a: { l1: 72, l2: 104, ty: 50 }, b: { l1: 138, l2: 160, ty: 174 }, c: { l1: 138, l2: 200, ty: 214 } };
+            return (
+                <div ref={ref} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4 overflow-x-auto">
+                    {angosto ? (
+                    <svg viewBox="0 0 320 506" className="w-full block mx-auto" style={SVG_MOVIL} role="img" aria-label={alt}>
+                        <title>Tres olas del aprendizaje profundo sobre un eje de tiempo a escala</title>
+                        {olas.map((o, i) => (
+                            <g key={'o' + i}>
+                                <rect x="62" y={Y(o.d)} width="252" height={Y(o.h) - Y(o.d)} rx="6" fill={o.c} opacity="0.09" />
+                                <rect x="54" y={Y(o.d)} width="8" height={Y(o.h) - Y(o.d)} fill={o.c} />
+                            </g>
+                        ))}
+                        <line x1="58" y1={Y(1940)} x2="58" y2={Y(2025)} stroke="#94A3B8" strokeWidth="1.5" />
+                        {decadas.map(d => (
+                            <g key={'d' + d}>
+                                <line x1="48" y1={Y(d)} x2="54" y2={Y(d)} stroke="#94A3B8" strokeWidth="1" />
+                                <text x="44" y={Y(d) + 4} textAnchor="end" fontSize="11" fill="#64748B">{d}</text>
+                            </g>
+                        ))}
+                        <text x="308" y={Y(1950) + 4} textAnchor="end" fontSize="11.5" fontWeight="bold" fill={olas[0].ct}>Primera ola · cibernética</text>
+                        <text x="308" y={Y(1982.3) + 4} textAnchor="end" fontSize="11.5" fontWeight="bold" fill={olas[1].ct}>Segunda ola · conexionismo</text>
+                        <text x="308" y={Y(2023.2) + 4} textAnchor="end" fontSize="11.5" fontWeight="bold" fill={olas[2].ct}>Tercera ola · aprendizaje profundo</text>
+                        {inviernos.map((a, i) => <text key={'i' + i} x="308" y={Y(a + 1) + 4} textAnchor="end" fontSize="11.5" fontStyle="italic" fill="#64748B">«invierno»</text>)}
+                        {hitos.map(h => (
+                            <g key={h.y}>
+                                <circle cx="58" cy={Y(h.y)} r="4.5" fill="#001A4D" stroke="#fff" strokeWidth="1.5" />
+                                <text x="72" y={Y(h.y) + 4} fontSize="12" fill="#334155"><tspan fontWeight="bold" fill="#001A4D">{h.y}</tspan> {h.n}</text>
+                            </g>
+                        ))}
+                    </svg>
+                    ) : (
+                    <svg viewBox="0 0 760 272" className="w-full" style={{ minWidth: 720 }} role="img" aria-label={alt}>
+                        <title>Tres olas del aprendizaje profundo sobre un eje de tiempo a escala</title>
+                        {decadas.map(d => (
+                            <g key={'d' + d}>
+                                <line x1={X(d)} y1="92" x2={X(d)} y2="244" stroke="#EEF2F7" strokeWidth="1" />
+                                <line x1={X(d)} y1="244" x2={X(d)} y2="249" stroke="#94A3B8" strokeWidth="1" />
+                                <text x={X(d)} y="263" textAnchor="middle" fontSize="10.5" fill="#64748B">{d}</text>
+                            </g>
+                        ))}
+                        <line x1="40" y1="244" x2="720" y2="244" stroke="#94A3B8" strokeWidth="1.5" />
+                        <rect x="40" y="104" width="680" height="34" rx="6" fill="#F8FAFC" stroke="#E2E8F0" />
+                        {olas.map((o, i) => (
+                            <g key={'o' + i}>
+                                <rect x={X(o.d)} y="104" width={X(o.h) - X(o.d)} height="34" rx="6" fill={o.c} fillOpacity="0.14" stroke={o.c} strokeWidth="1.5" />
+                                <text x={(X(o.d) + X(o.h)) / 2} y="119" textAnchor="middle" fontSize="11" fontWeight="bold" fill={o.ct}>{o.t}</text>
+                                <text x={(X(o.d) + X(o.h)) / 2} y="132" textAnchor="middle" fontSize="10.5" fill={o.ct}>{o.s}</text>
+                            </g>
+                        ))}
+                        {inviernos.map((a, i) => <text key={'i' + i} x={X(a)} y="125" textAnchor="middle" fontSize="10.5" fontStyle="italic" fill="#64748B">«invierno»</text>)}
+                        {hitos.map(h => {
+                            const f = filas[h.f], x = X(h.y), tx = x + (h.dx || 0), anc = h.a || 'middle';
+                            return (
+                                <g key={h.y}>
+                                    <line x1={x} y1={f.l1} x2={x} y2={f.l2} stroke="#94A3B8" strokeWidth="1" />
+                                    <circle cx={x} cy={h.f === 'a' ? 104 : 138} r="4" fill="#001A4D" stroke="#fff" strokeWidth="1.5" />
+                                    <text x={tx} y={f.ty} textAnchor={anc} fontSize="11.5" fontWeight="bold" fill="#001A4D">{h.y}</text>
+                                    <text x={tx} y={f.ty + 14} textAnchor={anc} fontSize="10.5" fill="#334155">{h.n}</text>
+                                </g>
+                            );
+                        })}
+                    </svg>
+                    )}
+                    <PieFigura n="1.1" className="mt-2" fuente={fuente}>
+                        Las tres olas del aprendizaje profundo sobre un eje de tiempo a escala. Las franjas son los periodos que da la fuente
+                        (el de la primera, en décadas; la tercera sigue abierta). «Invierno» es el rótulo de este curso para el intervalo entre dos olas.
                     </PieFigura>
                 </div>
             );
@@ -1631,82 +1756,95 @@ def caracteristicas_manuales(imagen):
         const Cap1Section = () => (
             <div className="prose-usta">
                 <p>
-                    El aprendizaje profundo (<em>Deep Learning</em>) no surgió de la noche a la mañana: es el resultado de más de
-                    70 años de investigación en inteligencia artificial, neurociencia computacional y optimización matemática <Cita k="lecun2015deep, schmidhuber2015deep" />.
+                    El aprendizaje profundo (<em>Deep Learning</em>) no surgió de la noche a la mañana: sus raíces se remontan a la
+                    década de 1940, y solo parece nuevo porque pasó años con poca popularidad y cambió varias veces de nombre <Cita k="goodfellow2016deep" p="§1.2.1, p. 12" />.
+                    Se ha nutrido del conocimiento sobre el cerebro humano, de la estadística y de la matemática aplicada <Cita k="goodfellow2016deep" p="§1.2.4, p. 26" />.
                     Comprender esta historia permite entender <strong>por qué</strong> funcionan las técnicas actuales,
                     <strong> qué</strong> problemas resolvieron los investigadores del pasado y <strong>dónde</strong> están los
                     límites de hoy.
                 </p>
 
                 <Box type="info" label="Idea central">
-                    La historia del Deep Learning es una historia de <strong>ciclos</strong>: entusiasmo inicial, desilusión,
-                    «inviernos» de bajo financiamiento y, finalmente, renacimiento cuando convergen los elementos necesarios
-                    (datos, cómputo y mejores algoritmos).
+                    La historia del aprendizaje profundo avanza en <strong>tres olas</strong>: la cibernética (décadas de 1940 a 1960),
+                    el conexionismo (décadas de 1980 y 1990) y el resurgimiento con el nombre «deep learning» desde 2006 <Cita k="goodfellow2016deep" p="§1.2.1, pp. 12-13" />.
+                    En este curso, a la caída de popularidad entre dos olas se le llama <strong>«invierno»</strong>. El auge reciente
+                    se debe en buena parte a computadores más potentes, conjuntos de datos más grandes y técnicas para entrenar
+                    redes más profundas <Cita k="goodfellow2016deep" p="§1.2.4, p. 26" />.
                 </Box>
 
-                <h3>Una línea de tiempo de altibajos</h3>
+                <h3>Una línea de tiempo en tres olas</h3>
+                <p>
+                    La figura ubica las tres olas y los hitos sobre un eje a escala: así se aprecia cuánto duró cada ola y cuánto
+                    tiempo separa una de otra. La lista que sigue detalla cada hito, con su fuente.
+                </p>
+                <OlasSVG fuente={<>elaboración propia a partir de <Cita k="goodfellow2016deep" p="§1.2.1, pp. 12-13" n />; los hitos son los de la lista siguiente, cada uno con su fuente.</>} />
                 <Timeline eventos={[
-                    { year: '1943', text: <>McCulloch y Pitts proponen la primera neurona artificial <Cita k="mcculloch1943logical" />: un modelo lógico binario (AND, OR, NOT).</> },
-                    { year: '1958', text: <>Rosenblatt publica el perceptrón y lo simula en un computador IBM 704: es la primera neurona que aprende sus pesos a partir de ejemplos. Su versión en hardware, el Mark I, se presenta hacia 1960 <Cita k="rosenblatt1958perceptron, rosenblatt1962principles" />.</> },
-                    { year: '1969', text: <>Minsky y Papert analizan los límites del perceptrón de una capa (problema XOR) y las redes neuronales pierden apoyo <Cita k="minsky1969perceptrons" />. Junto con otras causas —el informe <Cita k="lighthill1973artificial" n /> y los recortes de financiamiento de DARPA—, se abre el primer invierno de la IA (≈1974–1980).</> },
-                    { year: '1986', text: <>Rumelhart, Hinton y Williams popularizan la retropropagación <Cita k="rumelhart1986learning, werbos1974beyond" />: se pueden entrenar capas ocultas.</> },
-                    { year: '1989–1998', text: <>LeCun desarrolla las CNN (LeNet-5) que leen cheques bancarios <Cita k="lecun1989backpropagation, lecun1998gradient" />.</> },
-                    { year: 'Finales de los 90', text: <>El auge de las máquinas de soporte vectorial (SVM) y los métodos estadísticos <Cita k="cortes1995support" /> relega de nuevo a las redes neuronales; el financiamiento vuelve a enfriarse: es un segundo invierno para las redes neuronales.</> },
-                    { year: '2006', text: <><Cita k="hinton2006fast" n /> entrenan capa a capa las redes de creencia profunda (Deep Belief Networks), y Hinton populariza el término «Deep Learning», ya usado antes por <Cita k="dechter1986learning" n /> y por <Cita k="aizenberg2000multivalued" n />.</> },
-                    { year: '2012', text: <>AlexNet gana ImageNet <Cita k="krizhevsky2012imagenet, russakovsky2015imagenet" /> con 15,3 % de error top-5 (frente a 26,2 % del segundo). El punto de inflexión.</> },
-                    { year: '2017+', text: <>Transformers <Cita k="vaswani2017attention" />, BERT <Cita k="devlin2019bert" />, GPT-3 <Cita k="brown2020language" /> y modelos multimodales (GPT-4, Claude, Gemini).</> },
+                    { ola: 'Primera ola · cibernética (décadas de 1940 a 1960)', year: '1943', text: <>McCulloch y Pitts proponen una neurona artificial, uno de los primeros modelos del funcionamiento del cerebro. Todavía no aprende: sus pesos debe fijarlos una persona <Cita k="goodfellow2016deep" p="§1.2.1, p. 14" />.</> },
+                    { year: '1958', text: <>Rosenblatt publica el perceptrón <Cita k="goodfellow2016deep" p="§1.2.1, Fig. 1.7, p. 13" />, el primer modelo que aprende, a partir de ejemplos, los pesos que definen las categorías <Cita k="goodfellow2016deep" p="§1.2.1, p. 14" />.</> },
+                    { year: '1969', text: <>En su libro de 1969, Minsky y Papert analizan los límites de los perceptrones de una capa <Cita k="schmidhuber2015deep" p="§5.5" />. El más conocido: un modelo lineal no puede aprender la función XOR. Las críticas provocan un rechazo al aprendizaje de inspiración biológica y la primera gran caída de popularidad de las redes neuronales <Cita k="goodfellow2016deep" p="§1.2.1, p. 14" />: el primer «invierno».</> },
+                    { ola: 'Entre la primera y la segunda ola', year: '1972', text: <>El informe de Lighthill para el Science Research Council, fechado en julio de 1972, <Cita k="lighthill1973artificial" p="p. 1" /> recoge la desilusión con lo logrado por la inteligencia artificial en veinticinco años <Cita k="lighthill1973artificial" p="pp. 8-9" />.</> },
+                    { ola: 'Segunda ola · conexionismo (1980–1995)', year: '1986', text: <>Rumelhart, Hinton y Williams presentan la retropropagación, un procedimiento que ajusta los pesos de la red y hace que las unidades ocultas lleguen a representar rasgos útiles de la tarea <Cita k="rumelhart1986learning" p="p. 533" />. El método se había descrito en 1970, sin referencia a redes neuronales <Cita k="schmidhuber2015deep" p="§5.5" />.</> },
+                    { year: '1989–1998', text: <>La combinación de convolución y submuestreo ya estaba en el neocognitrón de Fukushima, que no contaba entonces con un procedimiento de aprendizaje supervisado global como la retropropagación <Cita k="lecun1998gradient" p="p. 7" />. En 1989, LeCun y sus colegas entrenan con retropropagación una red que reconoce códigos postales manuscritos <Cita k="lecun1989backpropagation" p="p. 541" />; en 1998 describen LeNet-5 <Cita k="lecun1998gradient" p="p. 6" />, parte de un sistema comercial de lectura de cheques <Cita k="lecun1998gradient" p="p. 2" />.</> },
+                    { ola: 'Entre la segunda y la tercera ola', year: 'Mediados de los 90', text: <>Las promesas incumplidas decepcionan a los inversionistas y otros métodos, como las máquinas de núcleo, avanzan. La popularidad de las redes neuronales cae hasta 2007 <Cita k="goodfellow2016deep" p="§1.2.1, p. 17" />: el segundo «invierno».</> },
+                    { ola: 'Tercera ola · aprendizaje profundo (desde 2006)', year: '2006', text: <>Hinton, Osindero y Teh proponen un algoritmo rápido y voraz que aprende redes de creencia profundas una capa a la vez y sirve para inicializar un ajuste fino posterior de los pesos <Cita k="hinton2006fast" p="p. 1" />. La ola que comienza populariza el término «deep learning», que subraya que ya es posible entrenar redes más profundas que antes <Cita k="goodfellow2016deep" p="§1.2.1, p. 18" />.</> },
+                    { year: '2012', text: <>Una variante de la red convolucional de Krizhevsky, Sutskever y Hinton gana el reto ILSVRC 2012 con 15,3 % de error top-5 en el conjunto de prueba, frente a 26,2 % del segundo lugar <Cita k="krizhevsky2012imagenet" p="p. 1" />. La red se conoce como AlexNet, por uno de sus autores <Cita k="zhang2023dive" p="§8.1.1" />. Es la primera vez que una red convolucional gana ese reto <Cita k="goodfellow2016deep" p="§1.2.4, pp. 23-24" />. Las condiciones de la cifra se detallan más adelante, en «tres fuerzas que convergen».</> },
+                    { year: '2017–2020', text: <>El Transformer, una arquitectura basada solo en mecanismos de atención <Cita k="vaswani2017attention" p="resumen" />; BERT, que preentrena representaciones bidireccionales a partir de texto sin etiquetar <Cita k="devlin2019bert" p="p. 4171" />; y GPT-3, un modelo de lenguaje de 175.000 millones de parámetros <Cita k="brown2020language" p="resumen" />.</> },
                 ]} />
 
                 <h3>¿Qué es una neurona? ¿En qué se diferencia del perceptrón?</h3>
                 <p>
-                    Una <strong>neurona artificial</strong> es la unidad de cálculo más básica del aprendizaje profundo,
-                    inspirada en las neuronas del cerebro. Hace algo muy simple en tres pasos: <strong>(1)</strong> recibe
-                    varias <strong>entradas</strong>; <strong>(2)</strong> las combina ponderándolas por su
-                    <strong> importancia</strong> (los <em>pesos</em>) y les suma un <em>sesgo</em>; y <strong>(3)</strong>{' '}
-                    pasa ese resultado por una <strong>función de activación</strong> que decide cuánto «dispara» como salida.
+                    Una <strong>neurona artificial</strong> es una unidad de cálculo inspirada de forma laxa en las neuronas
+                    del cerebro <Cita k="goodfellow2016deep" p="cap. 6, p. 165" />. En general, hace tres cosas: <strong>(1)</strong> recibe varias
+                    <strong> entradas</strong> {String.raw`\(x_i\)`}; <strong>(2)</strong> las pondera con unos <em>pesos</em> {String.raw`\(w_i\)`} y les suma un
+                    <em> sesgo</em> {String.raw`\(b\)`}, es decir, calcula {String.raw`\(z = \sum_i w_i x_i + b\)`}; y <strong>(3)</strong> aplica a {String.raw`\(z\)`} una
+                    <strong> función de activación</strong>, {String.raw`\(a = f(z)\)`}, que da la salida <Cita k="goodfellow2016deep" p="§6.3, p. 189" />. Cuando la neurona es la última de una red, su salida es la predicción del modelo y se escribe {String.raw`\(\hat{y}\)`}; la etiqueta correcta se escribe {String.raw`\(y\)`}.
                 </p>
                 <p>
-                    La inspiración biológica es aproximada: las <em>dendritas</em> reciben las señales (entradas), el
-                    <em> cuerpo celular (soma)</em> las integra (la suma ponderada) y el <em>axón</em> transmite el resultado (la salida)
-                    cuando se supera cierto umbral.
+                    La analogía biológica es solo aproximada: en general, las redes neuronales no se diseñan como modelos realistas
+                    del funcionamiento biológico <Cita k="goodfellow2016deep" p="§1.2.1, p. 13" />. En un esquema simplificado, las <em>dendritas</em> reciben la
+                    información de otras neuronas (las entradas), el <em>núcleo</em> la agrega en una suma ponderada y el <em>axón</em>{' '}
+                    envía el resultado hacia otras neuronas (la salida) <Cita k="zhang2023dive" p="§3.1.4.1" />.
                 </p>
                 <NeuronaPerceptronSVG />
                 <p>
-                    El <strong>perceptrón</strong> <Cita k="rosenblatt1958perceptron" /> fue la primera neurona artificial <em>capaz de aprender</em> sus
-                    pesos a partir de ejemplos (la de McCulloch y Pitts, de 1943, tenía pesos fijos). Comparte
-                    exactamente la misma estructura —entradas, pesos, suma y sesgo—, pero usa la forma más simple de
-                    activación: un <strong>escalón</strong> que solo responde «sí (1)» o «no (0)». La neurona moderna
-                    generaliza esa idea con funciones de activación <strong>suaves</strong> (ReLU, sigmoide…), lo que permite
-                    entrenarla con descenso del gradiente y apilarla en muchas capas.
+                    El <strong>perceptrón</strong>, de Rosenblatt, fue el primer modelo capaz de aprender sus pesos a partir de ejemplos;
+                    en la neurona de McCulloch y Pitts, de 1943, los pesos debía fijarlos una persona <Cita k="goodfellow2016deep" p="§1.2.1, p. 14" />. Tiene la misma
+                    estructura —entradas, un peso por entrada y un sesgo—, pero su salida
+                    solo puede ser 0 o 1, según la suma ponderada supere o no un umbral <Cita k="nielsen2015neural" p="cap. 1, «Perceptrons»" />: su activación es un <strong>escalón</strong>. La neurona sigmoide
+                    conserva esa estructura y cambia el escalón por una función suave: un cambio pequeño en los pesos y en el sesgo
+                    produce un cambio pequeño en la salida, y esa propiedad es la que permite aprender <Cita k="nielsen2015neural" p="cap. 1, «Sigmoid neurons»" />.
+                    Hoy la activación más usada es la ReLU, que es lineal por tramos <Cita k="zhang2023dive" p="§5.1.2.1" />: vale {String.raw`\(\max(0, z)\)`}
+                    y, por tanto, no es suave. Cómo se entrena una neurona con el gradiente se estudia en los Capítulos 3 y 4.
                 </p>
                 <Tabs tabs={[
                     {
                         label: 'Similitudes', content: <ul className="list-disc pl-5 space-y-1">
                             <li>Comparten la misma estructura: <strong>entradas × pesos + sesgo</strong>.</li>
-                            <li>Ambos producen una salida aplicando una <strong>función de activación</strong>.</li>
-                            <li>El perceptrón es, históricamente, la primera neurona que <strong>aprende</strong>; la moderna la generaliza.</li>
+                            <li>Ambos producen una salida aplicando una <strong>función de activación</strong> a esa suma.</li>
+                            <li>Una sola unidad de cualquiera de los dos tipos separa el plano con <strong>una recta</strong>.</li>
                         </ul>
                     },
                     {
-                        label: 'Diferencias', content: <div className="overflow-x-auto"><table>
-                            <thead><tr><th></th><th>Perceptrón</th><th>Neurona moderna</th></tr></thead>
+                        label: 'Diferencias', content: <div><div className="overflow-x-auto"><table>
+                            <thead><tr><th></th><th>Perceptrón (una unidad)</th><th>Neurona actual (una unidad)</th></tr></thead>
                             <tbody>
-                                <tr><td><strong>Activación</strong></td><td>Escalón (umbral duro)</td><td>Suave (ReLU, sigmoide, tanh)</td></tr>
-                                <tr><td><strong>Salida</strong></td><td>Binaria (0 o 1)</td><td>Continua</td></tr>
-                                <tr><td><strong>Aprendizaje</strong></td><td>Regla del perceptrón</td><td>Descenso del gradiente (retropropagación)</td></tr>
-                                <tr><td><strong>Profundidad</strong></td><td>Una sola capa</td><td>Se apila en muchas capas (MLP)</td></tr>
-                                <tr><td><strong>Fronteras</strong></td><td>Solo lineales</td><td>No lineales (con capas ocultas)</td></tr>
+                                <tr><td><strong>Activación</strong></td><td>Escalón (umbral)</td><td>Sigmoide o tanh (suaves), o ReLU (lineal por tramos)</td></tr>
+                                <tr><td><strong>Salida</strong></td><td>Binaria (0 o 1)</td><td>Un número real; en la sigmoide, entre 0 y 1</td></tr>
+                                <tr><td><strong>Aprendizaje</strong></td><td>Algoritmo del perceptrón</td><td>Descenso del gradiente (Capítulos 3 y 4)</td></tr>
+                                <tr><td><strong>Frontera</strong></td><td>Una recta</td><td>También una recta, al leer la salida con un umbral</td></tr>
                             </tbody>
                         </table></div>
+                        <p className="text-xs text-gray-500 mt-2">Elaboración propia a partir de <Cita k="nielsen2015neural" p="cap. 1, «Perceptrons» y «Sigmoid neurons»" n />.</p>
+                        <p className="mt-2">La comparación es <strong>entre unidades</strong>. Las fronteras no lineales no vienen de cambiar la activación de una unidad, sino de combinar varias en <strong>capas ocultas</strong>: ese es el tema del Capítulo 2.</p></div>
                     },
                     { label: 'En una frase', content: <p>Todo perceptrón es una neurona, pero no toda neurona es un perceptrón: el perceptrón es el caso particular con <strong>activación de escalón</strong> y <strong>salida binaria</strong>.</p> },
                 ]} />
 
                 <h3>Una neurona como frontera lineal: AND y OR</h3>
                 <p>
-                    <strong>¿Para qué sirve este gráfico?</strong> Las primeras neuronas artificiales <Cita k="mcculloch1943logical" /> se
-                    diseñaron para reproducir operaciones lógicas. Cada uno de los cuatro puntos representa una combinación posible
-                    de dos entradas binarias {String.raw`\((x_1, x_2)\)`}; el color indica la salida deseada (verde = 1, blanco = 0).
+                    <strong>¿Para qué sirve este gráfico?</strong> El perceptrón puede calcular funciones
+                    lógicas elementales como AND y OR <Cita k="nielsen2015neural" p="cap. 1, «Perceptrons»" />. Cada uno de los cuatro puntos representa una
+                    combinación posible de dos entradas binarias {String.raw`\((x_1, x_2)\)`}; el color indica la salida deseada (verde = 1, blanco = 0).
                     El objetivo es visualizar <strong>cuándo una sola neurona basta</strong> para resolver una tarea.
                 </p>
                 <p>
@@ -1718,158 +1856,195 @@ def caracteristicas_manuales(imagen):
                 <AntesDeInteractuar>al pasar de AND a OR, ¿se espera que la recta frontera se desplace en paralelo, gire o desaparezca? Y para XOR, ¿cuántas rectas harían falta como mínimo?</AntesDeInteractuar>
                 <CompuertasLogicas />
                 <p>
-                    La <strong>conjunción (AND)</strong> y la <strong>disyunción (OR)</strong> son linealmente separables: una sola
-                    neurona (un perceptrón) encuentra la recta que las resuelve. Pero la compuerta <strong>XOR</strong> no lo es, y
-                    ahí surge el límite histórico del perceptrón simple.
+                    La <strong>conjunción (AND)</strong> y la <strong>disyunción (OR)</strong> son linealmente separables. Con{' '}
+                    {String.raw`\(w_1 = w_2 = 1\)`} basta {String.raw`\(b = -1{,}5\)`} para AND y {String.raw`\(b = -0{,}5\)`} para OR: al sustituir las cuatro entradas,{' '}
+                    {String.raw`\(z \ge 0\)`} se cumple exactamente en los puntos verdes. La compuerta <strong>XOR</strong> no es linealmente separable.
                 </p>
 
                 <Box type="warn" label="El problema XOR">
-                    Un perceptrón de una sola capa traza únicamente una línea recta, por lo que no puede aprender la función XOR
-                    (no es linealmente separable), como acaba de comprobarse en el gráfico anterior. Esta limitación, demostrada por{' '}
-                    <Cita k="minsky1969perceptrons" n />, frenó el campo casi dos décadas, hasta que la retropropagación (1986) permitió
-                    entrenar redes con capas ocultas.
+                    Para que una sola neurona de umbral calculara XOR, sus pesos tendrían que cumplir a la vez cuatro condiciones, una por
+                    cada entrada: {String.raw`\(b < 0\)`} para (0, 0); {String.raw`\(w_1 + b \ge 0\)`} para (1, 0); {String.raw`\(w_2 + b \ge 0\)`} para (0, 1); y{' '}
+                    {String.raw`\(w_1 + w_2 + b < 0\)`} para (1, 1). Al sumar la segunda y la tercera se obtiene {String.raw`\(w_1 + w_2 + 2b \ge 0\)`}; al sumar
+                    la primera y la cuarta, {String.raw`\(w_1 + w_2 + 2b < 0\)`}. Las dos cosas no pueden ser ciertas: ninguna recta separa los puntos.
+                    Que no puedan aprender XOR es la limitación más conocida de los modelos lineales <Cita k="goodfellow2016deep" p="§1.2.1, p. 14" />. El libro de Minsky y Papert,
+                    de 1969, trata los límites de los perceptrones de una capa <Cita k="schmidhuber2015deep" p="§5.5" />. El Capítulo 2 muestra cómo una capa oculta resuelve el problema.
                 </Box>
                 <p>
-                    Aun así, las redes profundas siguieron siendo difíciles de entrenar durante dos décadas más (el segundo
-                    invierno de la línea de tiempo). El cambio llegó hacia 2012, cuando convergieron tres fuerzas:
+                    La retropropagación permitió entrenar redes con capas ocultas durante la segunda ola (línea de tiempo, 1986). El auge
+                    actual llegó después, cuando coincidieron tres fuerzas:
                 </p>
 
                 <h3>El punto de inflexión: tres fuerzas que convergen (2012)</h3>
+                <p>
+                    El éxito de 2012 en ImageNet se debió al uso eficiente de las GPU, de ReLU, de una técnica de regularización llamada
+                    <em> dropout</em> y de técnicas para generar más ejemplos de entrenamiento <Cita k="lecun2015deep" p="p. 440" />. En este capítulo esos
+                    factores se agrupan en tres fuerzas: datos, cómputo y algoritmos.
+                </p>
                 <Tabs tabs={[
-                    { label: 'Datos masivos', content: <p>Internet generó cantidades masivas de datos etiquetados. <Termino def="Enorme base de datos de imágenes etiquetadas; con el tiempo llegó a reunir unos 14 millones de imágenes en más de 20.000 categorías. Presentada en 2009, se convirtió en el estándar para entrenar y comparar modelos de visión por computador.">ImageNet</Termino> <Cita k="deng2009imagenet" />, presentada en 2009 por Fei-Fei Li, llegó a reunir unos 14 millones de imágenes en más de 20.000 categorías, dando a las redes el «alimento» que necesitaban.</p> },
-                    { label: 'GPU', content: <p>Las <Termino def="Unidad de procesamiento gráfico. Hardware creado para videojuegos que resultó ideal para las operaciones con matrices de las redes neuronales; entrena modelos mucho más rápido que una CPU. Se profundiza en el Módulo 3.">GPU</Termino>, diseñadas para videojuegos, resultaron ideales para las operaciones matriciales de las redes. Una GPU podía entrenar modelos entre 10 y 100 veces más rápido que una CPU <Cita k="raina2009large" />.</p> },
-                    { label: 'Mejores algoritmos', content: <p><Termino def="Función de activación muy usada. Deja pasar los valores positivos tal cual y convierte los negativos en cero: f(x) = máx(0, x). Se estudia a fondo en el Capítulo 2.">ReLU</Termino> reemplazó a sigmoide/tanh en las capas ocultas y mitigó el <Termino def="Problema de las redes profundas en el que la señal de aprendizaje (el gradiente) se hace tan pequeña en las primeras capas que casi no aprenden. ReLU ayuda a mitigarlo. Se ve en el Capítulo 4.">desvanecimiento del gradiente</Termino> <Cita k="glorot2011deep, nair2010rectified" />, y el <Termino def="Técnica de regularización: durante el entrenamiento «apaga» neuronas al azar para que la red no dependa de unas pocas y generalice mejor. Se estudia en el Capítulo 5."><em>dropout</em></Termino> (2012) atacó el sobreajuste <Cita k="hinton2012improving, srivastava2014dropout" />. Poco después, la <Termino def="Técnica que estandariza (reescala) las activaciones entre capas para que el entrenamiento sea más rápido y estable. Se estudia en el Capítulo 5.">normalización por lotes (<em>Batch Normalization</em>)</Termino> (2015) consolidó ese avance al estabilizar el entrenamiento <Cita k="ioffe2015batch" />; no formó parte del hito de 2012.</p> },
+                    { label: 'Datos masivos', content: <p><Termino def="Base de datos de imágenes anotadas y verificadas a mano, organizada según la jerarquía de WordNet. Su reto anual (ILSVRC) se convirtió en la referencia para comparar modelos de reconocimiento de objetos.">ImageNet</Termino> se publicó en 2009 <Cita k="zhang2023dive" p="§8.1.1.1" />. En agosto de 2014 reunía 14.197.122 imágenes anotadas en 21.841 categorías <Cita k="russakovsky2015imagenet" p="§1.1" />. La tarea de clasificación del reto ILSVRC tiene 1.000 clases y cerca de 1,2 millones de imágenes de entrenamiento <Cita k="russakovsky2015imagenet" p="§3.1.4, Tabla 2" />. Según sus organizadores, los grandes avances en exactitud no habrían sido posibles con un conjunto más pequeño <Cita k="russakovsky2015imagenet" p="§7.1" />.</p> },
+                    { label: 'GPU', content: <p>Las <Termino def="Unidad de procesamiento gráfico. Hardware creado para videojuegos que resultó ideal para las operaciones con matrices de las redes neuronales; entrena modelos mucho más rápido que una CPU. Se profundiza en el Módulo 3.">GPU</Termino>, diseñadas originalmente para videojuegos <Cita k="zhang2023dive" p="§1.5" />, resultaron adecuadas para las redes convolucionales: las convoluciones y las multiplicaciones de matrices pueden ejecutarse en paralelo en ese hardware <Cita k="zhang2023dive" p="§8.1.1.2" />. En 2009, al entrenar máquinas de Boltzmann restringidas, un método en GPU resultó entre 12 y 72 veces más rápido que el mismo cálculo en CPU <Cita k="raina2009large" p="§5, Tabla 2" />. La red de Krizhevsky, Sutskever y Hinton se entrenó durante cinco o seis días en dos GPU GTX 580 de 3 GB <Cita k="krizhevsky2012imagenet" p="§5, p. 7" />.</p> },
+                    { label: 'Mejores algoritmos', content: <p>Las redes convolucionales con <Termino def="Función de activación muy usada. Deja pasar los valores positivos tal cual y convierte los negativos en cero: f(x) = máx(0, x). Se estudia a fondo en el Capítulo 2.">ReLU</Termino> se entrenan varias veces más rápido que sus equivalentes con tanh <Cita k="krizhevsky2012imagenet" p="§3.1, p. 3" />, y ReLU mitiga el <Termino def="Problema de las redes profundas en el que la señal de aprendizaje (el gradiente) se hace tan pequeña en las primeras capas que casi no aprenden. ReLU ayuda a mitigarlo. Se ve en el Capítulo 4.">desvanecimiento del gradiente</Termino> <Cita k="zhang2023dive" p="§5.1.2.1" />. El <Termino def="Técnica de regularización: durante el entrenamiento «apaga» neuronas al azar para que la red no dependa de unas pocas y generalice mejor. Se estudia en el Capítulo 5."><em>dropout</em></Termino>, que anula al azar la salida de cada neurona oculta con probabilidad 0,5 <Cita k="krizhevsky2012imagenet" p="§4.2, p. 6" />, reduce el sobreajuste <Cita k="hinton2012improving" p="resumen" />. La <Termino def="Técnica que estandariza (reescala) las activaciones entre capas para que el entrenamiento sea más rápido y estable. Se estudia en el Capítulo 5.">normalización por lotes (<em>Batch Normalization</em>)</Termino> llegó en 2015 y no formó parte del hito de 2012: permite tasas de aprendizaje más altas y exige menos cuidado con la inicialización <Cita k="ioffe2015batch" p="resumen" />.</p> },
                 ]} />
+
+                <Box type="info" label="La cifra de 2012, con sus condiciones">
+                    El <strong>error top-5</strong> es la proporción de imágenes de prueba cuya categoría correcta no aparece entre las cinco primeras
+                    propuestas del modelo <Cita k="goodfellow2016deep" p="§1.2.4, pp. 23-24" />. En ILSVRC 2012, una sola red obtuvo 18,2 % en validación; el promedio de cinco redes,
+                    16,4 %; y el promedio de siete redes, dos de ellas preentrenadas con la versión completa de ImageNet de 2011, 15,3 % en prueba.
+                    El segundo lugar obtuvo 26,2 %; según los autores, validación y prueba no difieren en más de 0,1 % <Cita k="krizhevsky2012imagenet" p="§6, Tabla 2, p. 7" />. La cifra que suele citarse, 15,3 %, es entonces la de un conjunto de
+                    redes con datos adicionales, no la de un solo modelo.
+                </Box>
 
                 <h3>Deep Learning frente al aprendizaje automático (ML) clásico</h3>
                 <p>
-                    La diferencia fundamental es la <strong>ingeniería de características</strong>. En el ML clásico un experto humano
-                    decide qué medir; en Deep Learning la red aprende sola las características, desde los píxeles crudos hasta los
-                    conceptos abstractos.
+                    Una diferencia clave está en las <strong>características</strong>. Durante décadas, el aprendizaje automático convencional exigió
+                    diseñar con cuidado un extractor de características, con considerable conocimiento del dominio <Cita k="lecun2015deep" p="p. 436" />.
+                    En el aprendizaje profundo, las capas de características no las diseñan personas: se aprenden de los datos con un
+                    procedimiento de propósito general. En una imagen, la primera capa suele detectar bordes; la segunda, motivos formados
+                    por bordes; la tercera puede reunirlos en partes de objetos, y las siguientes detectarían objetos como combinaciones de esas partes <Cita k="lecun2015deep" p="p. 436" />.
                 </p>
-                <JerarquiaCaracteristicasSVG />
+                <JerarquiaCaracteristicasSVG fuente={<>elaboración propia (esquema ilustrativo) a partir de <Cita k="lecun2015deep" p="p. 436" n />.</>} />
                 <CodeBlock title="ML clásico vs. Deep Learning (esquema en NumPy)" code={dlVsMlSnippet} />
+
+                <Box type="info" label="Supervisado y no supervisado">
+                    La forma más común de aprendizaje automático, profundo o no, es el <strong>supervisado</strong>: cada ejemplo viene con
+                    su etiqueta, y el modelo ajusta sus parámetros para reducir el error entre su salida y esa etiqueta <Cita k="lecun2015deep" p="p. 436" />.
+                    En el <strong>no supervisado</strong> se aprende de los datos sin que nadie indique la etiqueta de cada ejemplo; tuvo un
+                    efecto catalizador en el resurgimiento del aprendizaje profundo, aunque después quedó a la sombra de los éxitos del
+                    supervisado <Cita k="lecun2015deep" p="p. 442" />. Casi todo este módulo trata el caso supervisado; los modelos generativos del
+                    Capítulo 2.3 (Módulo 2) retoman el aprendizaje sin etiquetas.
+                </Box>
 
                 <p>El siguiente cuadro resume cuándo conviene cada enfoque:</p>
                 <div className="overflow-x-auto">
                     <table>
                         <thead><tr><th>Criterio</th><th>ML clásico</th><th>Deep Learning</th></tr></thead>
                         <tbody>
-                            <tr><td>Características</td><td>Diseñadas a mano (semanas)</td><td>Aprendidas por la red</td></tr>
-                            <tr><td>Datos necesarios</td><td>100–10.000</td><td>10.000–1.000.000+</td></tr>
+                            <tr><td>Características</td><td>Diseñadas a mano</td><td>Aprendidas de los datos</td></tr>
+                            <tr><td>Datos etiquetados</td><td>Funciona con conjuntos pequeños</td><td>Unos 5.000 por categoría para un desempeño aceptable; menos con transferencia</td></tr>
                             <tr><td>Tipo de datos</td><td>Tabulares (CSV, SQL)</td><td>Imágenes, audio, texto, video</td></tr>
-                            <tr><td>Interpretabilidad</td><td>Alta (reglas, árboles)</td><td>Baja («caja negra»)</td></tr>
-                            <tr><td>Cómputo</td><td>CPU, minutos-horas</td><td>GPU/TPU, horas-días</td></tr>
+                            <tr><td>Interpretabilidad</td><td>Alta en modelos simples; baja en ensambles</td><td>Baja: requiere técnicas de explicación</td></tr>
+                            <tr><td>Cómputo</td><td>CPU</td><td>GPU</td></tr>
                         </tbody>
                     </table>
                 </div>
+                <p className="text-xs text-gray-500 mt-2">Elaboración propia: criterio del curso, como orden de magnitud. La cifra de datos es una regla aproximada de 2016 para el aprendizaje profundo supervisado <Cita k="goodfellow2016deep" p="§1.2.2, pp. 20-21" />.</p>
 
                 <Accordion items={[
-                    { titulo: '¿De qué tipo son los datos?', contenido: <span>Tabulares → ML clásico (XGBoost, Random Forest). Imágenes → conviene una <Termino def="Red neuronal convolucional. Arquitectura especializada en imágenes que aprende sola a detectar bordes, texturas y formas. Se estudia en el Módulo 2.">CNN</Termino>. Texto → <Termino def="Arquitectura de 2017 que es la base de los modelos de lenguaje modernos como GPT y BERT. Se estudia en el Módulo 2.">Transformers</Termino>. Series temporales → según complejidad (ARIMA/XGBoost vs. <Termino def="Long Short-Term Memory: red recurrente especializada en secuencias y series temporales. Se estudia en el Módulo 2.">LSTM</Termino>).</span> },
-                    { titulo: '¿Cuántos ejemplos etiquetados hay?', contenido: <span>Menos de 1.000 → ML clásico (DL sobreajusta). Entre 1.000 y 10.000 → ML clásico o DL con <Termino def="Reutilizar un modelo ya entrenado en un gran conjunto de datos y ajustarlo a un problema propio con pocos ejemplos. Muy útil cuando hay pocos datos. Se estudia en el Módulo 2.">aprendizaje por transferencia (<em>transfer learning</em>)</Termino>. Entre 10.000 y 100.000 → el DL desde cero empieza a ser competitivo, sobre todo con imágenes, audio o texto. Más de 100.000 → DL probablemente supere al ML clásico.</span> },
-                    { titulo: '¿Se necesita interpretabilidad?', contenido: <span>En salud, finanzas o justicia puede ser legalmente exigible explicar las decisiones; es preferible el ML clásico o DL con técnicas de explicabilidad como LIME <Cita k="ribeiro2016why" /> y SHAP <Cita k="lundberg2017unified" />.</span> },
-                    { titulo: '¿Qué recursos de cómputo hay?', contenido: <span>Solo CPU/portátil → ML clásico. Con GPU (local o nube) → DL factible. En zonas rurales con baja conectividad, conviene la <Termino def="Ejecutar el modelo directamente en el dispositivo final (un celular, una Raspberry Pi, un Jetson Nano) en vez de en la nube. Clave donde la conectividad es limitada. Se ve en el Módulo 3.">computación en el borde (<em>edge computing</em>)</Termino> con modelos ligeros como MobileNet <Cita k="howard2017mobilenets" /> y cuantización.</span> },
+                    { titulo: '¿De qué tipo son los datos?', contenido: <span>Como punto de partida, en este curso se recomienda: datos tabulares → ML clásico (XGBoost, Random Forest); imágenes → una <Termino def="Red neuronal convolucional. Arquitectura especializada en imágenes que aprende sola a detectar bordes, texturas y formas. Se estudia en el Módulo 2.">CNN</Termino>; texto → <Termino def="Arquitectura de 2017 que es la base de los modelos de lenguaje modernos como GPT y BERT. Se estudia en el Módulo 2.">Transformers</Termino>; series temporales → según la complejidad (ARIMA o XGBoost frente a <Termino def="Long Short-Term Memory: red recurrente especializada en secuencias y series temporales. Se estudia en el Módulo 2.">LSTM</Termino>).</span> },
+                    { titulo: '¿Cuántos ejemplos etiquetados hay?', contenido: <span>Como regla aproximada de 2016, un algoritmo supervisado de aprendizaje profundo alcanza un desempeño aceptable con unos 5.000 ejemplos etiquetados por categoría, e iguala o supera el desempeño humano cuando el conjunto completo tiene al menos 10 millones de ejemplos etiquetados <Cita k="goodfellow2016deep" p="§1.2.2, pp. 20-21" />. Con menos datos, en este curso se recomienda el ML clásico o el <Termino def="Reutilizar un modelo ya entrenado en un gran conjunto de datos y ajustarlo a un problema propio con pocos ejemplos. Muy útil cuando hay pocos datos. Se estudia en el Módulo 2.">aprendizaje por transferencia (<em>transfer learning</em>)</Termino>, que reutiliza lo aprendido en otro conjunto de datos <Cita k="zhang2023dive" p="§14.2" />. Es un orden de magnitud, no un umbral.</span> },
+                    { titulo: '¿Se necesita interpretabilidad?', contenido: <span>Entender las razones de una predicción es importante para evaluar la confianza en ella y para decidir si se despliega un modelo <Cita k="ribeiro2016why" p="resumen" />. En este curso se considera que en salud, finanzas o justicia conviene poder explicar las decisiones: con modelos simples o con aprendizaje profundo y técnicas de explicación como LIME <Cita k="ribeiro2016why" p="resumen" /> y SHAP <Cita k="lundberg2017unified" p="resumen" />.</span> },
+                    { titulo: '¿Qué recursos de cómputo hay?', contenido: <span>Con solo una CPU o un portátil, el ML clásico es el punto de partida razonable; con GPU (local o en la nube), el aprendizaje profundo es factible. MobileNet es una familia de modelos ligeros para aplicaciones de visión móviles y embebidas <Cita k="howard2017mobilenets" p="resumen" />: en zonas rurales con baja conectividad, en este curso se recomienda considerar modelos así y la <Termino def="Ejecutar el modelo directamente en el dispositivo final (un celular, una Raspberry Pi, un Jetson Nano) en vez de en la nube. Clave donde la conectividad es limitada. Se ve en el Módulo 3.">computación en el borde (<em>edge computing</em>)</Termino>.</span> },
                 ]} />
 
                 <h3>Deep Learning en Colombia y América Latina</h3>
+                <p>
+                    Colombia tiene desde febrero de 2025 una política nacional de inteligencia artificial, el documento CONPES 4144 del
+                    Departamento Nacional de Planeación (DNP) <Cita k="dnp2025conpes4144" p="portada" />. Las entidades de la lista de oportunidades ya trabajan con imágenes o con
+                    modelos predictivos; en las fuentes consultadas ninguna describe el uso de aprendizaje profundo, de modo que se presentan
+                    como <strong>oportunidades</strong>. Los desafíos son los que diagnostican el propio CONPES y el Índice
+                    Latinoamericano de Inteligencia Artificial (ILIA) de la CEPAL y el CENIA.
+                </p>
                 <div className="grid md:grid-cols-2 gap-4">
                     <div className="usta-card p-5">
                         <h4 style={{ marginTop: 0 }}>Oportunidades</h4>
                         <ul className="text-sm">
-                            <li><strong>Cenicafé:</strong> visión por computador para clasificar granos y detectar la broca del café.</li>
-                            <li><strong>INS:</strong> modelos predictivos para vigilancia de dengue, zika y chikunguña (SIVIGILA).</li>
-                            <li><strong>IDEAM:</strong> monitoreo de deforestación en la Amazonía con imágenes Sentinel-2/Landsat.</li>
-                            <li><strong>Sector privado:</strong> recomendación (Rappi), detección de fraude (Bancolombia).</li>
+                            <li><strong>Cenicafé:</strong> un artículo de 2018 de la Revista Cenicafé distingue granos sanos, con fermento e inmaduros a partir de imágenes digitales, con clasificadores lineal, bayesiano y de K vecinos más cercanos <Cita k="castrilloncuervo2018tecnicas" p="resumen" />. Una red convolucional podría ampliar ese trabajo.</li>
+                            <li><strong>Instituto Nacional de Salud (INS):</strong> su convocatoria de 2026 invita a desarrollar modelos que predigan los casos de dengue por departamento o municipio <Cita k="ins2026epimodelling" p="«El desafío epidemiológico»" />. Las redes para series temporales del Módulo 2 podrían ser una de las técnicas.</li>
+                            <li><strong>IDEAM:</strong> su Sistema de Monitoreo de Bosques y Carbono presenta cada trimestre, desde 2016, un boletín de alertas tempranas de deforestación; las alertas resultan del procesamiento digital de imágenes de satélite de baja resolución <Cita k="ideam_deteccion" p="«Detección trimestral de la deforestación»" />. Es un tipo de dato al que podrían aplicarse redes convolucionales.</li>
+                            <li><strong>Sector privado:</strong> la recomendación de productos y la detección de movimientos inusuales son tareas en las que el aprendizaje profundo podría aplicarse.</li>
                         </ul>
                     </div>
                     <div className="usta-card p-5">
                         <h4 style={{ marginTop: 0 }}>Desafíos</h4>
                         <ul className="text-sm">
-                            <li>Brecha de talento especializado.</li>
-                            <li>Acceso limitado a GPU de alto rendimiento.</li>
-                            <li>Conjuntos de datos locales escasos, mal documentados o desbalanceados.</li>
-                            <li>Brecha digital y necesidad de soluciones en el borde (<em>edge</em>).</li>
-                            <li>Marco ético y regulatorio aún en construcción.</li>
+                            <li><strong>Talento:</strong> hay un desajuste entre las personas con habilidades digitales, en especial de IA, y la demanda del mercado laboral <Cita k="dnp2025conpes4144" p="§4.4.3" />.</li>
+                            <li><strong>Cómputo:</strong> de las GPU identificadas en clústeres de al menos ocho GPU en América Latina y el Caribe, Brasil concentra el 87,7 % <Cita k="cepal2026ilia" p="«Factores habilitantes», Infraestructura" />.</li>
+                            <li><strong>Datos:</strong> baja disponibilidad de datos de calidad para desarrollar sistemas de IA <Cita k="dnp2025conpes4144" p="§4.2.3" />.</li>
+                            <li><strong>Conectividad:</strong> según cifras del DANE recogidas en el CONPES, cerca del 36,1 % de los hogares colombianos carece de acceso a internet fijo o móvil <Cita k="dnp2025conpes4144" p="§4.2.1" />; de ahí el interés de las soluciones en el borde (<em>edge</em>).</li>
+                            <li><strong>Gobernanza:</strong> el diagnóstico de 2025 señala que el país carece de un marco formal e institucional de gobernanza de la IA <Cita k="dnp2025conpes4144" p="§4.1.1" />.</li>
                         </ul>
                     </div>
                 </div>
 
                 <MCQ
-                    pregunta="¿Qué tres factores convergieron para provocar el renacimiento del Deep Learning hacia 2012?"
+                    pregunta={<>Una sola neurona de umbral recibe una entrada, la temperatura {String.raw`\(x\)`}, y debe dar salida 1 solo cuando {String.raw`\(x\)`} está entre 18 °C y 24 °C; los datos incluyen temperaturas por debajo de 18 °C y por encima de 24 °C. Después de miles de pasadas por los datos sigue clasificando mal una parte de los ejemplos. ¿Cuál es el diagnóstico más probable?</>}
                     opciones={[
-                        { texto: <>Datos masivos, GPU y mejoras algorítmicas (ReLU y <em>dropout</em>).</>, correcta: true, justificacion: <>Datos masivos (ImageNet), cómputo paralelo (GPU) y mejores algoritmos (ReLU, <em>dropout</em>) se combinaron en el hito de AlexNet (2012). BatchNorm llegaría después, en 2015.</> },
-                        { texto: 'Internet, los teléfonos inteligentes y las redes sociales.', correcta: false },
-                        { texto: 'La invención del perceptrón y la regla de Hebb.', correcta: false },
-                        { texto: 'La computación cuántica y blockchain.', correcta: false },
+                        { texto: 'Faltan pasadas: con más entrenamiento terminará por acertar.', correcta: false, justificacion: <>ninguna cantidad de pasadas sirve si no existen pesos que resuelvan la tarea, y aquí no existen: {String.raw`\(z = wx + b\)`} cambia de signo a lo sumo una vez al recorrer {String.raw`\(x\)`}.</> },
+                        { texto: 'Faltan datos: con más ejemplos etiquetados la neurona hallará el patrón.', correcta: false, justificacion: 'más ejemplos del mismo patrón no cambian su forma. Sigue habiendo dos cortes (en 18 y en 24) y la unidad solo puede poner uno.' },
+                        { texto: <>Ningún par de valores {String.raw`\(w\)`} y {String.raw`\(b\)`} resuelve la tarea: hacen falta dos cortes y la neurona solo pone uno.</>, correcta: true, justificacion: <>Con una sola entrada, la frontera de una neurona es, a lo sumo, un punto de corte ({String.raw`\(x = -b/w\)`}, si {String.raw`\(w \neq 0\)`}), porque {String.raw`\(z = wx + b\)`} cambia de signo a lo sumo una vez: a un lado la salida es 1 y al otro, 0. La tarea pide 0, después 1 y después 0, es decir, dos cortes: los datos no son linealmente separables. Es la limitación del XOR en una dimensión, y se resuelve del mismo modo: al combinar unidades en una capa oculta (Capítulo 2).</> },
+                        { texto: 'La tasa de aprendizaje es demasiado alta: con pasos más pequeños, la neurona convergería.', correcta: false, justificacion: 'el tamaño del paso influye en cómo se buscan los pesos, no en si existen. Aquí no existe ningún par que resuelva la tarea.' },
                     ]} />
 
                 <MCQ
-                    pregunta="Una cooperativa cafetera tiene 600 imágenes etiquetadas y un computador con CPU. ¿Qué recomendación es la más sensata?"
+                    pregunta="Una cooperativa cafetera tiene 600 fotografías etiquetadas de granos, repartidas en tres clases, y un computador sin GPU. ¿Qué recomendación es la más sensata para empezar?"
                     opciones={[
-                        { texto: 'Entrenar una CNN profunda desde cero.', correcta: false },
-                        { texto: 'Empezar con ML clásico o con aprendizaje por transferencia, pues con tan pocos datos una red profunda entrenada desde cero sobreajustaría.', correcta: true, justificacion: 'Con menos de 1.000 ejemplos y sin GPU, lo pragmático es un modelo clásico de referencia o aprovechar un modelo preentrenado (aprendizaje por transferencia).' },
-                        { texto: 'Recolectar un millón de imágenes antes de hacer nada.', correcta: false },
-                        { texto: 'Descartar el problema: es irresoluble.', correcta: false },
+                        { texto: 'Entrenar una red convolucional profunda desde cero: son imágenes, y las imágenes son terreno del aprendizaje profundo.', correcta: false, justificacion: 'el tipo de datos es solo uno de los criterios. Con unas 200 fotografías por clase y sin GPU, los criterios de volumen y de cómputo apuntan en contra de entrenar desde cero.' },
+                        { texto: 'Aprendizaje por transferencia, comparado con un modelo clásico de referencia.', correcta: true, justificacion: <>El caso cruza dos criterios: el tipo de datos (imágenes) favorece al aprendizaje profundo, pero solo hay unas 200 fotografías por clase. La regla aproximada para un desempeño aceptable es de unos 5.000 ejemplos etiquetados por categoría <Cita k="goodfellow2016deep" p="§1.2.2, pp. 20-21" />, de modo que el volumen queda muy por debajo. El aprendizaje por transferencia reutiliza lo aprendido en otro conjunto de datos <Cita k="zhang2023dive" p="§14.2" />, y el modelo clásico, que es el punto de partida razonable cuando no hay GPU, da la referencia: si la transferencia no lo supera, la complejidad adicional no se justifica.</> },
+                        { texto: 'Esperar a reunir 15.000 fotografías (5.000 por clase) antes de entrenar cualquier modelo.', correcta: false, justificacion: 'la cifra de 5.000 por categoría es un orden de magnitud, no un umbral, y describe el entrenamiento supervisado sin reutilizar otro modelo. Con transferencia se necesitan menos datos.' },
+                        { texto: 'Solo ML clásico con características diseñadas a mano: sin GPU, el aprendizaje profundo queda descartado.', correcta: false, justificacion: 'el modelo clásico es un buen punto de partida sin GPU, pero descartar el aprendizaje profundo deja por fuera la transferencia, que no entrena la red desde cero sino que reutiliza una ya entrenada.' },
                     ]} />
 
                 <Quiz titulo="Minicuestionario · Capítulo 1" preguntas={[
                     {
-                        pregunta: 'El declive de la investigación en redes neuronales a comienzos de los años setenta, que abrió el primer «invierno de la IA», se asocia sobre todo a que…',
+                        pregunta: 'La primera gran caída de popularidad de las redes neuronales —el primer «invierno» de la línea de tiempo— se asocia sobre todo a…',
                         opciones: [
-                            { texto: 'Minsky y Papert demostraron las limitaciones del perceptrón simple (XOR).', correcta: true },
-                            { texto: 'las GPU eran demasiado caras.', correcta: false },
-                            { texto: 'no existía internet.', correcta: false },
+                            { texto: 'las críticas a los límites de los modelos lineales, como su incapacidad para aprender XOR.', correcta: true },
+                            { texto: 'el informe de Lighthill sobre la inteligencia artificial.', correcta: false, nota: 'el informe es de 1972, posterior a las críticas de 1969, y recoge la desilusión con la inteligencia artificial en general; la fuente del capítulo asocia la caída a esas críticas.' },
+                            { texto: 'la decepción de los inversionistas y el avance de las máquinas de núcleo.', correcta: false, nota: 'esa es la explicación de la segunda caída, a mediados de los años noventa.' },
                         ],
-                        justificacion: <>El libro Perceptrons <Cita k="minsky1969perceptrons" /> evidenció que un perceptrón simple no resuelve problemas no linealmente separables y las redes neuronales perdieron apoyo. El invierno de la IA tuvo además otras causas, como el informe <Cita k="lighthill1973artificial" n /> y los recortes de DARPA.</>
+                        justificacion: <>Un modelo lineal no puede aprender XOR, y las críticas a ese defecto provocaron un rechazo al aprendizaje de inspiración biológica <Cita k="goodfellow2016deep" p="§1.2.1, p. 14" />. El libro de Minsky y Papert, de 1969, trata los límites de los perceptrones de una capa <Cita k="schmidhuber2015deep" p="§5.5" />.</>
                     },
                     {
-                        pregunta: '¿Qué evento se considera el punto de inflexión del Deep Learning moderno?',
+                        pregunta: 'El límite más conocido de la primera ola es que un modelo lineal no aprende XOR. ¿Qué aportó la segunda ola para superarlo?',
                         opciones: [
-                            { texto: 'AlexNet ganando ImageNet en 2012.', correcta: true },
-                            { texto: <>La simulación del perceptrón de <Cita k="rosenblatt1958perceptron" n />.</>, correcta: false },
-                            { texto: 'El lanzamiento de ChatGPT en 2022.', correcta: false },
+                            { texto: 'El uso de GPU, que aceleró las multiplicaciones de matrices.', correcta: false, nota: 'las GPU pertenecen a la tercera ola: la cifra de la sección es de 2009.' },
+                            { texto: <>La retropropagación, que ajusta los pesos de las capas ocultas.</>, correcta: true },
+                            { texto: 'El perceptrón de Rosenblatt, que aprende sus pesos a partir de ejemplos.', correcta: false, nota: 'el perceptrón es de la primera ola y es una sola unidad: no tiene capas ocultas que entrenar.' },
                         ],
-                        justificacion: 'AlexNet redujo el error top-5 de 26,2 % a 15,3 %, una brecha tan grande que volvió innegable la superioridad del DL en visión.'
+                        justificacion: <>El procedimiento, presentado en 1986 por Rumelhart, Hinton y Williams, ajusta los pesos de la red y hace que las unidades ocultas lleguen a representar rasgos útiles de la tarea <Cita k="rumelhart1986learning" p="p. 533" />. Cómo funciona se estudia en el Capítulo 4.</>
                     },
                     {
-                        pregunta: 'Para datos tabulares con pocos ejemplos, lo más razonable suele ser…',
+                        pregunta: 'En un perceptrón se cambia el escalón por una sigmoide. ¿Qué cambia?',
                         opciones: [
-                            { texto: 'ML clásico (XGBoost, Random Forest).', correcta: true },
-                            { texto: 'una red profunda entrenada desde cero.', correcta: false },
-                            { texto: 'un Transformer gigante.', correcta: false },
+                            { texto: 'La frontera de decisión deja de ser una recta y pasa a ser una curva.', correcta: false, nota: 'al leer la salida con un umbral de 0,5, la condición vuelve a ser z ≥ 0: la misma recta.' },
+                            { texto: 'La salida pasa a ser un número entre 0 y 1; la frontera no cambia.', correcta: true },
+                            { texto: 'La unidad ya puede calcular XOR.', correcta: false, nota: 'con la salida leída con un umbral de 0,5, las cuatro desigualdades del recuadro son las mismas: una sola unidad no separa XOR.' },
                         ],
-                        justificacion: 'El ML clásico brilla con datos tabulares y conjuntos pequeños; el DL necesita volúmenes grandes de datos.'
+                        justificacion: <>La neurona sigmoide conserva la estructura del perceptrón y cambia el escalón por una función suave: un cambio pequeño en los pesos produce un cambio pequeño en la salida <Cita k="nielsen2015neural" p="cap. 1, «Sigmoid neurons»" />. La sigmoide vale 0,5 justo cuando z = 0, de modo que la frontera es la misma recta. Las fronteras no lineales aparecen al combinar unidades en capas ocultas.</>
                     },
                     {
-                        pregunta: '¿Qué algoritmo de 1986 permitió entrenar las capas ocultas y reactivó el campo?',
+                        pregunta: '¿Qué describe mejor la cifra de 15,3 % de error top-5 de ILSVRC 2012?',
                         opciones: [
-                            { texto: <>La retropropagación (<em>backpropagation</em>).</>, correcta: true },
-                            { texto: 'El descenso de gradiente cuántico.', correcta: false },
-                            { texto: 'La regresión logística.', correcta: false },
+                            { texto: 'El error de una sola red, entrenada solo con los datos del reto.', correcta: false, nota: 'una sola red obtuvo 18,2 %, y en validación.' },
+                            { texto: 'La reducción del error respecto del ganador del año anterior.', correcta: false, nota: 'el 26,2 % con el que suele compararse es el del segundo lugar del mismo año, no un resultado anterior.' },
+                            { texto: 'El promedio de siete redes, dos de ellas preentrenadas con más datos.', correcta: true },
                         ],
-                        justificacion: 'La retropropagación usa la regla de la cadena para propagar el error hacia atrás y calcular gradientes eficientemente.'
+                        justificacion: <>Una sola red obtuvo 18,2 % en validación; cinco redes, 16,4 %; y siete redes, dos de ellas preentrenadas con la versión completa de ImageNet de 2011, 15,3 % en prueba <Cita k="krizhevsky2012imagenet" p="§6, Tabla 2, p. 7" />. Una cifra solo se entiende con sus condiciones: conjunto de datos, métrica, modelo o promedio de modelos, y datos adicionales.</>
+                    },
+                    {
+                        pregunta: 'Un equipo dispone en 2012 de dos GPU y conoce ReLU y el dropout, pero solo tiene unos pocos miles de imágenes etiquetadas. Según el capítulo, ¿qué cabe esperar?',
+                        opciones: [
+                            { texto: 'El mismo resultado: el cómputo y los algoritmos compensan la falta de datos.', correcta: false, nota: 'las tres fuerzas coincidieron; el capítulo no presenta ninguna como sustituto de otra.' },
+                            { texto: 'Que falte la fuerza de los datos: sin un conjunto grande, el salto de exactitud no habría sido posible.', correcta: true },
+                            { texto: 'Que falte el algoritmo: la retropropagación aún no se había presentado.', correcta: false, nota: 'la retropropagación se presentó en 1986, durante la segunda ola.' },
+                        ],
+                        justificacion: <>Según los organizadores del reto, los grandes avances en exactitud no habrían sido posibles con un conjunto más pequeño <Cita k="russakovsky2015imagenet" p="§7.1" />; la tarea de clasificación tiene cerca de 1,2 millones de imágenes de entrenamiento <Cita k="russakovsky2015imagenet" p="§3.1.4, Tabla 2" />. El resultado de 2012 necesitó las tres fuerzas a la vez: datos, cómputo y algoritmos.</>
                     },
                 ]} />
 
                 <Box type="tip" label="Puntos clave del Capítulo 1">
                     <ul>
-                        <li>La historia del Deep Learning avanza por <strong>ciclos</strong>: entusiasmo, «inviernos» y renacimiento cuando convergen datos, cómputo y algoritmos.</li>
+                        <li>La historia del aprendizaje profundo avanza en <strong>tres olas</strong> (cibernética, conexionismo y aprendizaje profundo), separadas por caídas de popularidad que en este curso se llaman «inviernos».</li>
                         <li>Toda <strong>neurona</strong> comparte la estructura entradas × pesos + sesgo; el <strong>perceptrón</strong> es el caso particular con activación de escalón y salida binaria.</li>
-                        <li>Una sola neurona traza una <strong>frontera lineal</strong>: resuelve AND y OR, pero no el <strong>XOR</strong>, límite que motivó las capas ocultas.</li>
-                        <li>El punto de inflexión de 2012 surge de <strong>tres fuerzas que convergen</strong>: datos masivos (ImageNet), GPU y mejores algoritmos (ReLU, <em>dropout</em>; BatchNorm llegaría en 2015).</li>
-                        <li>Frente al ML clásico, el Deep Learning <strong>aprende las características</strong> desde los datos crudos, a cambio de más datos, más cómputo y menos interpretabilidad.</li>
+                        <li>Una sola neurona traza una <strong>frontera lineal</strong>: resuelve AND y OR, pero no <strong>XOR</strong>. Las fronteras no lineales aparecen al combinar neuronas en capas ocultas.</li>
+                        <li>El resultado de 2012 surge de <strong>tres fuerzas que convergen</strong>: datos (ImageNet), cómputo (GPU) y algoritmos (ReLU, <em>dropout</em>). Su cifra, 15,3 % de error top-5, es la de un promedio de siete redes.</li>
+                        <li>Frente al ML clásico, el aprendizaje profundo <strong>aprende las características</strong> de los datos, a cambio de más datos etiquetados, más cómputo y menos interpretabilidad.</li>
+                        <li>En Colombia hay datos y problemas para aplicarlo (café, dengue, deforestación) y desafíos documentados de talento, cómputo, datos, conectividad y gobernanza.</li>
                     </ul>
                 </Box>
 
-                <Referencias claves={[
-                    'lecun2015deep', 'schmidhuber2015deep', 'mcculloch1943logical', 'rosenblatt1958perceptron', 'rosenblatt1962principles',
-                    'minsky1969perceptrons', 'lighthill1973artificial', 'rumelhart1986learning', 'werbos1974beyond',
-                    'lecun1989backpropagation', 'lecun1998gradient', 'cortes1995support', 'hinton2006fast', 'dechter1986learning',
-                    'aizenberg2000multivalued', 'krizhevsky2012imagenet', 'russakovsky2015imagenet', 'vaswani2017attention',
-                    'devlin2019bert', 'brown2020language', 'deng2009imagenet', 'raina2009large', 'glorot2011deep', 'nair2010rectified',
-                    'hinton2012improving', 'srivastava2014dropout', 'ioffe2015batch', 'ribeiro2016why', 'lundberg2017unified',
-                    'howard2017mobilenets',
-                ]} />
+                <Referencias claves={['goodfellow2016deep', 'schmidhuber2015deep', 'lighthill1973artificial', 'rumelhart1986learning', 'lecun1998gradient', 'lecun1989backpropagation', 'hinton2006fast', 'krizhevsky2012imagenet', 'zhang2023dive', 'vaswani2017attention', 'devlin2019bert', 'brown2020language', 'nielsen2015neural', 'lecun2015deep', 'russakovsky2015imagenet', 'raina2009large', 'hinton2012improving', 'ioffe2015batch', 'ribeiro2016why', 'lundberg2017unified', 'howard2017mobilenets', 'dnp2025conpes4144', 'castrilloncuervo2018tecnicas', 'ins2026epimodelling', 'ideam_deteccion', 'cepal2026ilia']} />
+                <Referencias titulo="Para profundizar" claves={['mcculloch1943logical', 'rosenblatt1958perceptron', 'cortes1995support', 'dechter1986learning', 'deng2009imagenet', 'glorot2011deep', 'nair2010rectified', 'srivastava2014dropout']} />
             </div>
         );
 
