@@ -1111,7 +1111,8 @@
         const REFS = {
             goodfellow2016deep: { a: 'Goodfellow et al.', y: '2016', u: 'https://www.deeplearningbook.org', r: [['Goodfellow, I., Bengio, Y. y Courville, A. (2016). ', 0], ['Deep learning', 1], ['. ', 0], ['MIT Press.', 0]] },
             zhang2023dive: { a: 'Zhang et al.', y: '2023', u: 'https://d2l.ai/', r: [['Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. (2023). ', 0], ['Dive into deep learning', 1], ['. ', 0], ['Cambridge University Press.', 0]] },
-            pytorch_nn: { a: 'PyTorch Foundation', y: 's. f.', u: 'https://docs.pytorch.org/docs/2.15/nn.html', r: [['PyTorch Foundation. (s. f.). ', 0], ['torch.nn', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
+            pytorch_optim: { a: 'PyTorch Foundation', y: 's. f.-b', u: 'https://docs.pytorch.org/docs/2.15/optim.html', r: [['PyTorch Foundation. (s. f.-b). ', 0], ['torch.optim', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
+            pytorch_nn: { a: 'PyTorch Foundation', y: 's. f.-a', u: 'https://docs.pytorch.org/docs/2.15/nn.html', r: [['PyTorch Foundation. (s. f.-a). ', 0], ['torch.nn', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
             castrilloncuervo2018tecnicas: { a: 'Castrillón-Cuervo et al.', y: '2018', u: 'https://doi.org/10.38141/10778/69107', r: [['Castrillón-Cuervo, J. M., Sanz-Uribe, J. R. y Ramos-Giraldo, P. J. (2018). ', 0], ['Técnicas de visión artificial para la identificación de dos defectos del café lavado. ', 0], ['Revista Cenicafé', 1], [', ', 0], ['69', 1], ['(1)', 0], [', 83-90', 0], ['.', 0]] },
             dnp2025conpes4144: { a: 'DNP', y: '2025', u: 'https://normograma.mintic.gov.co/mintic/compilacion/docs/conpes_dnp_4144_2025.htm', r: [['Departamento Nacional de Planeación. (2025). ', 0], ['Política Nacional de Inteligencia Artificial', 1], [' (4144)', 0], [' [Documento CONPES]. ', 0], ['Consejo Nacional de Política Económica y Social.', 0]] },
             cepal2026ilia: { a: 'CEPAL y CENIA', y: '2026', u: 'https://indicelatam.cl/', r: [['Comisión Económica para América Latina y el Caribe y Centro Nacional de Inteligencia Artificial. (2026). ', 0], ['Índice Latinoamericano de Inteligencia Artificial (ILIA 2026)', 1], ['.', 0]] },
@@ -2150,16 +2151,16 @@ def caracteristicas_manuales(imagen):
                 let p = 2.7; const px = [p], py = [p * p]; const lr = 0.22;
                 for (let k = 0; k < 9; k++) { p = p - lr * (2 * p); px.push(+p.toFixed(3)); py.push(+(p * p).toFixed(3)); }
                 return [
-                    { x, y: x.map(v => v * v), name: 'Costo L(θ)', line: { color: '#3D008D', width: 3 } },
+                    { x, y: x.map(v => v * v), name: 'Pérdida ℒ(θ)', line: { color: '#3D008D', width: 3 } },
                     { x: px, y: py, name: 'Pasos del descenso', mode: 'lines+markers', line: { color: '#ED1E79', width: 2 }, marker: { size: 9, color: '#FDB913' } },
                 ];
             }, () => ({
                 margin: { t: 10, r: 10, b: 40, l: 45 }, legend: { orientation: 'h', y: -0.22 },
-                xaxis: { title: 'θ (parámetro)', gridcolor: '#eee' }, yaxis: { title: 'Error', gridcolor: '#eee' },
+                xaxis: { title: 'θ (parámetro)', gridcolor: '#eee' }, yaxis: { title: 'Pérdida', gridcolor: '#eee' },
                 font: { family: 'Montserrat', size: 11 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)'
             }), []);
-            return <ChartFrame id="chart-gradiente" fig="3.2" caption="Cada paso del descenso se da en dirección opuesta a la pendiente; los pasos se acortan al acercarse al valle (error mínimo)."
-                alt="Parábola L(θ) = θ² con los pasos sucesivos del descenso del gradiente desde θ = 2,7, cada vez más cortos al acercarse al mínimo." />;
+            return <ChartFrame id="chart-gradiente" fig="3.2" caption="ℒ(θ) = θ², desde θ₀ = 2,7 con η = 0,22: cada paso va en dirección opuesta a la pendiente y se acorta al acercarse al mínimo."
+                alt="Parábola ℒ(θ) = θ² con los pasos sucesivos del descenso del gradiente desde θ = 2,7, cada vez más cortos al acercarse al mínimo." />;
         };
 
         /* Gráfico interactivo: cómo una capa oculta resuelve el XOR */
@@ -3220,7 +3221,7 @@ perdida = nn.BCEWithLogitsLoss()   # aplica la sigmoide por dentro
                                         <span className="text-[0.58rem] font-bold text-white px-1.5 py-0.5 rounded-full" style={{ background: '#BE185D' }}>NUEVO · Cap 3</span>
                                     </div>
                                     <div className="flex gap-2">
-                                        {[['sgd', 'SGD'], ['momentum', 'Momentum'], ['adam', 'Adam']].map(([k, lbl]) => (
+                                        {[['sgd', 'GD (lote completo)'], ['momentum', 'Momentum'], ['adam', 'Adam']].map(([k, lbl]) => (
                                             <button key={k} onClick={() => setOptim(k)} aria-pressed={optim === k} className={pillBtn(optim === k)}>{lbl}</button>
                                         ))}
                                     </div>
@@ -4050,14 +4051,14 @@ perdida = nn.BCEWithLogitsLoss()   # aplica la sigmoide por dentro
 
 # Descenso del gradiente sobre L(theta) = theta^2 (un "valle" simple)
 # El gradiente es dL/dtheta = 2*theta
-theta = 2.7        # punto inicial (en lo alto de la montaña)
+theta = 2.7        # punto inicial
 eta   = 0.22       # tasa de aprendizaje (tamaño del paso)
 
 for paso in range(9):
     grad  = 2 * theta              # pendiente en el punto actual
-    theta = theta - eta * grad     # paso en dirección OPUESTA al gradiente
+    theta = theta - eta * grad     # paso en dirección opuesta al gradiente
     print(f"paso {paso}: theta={theta:.3f}  error={theta**2:.4f}")
-# theta se acerca a 0 (el valle), donde el error es mínimo.`;
+# theta se acerca a 0, donde la pérdida es mínima.`;
 
         const optimTorch = `import torch
 
@@ -4072,42 +4073,47 @@ opt_adamw = torch.optim.AdamW(modelo.parameters(), lr=0.001, weight_decay=0.01)
         const regresLosses = `import torch.nn as nn
 
 # Tres pérdidas de regresión, listas para el bucle de entrenamiento
-mse   = nn.MSELoss()             # error cuadrático medio: sensible a atípicos
-mae   = nn.L1Loss()              # error absoluto medio: robusto a atípicos
+mse   = nn.MSELoss()             # error cuadrático medio: sensible a los atípicos
+mae   = nn.L1Loss()              # error absoluto medio: menos sensible a los atípicos
 huber = nn.HuberLoss(delta=1.0)  # cuadrática si |error| <= delta, lineal si no
 
-perdida = huber(pred, objetivo)  # se elige UNA según la naturaleza de los datos`;
+perdida = huber(pred, objetivo)  # se elige una, según los datos`;
 
         /* Playground interactivo: efecto de la tasa de aprendizaje (η) */
         const LRPlayground = () => {
             const [lr, setLr] = useState(0.20);
-            usePlotly('chart-lr-playground', () => {
-                const x = []; for (let i = -3; i <= 3; i += 0.05) x.push(+i.toFixed(2));
+            // Trayectoria: ℒ(θ) = θ², gradiente 2θ. Si diverge, se corta al pasar |θ| = 12 y los ejes se amplían para mostrarlo.
+            const tray = (() => {
                 let p = 2.7; const px = [p], py = [p * p];
                 for (let k = 0; k < 16; k++) {
-                    p = p - lr * (2 * p);                 // L(θ)=θ²  ->  grad = 2θ
-                    if (!isFinite(p) || Math.abs(p) > 6) { px.push(p > 0 ? 6 : -6); py.push(36); break; }
+                    p = p - lr * (2 * p);
                     px.push(+p.toFixed(3)); py.push(+(p * p).toFixed(3));
+                    if (!isFinite(p) || Math.abs(p) > 12) break;
                 }
+                const mx = Math.max(...px.map(Math.abs)), my = Math.max(...py);
+                return { px, py, xr: Math.max(3.2, mx * 1.08), yr: Math.max(9, my * 1.08) };
+            })();
+            usePlotly('chart-lr-playground', () => {
+                const x = []; for (let i = -tray.xr; i <= tray.xr; i += tray.xr / 64) x.push(+i.toFixed(3));
                 return [
-                    { x, y: x.map(v => v * v), name: 'Costo L(θ)', line: { color: '#3D008D', width: 3 }, hoverinfo: 'skip' },
-                    { x: px, y: py, name: 'Pasos del descenso', mode: 'lines+markers', line: { color: '#ED1E79', width: 2 }, marker: { size: 8, color: '#FDB913' } },
+                    { x, y: x.map(v => v * v), name: 'Pérdida ℒ(θ)', line: { color: '#3D008D', width: 3 }, hoverinfo: 'skip' },
+                    { x: tray.px, y: tray.py, name: 'Pasos del descenso', mode: 'lines+markers', line: { color: '#ED1E79', width: 2 }, marker: { size: 8, color: '#FDB913' } },
                 ];
             }, () => ({
                 margin: { t: 10, r: 10, b: 40, l: 45 }, legend: { orientation: 'h', y: -0.22 },
-                xaxis: { title: 'θ (parámetro)', range: [-3.2, 3.2], gridcolor: '#eee' },
-                yaxis: { title: 'Error', range: [0, 9], gridcolor: '#eee' },
+                xaxis: { title: 'θ (parámetro)', range: [-tray.xr, tray.xr], gridcolor: '#eee' },
+                yaxis: { title: 'Pérdida', range: [0, tray.yr], gridcolor: '#eee' },
                 font: { family: 'Montserrat', size: 11 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)'
             }), [lr]);
 
             // Para L(θ)=θ² la actualización es θ·(1−2η): el factor decide el régimen.
             const factor = 1 - 2 * lr;
             let estado, color;
-            if (Math.abs(factor) < 0.02) { estado = 'Salto perfecto: 1 paso al valle'; color = '#3D008D'; }
-            else if (factor > 0) { estado = 'Converge suave (baja recto)'; color = '#15803D'; }
-            else if (Math.abs(factor) < 1) { estado = 'Oscila pero converge'; color = '#B45309'; }
-            else if (Math.abs(factor) < 1.02) { estado = 'Oscila sin avanzar'; color = '#BE185D'; }
-            else { estado = 'Diverge: el error explota'; color = '#B91C1C'; }
+            if (Math.abs(factor) < 0.02) { estado = 'Un paso: llega al mínimo'; color = '#3D008D'; }
+            else if (factor > 0) { estado = 'Converge sin oscilar'; color = '#15803D'; }
+            else if (Math.abs(factor) < 1) { estado = 'Converge oscilando'; color = '#B45309'; }
+            else if (Math.abs(factor) < 1.02) { estado = 'Oscila sin acercarse'; color = '#BE185D'; }
+            else { estado = 'Diverge: la pérdida crece en cada paso'; color = '#B91C1C'; }
 
             return (
                 <div className="my-4">
@@ -4118,8 +4124,8 @@ perdida = huber(pred, objetivo)  # se elige UNA según la naturaleza de los dato
                             aria-label="Tasa de aprendizaje eta" />
                         <span className="text-xs font-bold px-3 py-1 rounded-full text-white whitespace-nowrap" style={{ background: color }}>{estado}</span>
                     </div>
-                    <ChartFrame id="chart-lr-playground" fig="3.3" caption="Al variar η: con pasos pequeños el descenso es recto; cerca de η = 0,5 alcanza el valle casi de un salto; por encima de η = 1 diverge."
-                        alt={`Parábola L(θ) = θ² con los pasos del descenso del gradiente para η = ${fmtDec(lr, 2)}; régimen: ${estado}.`} />
+                    <ChartFrame id="chart-lr-playground" fig="3.3" caption="Al variar η: por debajo de 0,5 el descenso se acerca al mínimo sin oscilar; con 0,5 llega en un paso; entre 0,5 y 1 converge oscilando; por encima de 1 diverge (los ejes se amplían para mostrarlo)."
+                        alt={`Parábola ℒ(θ) = θ² con los pasos del descenso del gradiente para η = ${fmtDec(lr, 2)}; régimen: ${estado}.`} />
                 </div>
             );
         };
@@ -4163,19 +4169,19 @@ perdida = huber(pred, objetivo)  # se elige UNA según la naturaleza de los dato
                 const traces = [
                     { type: 'contour', x: gridx, y: gridy, z, showscale: false, colorscale: [[0, '#DCD2EE'], [1, '#A994D4']], contours: { coloring: 'lines' }, line: { width: 1 }, hoverinfo: 'skip' },
                 ];
-                if (vis.gd) traces.push({ x: gd.px, y: gd.py, mode: 'lines+markers', name: 'GD simple', line: { color: '#0E7490', width: 2 }, marker: { size: 5 } });
-                if (vis.mom) traces.push({ x: mom.px, y: mom.py, mode: 'lines+markers', name: 'Momentum', line: { color: '#ED1E79', width: 2 }, marker: { size: 5 } });
-                if (vis.adam) traces.push({ x: adam.px, y: adam.py, mode: 'lines+markers', name: 'Adam', line: { color: '#15803D', width: 2 }, marker: { size: 5 } });
+                if (vis.gd) traces.push({ x: gd.px, y: gd.py, mode: 'lines+markers', name: 'Descenso del gradiente', line: { color: '#0E7490', width: 2 }, marker: { size: 6, symbol: 'circle' } });
+                if (vis.mom) traces.push({ x: mom.px, y: mom.py, mode: 'lines+markers', name: 'Momentum', line: { color: '#B8860B', width: 2 }, marker: { size: 6, symbol: 'square' } });
+                if (vis.adam) traces.push({ x: adam.px, y: adam.py, mode: 'lines+markers', name: 'Adam', line: { color: '#ED1E79', width: 2 }, marker: { size: 7, symbol: 'diamond' } });
                 traces.push({ x: [0], y: [0], mode: 'markers', name: 'mínimo', marker: { size: 14, color: '#FDB913', symbol: 'star', line: { color: '#3D008D', width: 1 } } });
                 return traces;
             }, () => ({
                 margin: { t: 10, r: 10, b: 40, l: 40 }, legend: { orientation: 'h', y: -0.18 },
-                xaxis: { title: 'parámetro θ₁', range: [-3, 3], gridcolor: '#eee', zeroline: false },
-                yaxis: { title: 'parámetro θ₂', range: [-3, 3], gridcolor: '#eee', zeroline: false },
+                xaxis: { title: 'parámetro w₁', range: [-3, 3], gridcolor: '#eee', zeroline: false, constrain: 'domain' },
+                yaxis: { title: 'parámetro w₂', range: [-3, 3], gridcolor: '#eee', zeroline: false, scaleanchor: 'x', scaleratio: 1, constrain: 'domain' },
                 font: { family: 'Montserrat', size: 11 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)'
             }), [vis.gd, vis.mom, vis.adam]);
 
-            const defs = { gd: { name: 'GD simple', color: '#0E7490' }, mom: { name: 'Momentum', color: '#ED1E79', boton: '#BE185D' }, adam: { name: 'Adam', color: '#15803D' } };
+            const defs = { gd: { name: 'Descenso del gradiente', color: '#0E7490' }, mom: { name: 'Momentum', color: '#B8860B', boton: '#8A6100' }, adam: { name: 'Adam', color: '#ED1E79', boton: '#BE185D' } };
             return (
                 <div className="my-4">
                     <div className="flex flex-wrap gap-2 mb-2">
@@ -4188,8 +4194,8 @@ perdida = huber(pred, objetivo)  # se elige UNA según la naturaleza de los dato
                         ))}
                     </div>
                     <ChartFrame id="chart-optim-compare" height="chart-h-360" fig="3.5"
-                        caption="Tazón mal condicionado (10:1), 48 pasos desde (−2,6; 2,6). GD (η = 0,16) zigzaguea de pared a pared; Momentum (η = 0,03, β = 0,8) amortigua el zigzag; Adam (η = 0,15) avanza casi en línea recta y llega antes al mínimo (★)."
-                        alt="Curvas de nivel de un valle elíptico 10:1 y las trayectorias de GD, Momentum y Adam desde (−2,6; 2,6) hasta el mínimo en (0; 0)." />
+                        caption="Valle mal condicionado (10:1), con los dos ejes a la misma escala; 48 pasos desde (−2,6; 2,6). Descenso del gradiente (η = 0,16): zigzaguea de pared a pared. Momentum (η = 0,03; β = 0,8): amortigua el zigzag, sobrepasa el mínimo (★) y vuelve. Adam (η = 0,15; valores por defecto en lo demás): avanza casi sin zigzag, también se pasa y vuelve. Colores como en la Figura 3.4; cada método lleva además su propio marcador (círculo, cuadrado, rombo)."
+                        alt="Curvas de nivel de un valle elíptico, diez veces más curvo en w₁ que en w₂, y las trayectorias del descenso del gradiente, del momentum y de Adam desde (−2,6; 2,6) hacia el mínimo en (0; 0)." />
                 </div>
             );
         };
@@ -4224,7 +4230,7 @@ perdida = huber(pred, objetivo)  # se elige UNA según la naturaleza de los dato
             return (
                 <div className="my-4" ref={refAncho}>
                     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img"
-                        aria-label="Curva de la entropía cruzada: el costo menos logaritmo de y-hat crece sin límite cuando la probabilidad asignada a la clase correcta tiende a cero, y vale cero cuando esa probabilidad es uno."
+                        aria-label="Curva de la entropía cruzada: la pérdida, menos logaritmo de p, crece sin límite cuando la probabilidad p asignada a la clase verdadera tiende a cero, y vale cero cuando esa probabilidad es uno."
                         style={{ display: 'block', maxWidth: '640px', margin: '0 auto', background: '#FAF8FF', borderRadius: '12px', border: '1px solid rgba(61,0,141,0.12)' }}>
                         {yticks.map(t => (
                             <g key={'y' + t}>
@@ -4245,12 +4251,11 @@ perdida = huber(pred, objetivo)  # se elige UNA según la naturaleza de los dato
                                     textAnchor={pt.p > 0.8 ? 'end' : 'start'} fontSize="10.5" fill="#3D008D" fontFamily="Montserrat" fontWeight="700">{fmtDec(pt.L, 2)}</text>
                             </g>
                         ))}
-                        <text x={padL + plotW / 2} y={H - 8} textAnchor="middle" fontSize="12" fill="#334155" fontFamily="Montserrat" fontWeight="600">{W < 420 ? 'ŷ (probabilidad de la clase correcta)' : 'ŷ — probabilidad asignada a la clase correcta'}</text>
-                        <text transform={`rotate(-90 16 ${cy})`} x="16" y={cy} textAnchor="middle" fontSize="12" fill="#334155" fontFamily="Montserrat" fontWeight="600">Costo  −log(ŷ)</text>
+                        <text x={padL + plotW / 2} y={H - 8} textAnchor="middle" fontSize="12" fill="#334155" fontFamily="Montserrat" fontWeight="600">{W < 420 ? 'p (probabilidad de la clase verdadera)' : 'p — probabilidad asignada a la clase verdadera'}</text>
+                        <text transform={`rotate(-90 16 ${cy})`} x="16" y={cy} textAnchor="middle" fontSize="12" fill="#334155" fontFamily="Montserrat" fontWeight="600">Pérdida  −log(p)</text>
                     </svg>
                     <PieFigura n="3.1" className="mt-2">
-                        Curva de la entropía cruzada. El costo vale 0 cuando la red asigna toda la probabilidad a la clase correcta (ŷ = 1) y crece sin límite a medida que ŷ → 0:
-                        equivocarse con seguridad se penaliza de forma desmedida. Los puntos marcan los valores de la tabla anterior.
+                        Entropía cruzada de un ejemplo. La pérdida vale 0 cuando el modelo asigna toda la probabilidad a la clase verdadera (p = 1) y crece sin límite a medida que p se acerca a 0; los puntos son los de la tabla.
                     </PieFigura>
                 </div>
             );
@@ -4270,522 +4275,523 @@ perdida = huber(pred, objetivo)  # se elige UNA según la naturaleza de los dato
 
         const Cap3Section = () => (
             <div className="prose-usta">
-                <Box type="info" label="Idea central">
-                    En Deep Learning, <strong>aprender es minimizar el error</strong>. Una red recién inicializada (pesos aleatorios)
-                    es como un excursionista perdido en la Cordillera Central, de noche y sin mapa. Se necesitan dos herramientas: una{' '}
-                    <strong>función de pérdida</strong> (el altímetro que mide qué tan mal va el modelo) y un <strong>optimizador</strong>{' '}
-                    (la estrategia para descender).
+                <p>
+                    Entrenar una red es buscar los parámetros que hacen pequeña una <strong>función de pérdida</strong>. Hacen falta dos
+                    piezas: la función de pérdida, que resume en un número qué tan lejos quedan las predicciones de los valores
+                    correctos, y un <strong>optimizador</strong>, el procedimiento que ajusta los parámetros para reducir ese número.
+                    Este capítulo trata las dos. Cómo se calcula el gradiente que el optimizador necesita es el tema del Capítulo 4.
+                </p>
+
+                <Box type="info" label="Resultados de aprendizaje del capítulo">
+                    <p>Al terminar el capítulo se espera poder:</p>
+                    <ul>
+                        <li><strong>Elegir y justificar</strong> la función de pérdida según la tarea, y <strong>calcularla</strong> en ejemplos pequeños.</li>
+                        <li><strong>Ejecutar a mano</strong> pasos del descenso del gradiente y <strong>predecir</strong> si converge, oscila o diverge según la tasa de aprendizaje.</li>
+                        <li><strong>Calcular</strong> iteraciones y actualizaciones por época, y <strong>explicar</strong> el compromiso que resuelven los minilotes.</li>
+                        <li><strong>Explicar</strong> qué atenúan el <em>momentum</em>, RMSProp y Adam, y <strong>justificar</strong> una elección de optimizador.</li>
+                    </ul>
                 </Box>
 
-                <h3>Funciones de pérdida (o de costo)</h3>
+                <Box type="tip" label="La analogía del capítulo">
+                    Como imagen, solo ilustrativa: un excursionista que baja de un páramo de noche y con niebla. La
+                    <strong> pérdida</strong> es su altímetro; el <strong>gradiente</strong>, la pendiente que tantea con los pies; la{' '}
+                    <strong>tasa de aprendizaje</strong>, el largo de cada paso.
+                </Box>
+
+                <h3>Funciones de pérdida</h3>
                 <p>
-                    La función de pérdida (también llamada función de costo) {String.raw`\(L(\hat{y}, y)\)`} compara las predicciones con
-                    la realidad: si la diferencia es grande, la pérdida es alta; si la predicción es perfecta, la pérdida es cero. La
-                    elección no es trivial: define <em>qué le importa</em> al modelo. Retomando la analogía inicial, la función de pérdida
-                    es el <strong>altímetro</strong> del excursionista: cuanto más alto su valor, más lejos queda el valle que representa
-                    la solución. (En el Capítulo 5, el <em>costo total</em> sumará a la pérdida una penalización {String.raw`\(\lambda\,\Omega(\mathbf{w})\)`}.)
+                    Una función de pérdida cuantifica la distancia entre el valor real y el valor predicho <Cita k="zhang2023dive" p="§3.1.1.2" />. Aquí se
+                    escribe {String.raw`\(\mathcal{L}(\hat{y}, y)\)`}, con {String.raw`\(\mathcal{L}\)`} caligráfica, porque en este módulo {String.raw`\(L\)`} es el
+                    número de capas. <Cita k="goodfellow2016deep" p="§4.3, p. 80" n /> usan «función de pérdida», «de costo» y «de error» como sinónimos para la función que
+                    se minimiza, y advierten que otras publicaciones dan a alguno de esos términos un sentido especial; en este capítulo se dice «pérdida». Elegirla es una decisión importante
+                    del diseño de una red <Cita k="goodfellow2016deep" p="§6.2.1, pp. 173-174" />: fija qué errores pesan más. (En el Capítulo 5 se le
+                    sumará una penalización {String.raw`\(\lambda\,\Omega(\mathbf{w})\)`}.)
                 </p>
 
                 <h4>Error cuadrático medio (MSE) — regresión</h4>
                 <Eq>{String.raw`$$ \text{MSE} = \frac{1}{N}\sum_{i=1}^{N}(y_i - \hat{y}_i)^2 $$`}</Eq>
                 <p>
-                    Al elevar al cuadrado, se penalizan desproporcionadamente los errores grandes. Considérese un modelo que predice la
-                    precipitación diaria (mm) en tres estaciones de la cuenca del río Magdalena:
+                    Al elevar al cuadrado, las diferencias grandes aportan todavía más a la pérdida. Eso anima al modelo a evitar los
+                    errores grandes, pero también puede volverlo demasiado sensible a los datos anómalos <Cita k="zhang2023dive" p="§3.1.1.2" />. Un ejemplo
+                    ilustrativo: un modelo predice la precipitación diaria, en milímetros, en tres estaciones.
                 </p>
                 <div className="overflow-x-auto my-4">
-                    <table className="w-full text-sm border-collapse">
-                        <thead>
-                            <tr className="bg-bg text-navy">
-                                <th className="text-left p-2 border-b-2 border-gray-200">Estación</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Real {String.raw`\(y\)`}</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Predicho {String.raw`\(\hat{y}\)`}</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">{String.raw`\(|y-\hat{y}|\)`}</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">{String.raw`\((y-\hat{y})^2\)`}</th>
-                            </tr>
-                        </thead>
+                    <table>
+                        <thead><tr><th>Estación</th><th>Real {String.raw`\(y\)`}</th><th>Predicho {String.raw`\(\hat{y}\)`}</th><th>{String.raw`\(|y-\hat{y}|\)`}</th><th>{String.raw`\((y-\hat{y})^2\)`}</th></tr></thead>
                         <tbody>
-                            <tr><td className="p-2 border-b border-gray-100">Honda</td><td className="p-2 border-b border-gray-100">12</td><td className="p-2 border-b border-gray-100">10</td><td className="p-2 border-b border-gray-100">2</td><td className="p-2 border-b border-gray-100">4</td></tr>
-                            <tr><td className="p-2 border-b border-gray-100">Girardot</td><td className="p-2 border-b border-gray-100">8</td><td className="p-2 border-b border-gray-100">9</td><td className="p-2 border-b border-gray-100">1</td><td className="p-2 border-b border-gray-100">1</td></tr>
-                            <tr><td className="p-2">Barrancabermeja</td><td className="p-2">100</td><td className="p-2">60</td><td className="p-2">40</td><td className="p-2">1600</td></tr>
+                            <tr><td>A</td><td>12</td><td>10</td><td>2</td><td>4</td></tr>
+                            <tr><td>B</td><td>8</td><td>9</td><td>1</td><td>1</td></tr>
+                            <tr><td>C</td><td>100</td><td>60</td><td>40</td><td>1.600</td></tr>
                         </tbody>
                     </table>
                 </div>
+                <p className="text-xs text-gray-500 mt-2">Elaboración propia: datos ilustrativos.</p>
                 <p>
-                    Un solo fallo grande —el evento extremo no anticipado— domina el resultado: {String.raw`\(\text{MSE} = \frac{4+1+1600}{3} = 535\)`},
-                    frente a un error absoluto medio de apenas {String.raw`\(\frac{2+1+40}{3} \approx 14.3\)`}. El cuadrado convierte ese fallo en la
-                    prioridad del entrenamiento. La elección depende de qué sea ese extremo: si el aguacero de Barrancabermeja fue real, el MSE
-                    hace bien en priorizarlo (alertas de inundación); si se tratara de un <strong>error de medición</strong> —un pluviómetro
-                    obstruido que registra 100 mm falsos—, sería ruido que conviene ignorar.
+                    El error de la estación C domina: {String.raw`\(\text{MSE} = \frac{4+1+1.600}{3} = 535\ \text{mm}^2\)`}, y ese solo dato aporta el
+                    99,7 % de la suma de cuadrados. Qué hacer con él depende de lo que sea: si el aguacero fue real, conviene que pese
+                    (una alerta de inundación depende de eso); si fue un error de medición, es ruido que el modelo no debería perseguir.
                 </p>
 
-                <h4>Error absoluto medio (MAE) y pérdida de Huber — regresión robusta</h4>
+                <h4>Error absoluto medio (MAE) y pérdida de Huber — regresión con valores atípicos</h4>
                 <Eq>{String.raw`$$ \text{MAE} = \frac{1}{N}\sum_{i=1}^{N}|y_i - \hat{y}_i| $$`}</Eq>
                 <p>
-                    El <strong>MAE</strong> mide el error en línea recta, sin elevarlo al cuadrado, de modo que cada fallo pesa en
-                    proporción exacta a su tamaño. Retomando el ejemplo del Magdalena, ese {String.raw`\(\approx 14.3\)`} que ya
-                    apareció <em>es</em> precisamente el MAE: el valor extremo de Barrancabermeja deja de dominar (frente a los 535 del
-                    MSE). Por eso el MAE es <strong>robusto a los valores atípicos</strong> y conviene cuando esos extremos son ruido
-                    —lecturas erróneas de un sensor, por ejemplo— que no debe marcar el rumbo del entrenamiento.
+                    El <strong>MAE</strong> no eleva al cuadrado: cada error pesa en proporción a su tamaño. En el ejemplo,{' '}
+                    {String.raw`\(\text{MAE} = \frac{2+1+40}{3} \approx 14{,}3\ \text{mm}\)`}. El dato extremo sigue siendo el mayor aporte (93 % de la suma),
+                    pero ya no crece con el cuadrado: por eso el MAE es <strong>menos sensible a los valores atípicos</strong> que el MSE.
+                    Los dos números no se comparan entre sí: uno está en mm² y el otro en mm.
                 </p>
-                <Box type="warn" label="El precio del MAE: un gradiente que no se suaviza">
-                    El valor absoluto <strong>no es diferenciable en 0</strong>: su derivada salta de {String.raw`\(-1\)`} a
-                    {String.raw` \(+1\)`} sin pasar por valores intermedios. Cerca del óptimo, el gradiente conserva magnitud constante en
-                    vez de menguar, de modo que el descenso (sección siguiente) tiende a oscilar alrededor del mínimo en lugar de asentarse
-                    con suavidad.
+                <Box type="warn" label="El precio del MAE: un gradiente que no se hace pequeño">
+                    El valor absoluto <strong>no es derivable en 0</strong>, y su derivada vale {String.raw`\(-1\)`} o {String.raw`\(+1\)`} sea cual sea el
+                    tamaño del error. Cerca del mínimo el gradiente conserva su magnitud en vez de reducirse, de modo que, con una tasa
+                    de aprendizaje fija, el descenso (sección siguiente) tiende a oscilar alrededor del mínimo en lugar de asentarse.
                 </Box>
                 <p>
-                    La <strong>pérdida de Huber</strong> <Cita k="huber1964robust" /> combina las ventajas de ambas: se comporta como el <strong>MSE</strong> para
-                    errores pequeños —suave y diferenciable— y como el <strong>MAE</strong> para errores grandes —robusta a atípicos—. Un
-                    umbral {String.raw`\(\delta\)`} marca la frontera entre ambos regímenes:
+                    La <strong>pérdida de Huber</strong> usa un término cuadrático cuando el error absoluto queda por debajo de un umbral{' '}
+                    {String.raw`\(\delta\)`} y uno lineal en caso contrario: es menos sensible a los valores atípicos que el MSE y, cerca de cero, suave
+                    donde el MAE no lo es <Cita k="pytorch_nn" p="HuberLoss, v. 2.15" />.
                 </p>
-                <Eq>{String.raw`$$ L_\delta(e) = \begin{cases} \tfrac{1}{2}\,e^2 & \text{si } |e| \le \delta, \\ \delta\,(|e| - \tfrac{1}{2}\delta) & \text{si } |e| > \delta, \end{cases} \qquad e = y - \hat{y} $$`}</Eq>
+                <Eq>{String.raw`$$ \mathcal{L}_\delta(e) = \begin{cases} \tfrac{1}{2}\,e^2 & \text{si } |e| < \delta, \\ \delta\,(|e| - \tfrac{1}{2}\delta) & \text{en caso contrario,} \end{cases} \qquad e = y - \hat{y} $$`}</Eq>
                 <p>
-                    Por debajo de {String.raw`\(\delta\)`} la curva es una parábola (crece de forma cuadrática y su gradiente se
-                    desvanece con suavidad cerca del óptimo); por encima, se vuelve una recta (no deja que un solo atípico domine). El propio
-                    {String.raw` \(\delta\)`} es un hiperparámetro: valores pequeños acercan Huber al MAE; grandes, al MSE.
+                    El umbral {String.raw`\(\delta\)`} es un hiperparámetro; en PyTorch vale 1 por defecto <Cita k="pytorch_nn" p="HuberLoss, v. 2.15" />. Con un
+                    {String.raw` \(\delta\)`} pequeño, la pérdida se parece al MAE; con uno grande, al MSE.
                 </p>
                 <CodeBlock title="MSE, MAE y Huber en PyTorch" code={regresLosses} lang="pytorch" />
 
-                <h4>Entropía cruzada binaria (BCE) — clasificación</h4>
+                <h4>Entropía cruzada binaria (BCE) — clasificación en dos clases</h4>
                 <Eq>{String.raw`$$ \text{BCE} = -\frac{1}{N}\sum_{i=1}^{N}\big[\,y_i\log(\hat{y}_i) + (1-y_i)\log(1-\hat{y}_i)\,\big] $$`}</Eq>
                 <p>
-                    Se usa, por ejemplo, para diagnosticar si una hoja de café tiene roya. No importa la distancia numérica, sino la probabilidad
-                    asignada a la respuesta correcta. Para un único ejemplo, la BCE se reduce a {String.raw`\(-\log(\hat{y})\)`}, donde
-                    {String.raw` \(\hat{y}\)`} es la probabilidad que el modelo otorga a la clase <em>verdadera</em>:
+                    Aquí {String.raw`\(y_i\)`} vale 1 o 0 y {String.raw`\(\hat{y}_i\)`} es la probabilidad que el modelo asigna a la clase 1 (por ejemplo, «la hoja
+                    tiene roya»). Para un solo ejemplo la suma se reduce a un término: {String.raw`\(-\log(\hat{y})\)`} si {String.raw`\(y = 1\)`} y{' '}
+                    {String.raw`\(-\log(1-\hat{y})\)`} si {String.raw`\(y = 0\)`}. En los dos casos es {String.raw`\(-\log(p)\)`}, donde {String.raw`\(p\)`} es la
+                    probabilidad que el modelo dio a la clase <em>verdadera</em>:
                 </p>
                 <div className="overflow-x-auto my-4">
-                    <table className="w-full text-sm border-collapse">
-                        <thead>
-                            <tr className="bg-bg text-navy">
-                                <th className="text-left p-2 border-b-2 border-gray-200">{String.raw`\(\hat{y}\)`} (prob. de la clase correcta)</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">0,99</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">0,90</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">0,50</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">0,10</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">0,01</th>
-                            </tr>
-                        </thead>
+                    <table>
+                        <thead><tr><th>{String.raw`\(p\)`} (probabilidad de la clase verdadera)</th><th>0,99</th><th>0,90</th><th>0,50</th><th>0,10</th><th>0,01</th></tr></thead>
                         <tbody>
-                            <tr><td className="p-2">Pérdida {String.raw`\(-\log(\hat{y})\)`}</td><td className="p-2">0,01</td><td className="p-2">0,11</td><td className="p-2">0,69</td><td className="p-2">2,30</td><td className="p-2">4,61</td></tr>
+                            <tr><td>Pérdida {String.raw`\(-\log(p)\)`}</td><td>0,01</td><td>0,11</td><td>0,69</td><td>2,30</td><td>4,61</td></tr>
                         </tbody>
                     </table>
                 </div>
+                <p className="text-xs text-gray-500 mt-2">Elaboración propia: logaritmo natural, redondeado a dos decimales.</p>
                 <p>
-                    La penalización no es lineal: equivocarse con seguridad —asignar {String.raw`\(0.01\)`} a una hoja realmente enferma— cuesta unas
-                    460 veces más que acertar con seguridad, y cerca de 7 veces más que la simple indecisión ({String.raw`\(0.69\)`}). Esa asimetría es
-                    precisamente lo que disuade a la red de emitir afirmaciones rotundas y falsas.
+                    La penalización no es lineal: dar probabilidad 0,01 a la clase verdadera cuesta unas 460 veces más que darle 0,99, y
+                    cerca de 7 veces más que la indecisión (0,50). Equivocarse con seguridad es lo que más se castiga. En PyTorch,{' '}
+                    <code>nn.BCEWithLogitsLoss</code> calcula esta pérdida a partir del <em>logit</em> y aplica la sigmoide por dentro (tabla
+                    «La salida y su pérdida» del Capítulo 2).
                 </p>
                 <EntropiaCruzadaChart />
 
-                <h4>Entropía cruzada categórica (CCE) — clasificación multiclase</h4>
+                <h4>Entropía cruzada categórica (CCE) — clasificación en varias clases</h4>
                 <p>
-                    Cuando hay más de dos clases —por ejemplo, diagnosticar si una hoja de café tiene <em>roya</em>, <em>mancha de hierro</em>,{' '}
-                    <em>antracnosis</em> o está <em>sana</em>— la última capa entrega un puntaje crudo por clase, los
-                    {' '}<Termino def="Salidas numéricas sin normalizar de la última capa, antes de convertirse en probabilidades.">logits</Termino>
-                    {' '}{String.raw`\(z_k\)`}. La función <strong>Softmax</strong> los convierte en una distribución de probabilidad que suma 1:
+                    Cuando hay {String.raw`\(K\)`} clases excluyentes —por ejemplo, si una hoja de café tiene <em>roya</em>, <em>mancha de hierro</em>,{' '}
+                    <em>antracnosis</em> o está <em>sana</em>—, la última capa entrega un valor sin normalizar por clase, los{' '}
+                    <em>logits</em> {String.raw`\(z_k\)`}. La softmax los convierte en probabilidades que suman 1:
                 </p>
-                <Eq>{String.raw`$$ \hat{y}_k = \text{softmax}(z_k) = \frac{e^{z_k}}{\sum_{j=1}^{C} e^{z_j}}, \qquad \sum_{k=1}^{C}\hat{y}_k = 1 $$`}</Eq>
+                <Eq>{String.raw`$$ \hat{y}_k = \text{softmax}(\mathbf{z})_k = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}, \qquad \sum_{k=1}^{K}\hat{y}_k = 1 $$`}</Eq>
                 <p>
-                    Sobre esas probabilidades se aplica la <strong>entropía cruzada categórica</strong>, que solo mira la probabilidad asignada a la
-                    clase <em>verdadera</em> (con {String.raw`\(y_{ik}\)`} en codificación <em>one-hot</em>: vale 1 en la clase correcta y 0 en el resto):
+                    Sobre esas probabilidades se calcula la <strong>entropía cruzada categórica</strong>, con la etiqueta {String.raw`\(y_{ik}\)`} en
+                    codificación <em>one-hot</em> (vale 1 en la clase correcta y 0 en las demás):
                 </p>
-                <Eq>{String.raw`$$ \text{CCE} = -\frac{1}{N}\sum_{i=1}^{N}\sum_{k=1}^{C} y_{ik}\,\log(\hat{y}_{ik}) $$`}</Eq>
+                <Eq>{String.raw`$$ \text{CCE} = -\frac{1}{N}\sum_{i=1}^{N}\sum_{k=1}^{K} y_{ik}\,\log(\hat{y}_{ik}) $$`}</Eq>
                 <p>
-                    Es la generalización natural de la BCE a {String.raw`\(C\)`} clases: si la red asigna baja probabilidad a la enfermedad correcta,
-                    {String.raw` \(-\log(\hat{y})\)`} se dispara y la pérdida crece. De hecho, <strong>la BCE es el caso particular de la CCE con {String.raw`\(C = 2\)`}</strong>.
+                    Como la etiqueta solo tiene un 1, de la suma interior sobrevive un término: el de la clase verdadera. La pérdida
+                    vale 0 solo si el modelo predice la etiqueta correcta con certeza <Cita k="zhang2023dive" p="§4.1.2.2" />. La BCE es el caso{' '}
+                    {String.raw`\(K = 2\)`}.
                 </p>
                 <p>
-                    Un ejemplo concreto: una hoja cuya clase verdadera es <em>roya</em>. La red emite los logits
-                    {String.raw` \(z = [\,2.0,\ 1.0,\ 0.1,\ 0.5\,]\)`} para [roya, mancha de hierro, antracnosis, sana]; tras la Softmax se obtiene la
-                    distribución {String.raw`\([\,0.57,\ 0.21,\ 0.09,\ 0.13\,]\)`}. La CCE solo considera la probabilidad de la clase verdadera:
-                    {String.raw` \(-\log(0.57) \approx 0.56\)`}. Si la red hubiese asignado {String.raw`\(0.90\)`} a <em>roya</em>, la pérdida bajaría a
-                    {String.raw` \(0.11\)`}; si la hubiese relegado a {String.raw`\(0.10\)`}, treparía a {String.raw`\(2.30\)`}. Las clases incorrectas no
-                    figuran directamente en la suma: su influencia es indirecta. Como la Softmax reparte una masa total de 1, toda la probabilidad
-                    que reciben las clases incorrectas se le resta a la correcta, y toda la que gana la clase correcta sale de las demás.
+                    Un ejemplo: la clase verdadera de una hoja es <em>roya</em> y la red entrega los <em>logits</em>{' '}
+                    {String.raw`\(\mathbf{z} = (2{,}0;\ 1{,}0;\ 0{,}1;\ 0{,}5)\)`} para (roya, mancha de hierro, antracnosis, sana). La softmax da{' '}
+                    {String.raw`\((0{,}57;\ 0{,}21;\ 0{,}09;\ 0{,}13)\)`}, y la pérdida es {String.raw`\(-\log(0{,}5745) \approx 0{,}55\)`}. Si la red hubiera asignado 0,90
+                    a <em>roya</em>, la pérdida bajaría a 0,11; con 0,10, subiría a 2,30. Las clases incorrectas no aparecen en la suma,
+                    pero influyen: como las probabilidades suman 1, lo que reciben las clases incorrectas se le resta a la correcta. En
+                    PyTorch, <code>nn.CrossEntropyLoss</code> recibe los <em>logits</em> y aplica la softmax por dentro (Capítulo 2).
                 </p>
 
                 <div className="overflow-x-auto my-4">
-                    <table className="w-full text-sm border-collapse">
-                        <thead>
-                            <tr className="bg-bg text-navy">
-                                <th className="text-left p-2 border-b-2 border-gray-200">Tarea</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Salida típica</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Función de pérdida</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Ejemplo local</th>
-                            </tr>
-                        </thead>
+                    <table>
+                        <thead><tr><th>Tarea (ejemplo ilustrativo)</th><th>Pérdida</th><th>En PyTorch (lo que recibe)</th></tr></thead>
                         <tbody>
-                            <tr><td className="p-2 border-b border-gray-100"><strong>Regresión</strong></td><td className="p-2 border-b border-gray-100">1 neurona lineal</td><td className="p-2 border-b border-gray-100">MSE</td><td className="p-2 border-b border-gray-100">mm de lluvia en el Magdalena</td></tr>
-                            <tr><td className="p-2 border-b border-gray-100"><strong>Regresión robusta</strong></td><td className="p-2 border-b border-gray-100">1 neurona lineal</td><td className="p-2 border-b border-gray-100">MAE / Huber</td><td className="p-2 border-b border-gray-100">lluvia con lecturas erróneas de sensor (ruido)</td></tr>
-                            <tr><td className="p-2 border-b border-gray-100"><strong>Clasif. binaria</strong></td><td className="p-2 border-b border-gray-100">1 neurona + Sigmoide</td><td className="p-2 border-b border-gray-100">BCE</td><td className="p-2 border-b border-gray-100">¿la hoja tiene roya? (sí / no)</td></tr>
-                            <tr><td className="p-2"><strong>Clasif. multiclase</strong></td><td className="p-2">C neuronas + Softmax</td><td className="p-2">CCE</td><td className="p-2">tipo de enfermedad (4 clases)</td></tr>
+                            <tr><td><strong>Regresión</strong> (milímetros de lluvia)</td><td>MSE</td><td><code>nn.MSELoss</code> (salida lineal)</td></tr>
+                            <tr><td><strong>Regresión con atípicos</strong> (lecturas erróneas del sensor)</td><td>MAE o Huber</td><td><code>nn.L1Loss</code>, <code>nn.HuberLoss</code> (salida lineal)</td></tr>
+                            <tr><td><strong>Dos clases</strong> (¿la hoja tiene roya?)</td><td>BCE</td><td><code>nn.BCEWithLogitsLoss</code> (un <em>logit</em>)</td></tr>
+                            <tr><td><strong>{String.raw`\(K\)`} clases excluyentes</strong> (tipo de enfermedad)</td><td>CCE</td><td><code>nn.CrossEntropyLoss</code> ({String.raw`\(K\)`} <em>logits</em>)</td></tr>
                         </tbody>
                     </table>
                 </div>
+                <p className="text-xs text-gray-500 mt-2">Elaboración propia a partir de <Cita k="pytorch_nn" p="MSELoss, L1Loss y HuberLoss, v. 2.15" n /> y de la tabla «La salida y su pérdida» del Capítulo 2.</p>
 
                 <Box type="tip" label="El hilo común: máxima verosimilitud">
-                    Estas tres funciones no son arbitrarias: cada una surge de <strong>maximizar la verosimilitud</strong> de los datos
-                    bajo un supuesto distinto sobre su naturaleza —un ruido gaussiano de varianza constante conduce al <strong>MSE</strong> (y uno de Laplace, al MAE); un resultado
-                    Bernoulli (sí/no), a la <strong>BCE</strong>; y una variable categórica de {String.raw`\(C\)`} clases, a la{' '}
-                    <strong>CCE</strong>—. Minimizar la pérdida equivale, en los tres casos, a hacer que los datos observados resulten
-                    lo más probables posible para el modelo <Cita k="goodfellow2016deep" p="secs. 5.5 y 6.2" />.
+                    Estas pérdidas tienen un origen común. La mayoría de las redes modernas se entrenan por <strong>máxima
+                    verosimilitud</strong>: la pérdida es la log-verosimilitud negativa, que equivale a la entropía cruzada entre los datos de
+                    entrenamiento y la distribución del modelo; si el modelo supone una distribución gaussiana de varianza fija alrededor de su predicción,
+                    se recupera el error cuadrático medio <Cita k="goodfellow2016deep" p="§6.2.1.1, pp. 174-175" />. La BCE y la CCE salen de suponer una
+                    salida de Bernoulli (dos clases) o categórica ({String.raw`\(K\)`} clases).
                 </Box>
 
-                <CalloutPro tema="eth" titulo="Dimensión ética" subtitulo="Cuando los datos están desbalanceados">
-                    Si los datos de dengue están muy desbalanceados (95 % no graves, 5 % graves), una función de pérdida estándar
-                    podría minimizar el error global <strong>ignorando los casos graves</strong>. En salud pública, un falso negativo
-                    puede ser fatal. La elección de la pérdida no es solo técnica, también ética: conviene incorporar <strong>pesos
-                        diferenciales</strong> <Cita k="elkan2001foundations" /> que indiquen que equivocarse en un caso grave cuesta, por ejemplo, diez veces más.
+                <CalloutPro tema="eth" titulo="Dimensión ética" subtitulo="Cuando los errores no cuestan lo mismo">
+                    Si las clases están muy desbalanceadas —supóngase 95 % de casos no graves y 5 % de casos graves—, un modelo que casi
+                    nunca predice la clase minoritaria puede tener una pérdida promedio baja. Cuando los distintos errores tienen
+                    costos distintos, cada caso debería asignarse a la clase que da el menor <strong>costo esperado</strong> <Cita k="elkan2001foundations" p="§1" />,
+                    que no siempre es la más probable. En este curso se considera que, en salud, pasar por alto un caso grave cuesta más
+                    que una falsa alarma, y que esa diferencia debe entrar en el entrenamiento: una forma es dar más peso a los ejemplos
+                    de la clase minoritaria en la pérdida (en PyTorch, el parámetro <code>pos_weight</code> de <code>nn.BCEWithLogitsLoss</code>).
                 </CalloutPro>
 
-                <h3>Descenso del gradiente: una analogía andina</h3>
+                <h3>Descenso del gradiente</h3>
                 <p>
-                    Un excursionista se halla en el <strong>Páramo de Letras</strong>, a 3.677 m, de noche y con niebla densa (visibilidad &lt; 1 m).
-                    Debe llegar al valle (error mínimo) pero no ve nada, así que tantea con los pies la inclinación: el <strong>gradiente</strong>{' '}
-                    es la flecha que apunta hacia arriba. Para descender, da un paso en la dirección <strong>opuesta</strong>:
+                    La derivada indica cómo cambiar un parámetro para mejorar un poco la función: basta moverlo, en pasos pequeños, con
+                    el signo opuesto al de la derivada. Esa técnica es el <strong>descenso del gradiente</strong> <Cita k="goodfellow2016deep" p="§4.3, p. 81" />. Con
+                    muchos parámetros, el <strong>gradiente</strong> es el vector de todas las derivadas parciales; apunta cuesta arriba, y su
+                    opuesto, cuesta abajo <Cita k="goodfellow2016deep" p="§4.3, pp. 82-83" />. La regla de actualización es:
                 </p>
-                <Eq>{String.raw`$$ \theta_{t+1} = \theta_t - \eta\,\nabla_\theta L(\theta_t) $$`}</Eq>
-                <p>donde {String.raw`\(\nabla_\theta L\)`} es el gradiente y {String.raw`\(\eta\)`} (eta) es la tasa de aprendizaje.</p>
+                <Eq>{String.raw`$$ \boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta\,\nabla_{\boldsymbol{\theta}}\,\mathcal{L}(\boldsymbol{\theta}_t) $$`}</Eq>
+                <p>
+                    donde {String.raw`\(\boldsymbol{\theta}\)`} reúne todos los parámetros (pesos y sesgos) y {String.raw`\(\eta\)`} (eta), la <strong>tasa de
+                    aprendizaje</strong>, es un escalar positivo que fija el tamaño del paso <Cita k="goodfellow2016deep" p="§4.3, pp. 83-84" />. En la
+                    analogía, el excursionista no ve el valle: tantea la pendiente bajo sus pies y da un paso en la dirección en que el
+                    terreno baja.
+                </p>
+                <p>
+                    La figura y el código siguientes usan el caso más simple, un solo parámetro y la pérdida{' '}
+                    {String.raw`\(\mathcal{L}(\theta) = \theta^2\)`}, con punto de partida {String.raw`\(\theta_0 = 2{,}7\)`} y {String.raw`\(\eta = 0{,}22\)`}. Como el
+                    gradiente es {String.raw`\(2\theta\)`}, cada paso multiplica {String.raw`\(\theta\)`} por {String.raw`\(1 - 2\eta = 0{,}56\)`}.
+                </p>
                 <GradienteChart />
                 <CodeBlock title="Descenso del gradiente en NumPy" code={sgdNumpy} />
 
-                <Box type="tip" label="Recurso en video · explicación visual (en español)">
-                    Para fijar la intuición antes del formalismo, conviene ver el descenso <em>en movimiento</em>. Dot CSV lo explica
-                    de forma visual e intuitiva en{' '}
-                    <a className="text-primary underline" href="https://www.youtube.com/watch?v=A6FiCDoz8_4" target="_blank" rel="noopener noreferrer">«¿Qué es el Descenso del Gradiente?»</a> <Cita k="santana2018descenso" />:
-                    cómo el algoritmo tantea la pendiente y, paso a paso, desciende hacia el valle del error.
+                <Box type="tip" label="Recurso recomendado (video, en español)">
+                    Para ver el descenso en movimiento:{' '}
+                    <a className="text-primary underline" href="https://www.youtube.com/watch?v=A6FiCDoz8_4" target="_blank" rel="noopener noreferrer">«¿Qué es el Descenso del Gradiente?»</a>,
+                    del canal Dot CSV. Es un recurso de apoyo; el capítulo no se basa en él.
                 </Box>
 
                 <Box type="tip" label="De un parámetro a millones">
-                    En esta analogía {String.raw`\(\theta\)`} es un solo número, pero en una red real es un <strong>vector con millones de
-                    componentes</strong> (todos los pesos y sesgos). El gradiente {String.raw`\(\nabla_\theta L\)`} es entonces un vector de
-                    derivadas parciales —una por parámetro— y la actualización las mueve todas a la vez. ¿Cómo se calcula ese vector gigante de
-                    forma eficiente? Ese es justamente el tema del <strong>Capítulo 4: Retropropagación</strong>.
+                    En el ejemplo, {String.raw`\(\theta\)`} es un solo número; en una red es un <strong>vector con todos los pesos y sesgos</strong>. El
+                    gradiente tiene entonces una derivada parcial por parámetro y la actualización los mueve todos a la vez. Cómo se
+                    calcula ese vector de forma eficiente es el tema del <strong>Capítulo 4: retropropagación</strong>.
                 </Box>
 
-                <h3>La tasa de aprendizaje: cuestión de vida o muerte</h3>
+                <h3>La tasa de aprendizaje</h3>
                 <p>
-                    El siguiente laboratorio usa el mismo valle simple {String.raw`\(L(\theta)=\theta^2\)`}. Al variar la tasa de aprendizaje
-                    {String.raw` \(\eta\)`} se aprecia cómo cambia el comportamiento del descenso; el resumen de los tres regímenes aparece debajo:
+                    En el valle {String.raw`\(\mathcal{L}(\theta)=\theta^2\)`}, cada paso multiplica {String.raw`\(\theta\)`} por {String.raw`\(1 - 2\eta\)`}. De ese
+                    factor salen todos los comportamientos del descenso:
                 </p>
                 <AntesDeInteractuar>en cada paso θ se multiplica por {String.raw`\(1 - 2\eta\)`}. ¿A partir de qué valor de {String.raw`\(\eta\)`} se espera que el descenso deje de converger, y para qué valor llegaría al valle en un solo salto?</AntesDeInteractuar>
                 <LRPlayground />
-                <Tabs tabs={[
-                    { label: 'Muy alta', content: <p>Saltos de 50 metros: probablemente pase por encima del valle y suba la ladera opuesta, o se desbarranque. En matemáticas, esto es <strong>divergencia</strong>: el error aumenta en vez de disminuir.</p> },
-                    { label: 'Muy baja', content: <p>Pasos de hormiga, milímetro a milímetro: tardaría años en llegar. El modelo podría «morir de hipotermia» (no converger en un tiempo razonable).</p> },
-                    { label: 'Ideal', content: <p>Pasos firmes y seguros que se reducen a medida que el terreno se aplana (al acercarse al valle). Convergencia estable y razonablemente rápida.</p> },
-                ]} />
+                <div className="overflow-x-auto my-4">
+                    <table>
+                        <thead><tr><th>Tasa</th><th>Factor {String.raw`\(1 - 2\eta\)`}</th><th>Qué hace {String.raw`\(\theta\)`}</th></tr></thead>
+                        <tbody>
+                            <tr><td>{String.raw`\(0 < \eta < 0{,}5\)`}</td><td>entre 0 y 1</td><td>Se acerca a 0 sin cambiar de signo; más despacio cuanto menor es {String.raw`\(\eta\)`}.</td></tr>
+                            <tr><td>{String.raw`\(\eta = 0{,}5\)`}</td><td>0</td><td>Llega al mínimo en un solo paso.</td></tr>
+                            <tr><td>{String.raw`\(0{,}5 < \eta < 1\)`}</td><td>entre −1 y 0</td><td>Sobrepasa el mínimo en cada paso y converge oscilando.</td></tr>
+                            <tr><td>{String.raw`\(\eta = 1\)`}</td><td>−1</td><td>Salta de un lado al otro sin acercarse.</td></tr>
+                            <tr><td>{String.raw`\(\eta > 1\)`}</td><td>menor que −1</td><td><strong>Diverge</strong>: cada paso lo aleja más.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">Elaboración propia: se sigue de {String.raw`\(\theta_{t+1} = (1 - 2\eta)\,\theta_t\)`}.</p>
+                <p>
+                    Una tasa alta no es lo mismo que divergencia: entre 0,5 y 1 el descenso sobrepasa el mínimo y aun así converge. Los
+                    umbrales 0,5 y 1 son de esta parábola; en general dependen de la curvatura. Para {String.raw`\(f(x) = \tfrac{\lambda}{2}x^2\)`}, el
+                    descenso converge cuando {String.raw`\(|1 - \eta\lambda| < 1\)`} <Cita k="zhang2023dive" p="§12.6.3.2" />.
+                </p>
+                <p>
+                    En una red no hay una fórmula así. Una tasa demasiado alta se reconoce en la curva de pérdida por oscilaciones
+                    violentas, con aumentos notables de la pérdida; una demasiado baja, por un aprendizaje lento; si la tasa inicial es demasiado baja, incluso
+                    puede quedarse atascado con una pérdida alta <Cita k="goodfellow2016deep" p="§8.3.1, pp. 291-292" />. Lo mejor suele ser elegirla
+                    observando esas curvas, y es «más un arte que una ciencia» <Cita k="goodfellow2016deep" p="§8.3.1, p. 291" />.
+                </p>
 
                 <h3>Lotes, épocas e iteraciones</h3>
-                <p>
-                    Antes de comparar estrategias de descenso conviene fijar tres términos que suelen confundirse:
-                </p>
+                <p>Antes de comparar estrategias conviene fijar tres términos que suelen confundirse:</p>
                 <div className="overflow-x-auto my-4">
-                    <table className="w-full text-sm border-collapse">
-                        <thead>
-                            <tr className="bg-bg text-navy">
-                                <th className="text-left p-2 border-b-2 border-gray-200">Término</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Qué es</th>
-                            </tr>
-                        </thead>
+                    <table>
+                        <thead><tr><th>Término</th><th>Qué es</th></tr></thead>
                         <tbody>
-                            <tr><td className="p-2 border-b border-gray-100"><strong>Lote (<em>batch</em>)</strong></td><td className="p-2 border-b border-gray-100">Grupo de ejemplos que se procesan juntos antes de una actualización de pesos.</td></tr>
-                            <tr><td className="p-2 border-b border-gray-100"><strong>Iteración</strong></td><td className="p-2 border-b border-gray-100">Una actualización de pesos = procesar <em>un</em> lote (un paso del descenso).</td></tr>
-                            <tr><td className="p-2"><strong>Época (<em>epoch</em>)</strong></td><td className="p-2">Una pasada completa por <em>todo</em> el conjunto de entrenamiento.</td></tr>
+                            <tr><td><strong>Lote (<em>batch</em>)</strong></td><td>Grupo de ejemplos que se procesan juntos antes de una actualización de los parámetros.</td></tr>
+                            <tr><td><strong>Iteración</strong></td><td>Una actualización de los parámetros: procesar <em>un</em> lote (un paso del descenso).</td></tr>
+                            <tr><td><strong>Época (<em>epoch</em>)</strong></td><td>Una pasada completa por el conjunto de entrenamiento: cada ejemplo se procesa una vez <Cita k="zhang2023dive" p="§12.5" />.</td></tr>
                         </tbody>
                     </table>
                 </div>
                 <Box type="info" label="Ejemplo numérico">
                     Supóngase un modelo entrenado con <strong>50.000</strong> imágenes y un tamaño de lote de <strong>100</strong>:
                     <ul>
-                        <li>Cada <strong>iteración</strong> procesa un lote de 100 imágenes y ajusta los pesos <em>una</em> vez.</li>
-                        <li>Recorrer las 50.000 imágenes (una <strong>época</strong>) requiere, por tanto, {String.raw`\(50\,000 / 100 = 500\)`} iteraciones.</li>
-                        <li>Entrenar durante <strong>20 épocas</strong> acumula {String.raw`\(500 \times 20 = 10\,000\)`} actualizaciones de pesos.</li>
+                        <li>Cada <strong>iteración</strong> procesa un lote de 100 imágenes y ajusta los parámetros <em>una</em> vez.</li>
+                        <li>Una <strong>época</strong> requiere {String.raw`\(50.000 / 100 = 500\)`} iteraciones.</li>
+                        <li>Entrenar durante <strong>20 épocas</strong> acumula {String.raw`\(500 \times 20 = 10.000\)`} actualizaciones.</li>
                     </ul>
-                    El tamaño del lote fija <strong>cuántas veces se ajustan los pesos por época</strong>: con lotes de 10 en lugar de 100, la
-                    misma época tendría {String.raw`\(50\,000 / 10 = 5\,000\)`} iteraciones —diez veces más actualizaciones, cada una a partir de
-                    menos datos—. Esa disyuntiva, pocos pasos grandes o muchos pasos pequeños, es justamente el tema de la siguiente sección.
+                    Con lotes de 10 en lugar de 100, la misma época tendría {String.raw`\(50.000 / 10 = 5.000\)`} iteraciones: diez veces más
+                    actualizaciones, cada una a partir de menos datos.
                 </Box>
 
-                <h3>Descenso por lotes: completo, estocástico y por minilotes</h3>
+                <h3>Lote completo, un ejemplo o minilotes</h3>
                 <p>
-                    El descenso del gradiente plantea una pregunta práctica: <strong>¿con cuántos datos conviene estimar la pendiente
-                    antes de dar cada paso?</strong> Tres respuestas distintas dan origen a tres variantes, y cada una aparece para
-                    corregir el defecto de la anterior.
+                    ¿Con cuántos ejemplos se estima el gradiente antes de dar cada paso? Los métodos que usan todo el conjunto de
+                    entrenamiento se llaman de lote (<em>batch</em>) o deterministas; los que usan un solo ejemplo a la vez, estocásticos o en
+                    línea <Cita k="goodfellow2016deep" p="§8.1.3, p. 275" />. La mayoría de los algoritmos del aprendizaje profundo quedan en medio: usan más de
+                    un ejemplo y menos que todos. Se les llamaba de <strong>minilote</strong>, y hoy es común llamarlos simplemente estocásticos
+                    <Cita k="goodfellow2016deep" p="§8.1.3, pp. 275-276" />: por eso «SGD» (<em>stochastic gradient descent</em>) suele querer decir «descenso con minilotes».
                 </p>
-                <p>
-                    <strong>1. Descenso por lote completo (<em>batch gradient descent</em>) — todos los datos.</strong> Retomando al excursionista, equivale a promediar la
-                    inclinación de <em>todo</em> el terreno antes de cada paso: la dirección es <strong>exacta</strong> y el descenso, suave.
-                    El problema aparece con la escala: con un millón de ejemplos, cada paso exige recorrer el conjunto completo
-                    —<strong>una sola actualización por época</strong>, lentísimo, y a menudo el lote ni siquiera cabe en memoria—.
-                </p>
-                <p>
-                    <strong>2. SGD puro (<em>stochastic gradient descent</em>) — un solo ejemplo.</strong> El extremo opuesto: estimar la pendiente con
-                    <strong> un único ejemplo</strong> y dar el paso de inmediato <Cita k="robbins1951stochastic" />. Los pasos resultan baratísimos y hay millones por época,
-                    y el ruido incluso ayuda a escapar de mínimos pobres. Pero un ejemplo no representa al conjunto: la estimación es
-                    <strong> muy ruidosa</strong> y la convergencia, inestable.
-                </p>
-                <p>
-                    <strong>3. Minilotes (<em>mini-batch</em>) — el término medio</strong> (lo que hoy se llama, por costumbre, «SGD»). Promediar un puñado de
-                    ejemplos (8–512; por ejemplo, 32) <strong>reduce el ruido sin renunciar a la frecuencia</strong> de actualización, y
-                    aprovecha el paralelismo de la GPU. Es el estándar de facto.
-                </p>
-                <Box type="info" label="La intuición clave">
-                    El gradiente de un minilote es un <strong>estimador insesgado</strong> del gradiente verdadero: en promedio apunta en la
-                    dirección correcta, solo que con ruido <Cita k="bottou2018optimization" />. Por eso conviene cambiar <strong>pocos pasos exactos y costosos por muchos pasos
-                    aproximados y baratos</strong>: se avanza más en el mismo tiempo.
+                <ul>
+                    <li><strong>Lote completo.</strong> La dirección es la del gradiente exacto sobre los datos de entrenamiento, pero el costo de cada paso crece linealmente con el número de ejemplos <Cita k="zhang2023dive" p="§12.4.1" />, y hay <strong>una sola actualización por época</strong>.</li>
+                    <li><strong>Un ejemplo por paso.</strong> Cada paso es muy barato, pero la estimación del gradiente es muy ruidosa.</li>
+                    <li><strong>Minilotes.</strong> Un lote más grande da una estimación más precisa del gradiente, aunque con rendimientos menos que lineales; la memoria necesaria crece con el tamaño del lote, y en GPU son habituales las potencias de 2, de 32 a 256 <Cita k="goodfellow2016deep" p="§8.1.3, p. 276" />.</li>
+                </ul>
+                <Box type="info" label="La idea clave">
+                    Un gradiente estocástico es un <strong>estimador insesgado</strong> del gradiente <Cita k="bottou2018optimization" p="§4" />: en
+                    promedio apunta en la dirección correcta, con ruido. Vale para un ejemplo tomado al azar y para un minilote. Un minilote de {String.raw`\(n_{mb}\)`} ejemplos cuesta{' '}
+                    {String.raw`\(n_{mb}\)`} veces más por paso que un solo ejemplo y, a cambio, reduce la varianza de la dirección en un factor{' '}
+                    {String.raw`\(1/n_{mb}\)`} <Cita k="bottou2018optimization" p="§4.2" />.
                 </Box>
                 <div className="overflow-x-auto my-4">
-                    <table className="w-full text-sm border-collapse">
-                        <thead>
-                            <tr className="bg-bg text-navy">
-                                <th className="text-left p-2 border-b-2 border-gray-200">Variante</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Ejemplos por paso</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Pasos por época</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Ruido del gradiente</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Memoria</th>
-                                <th className="text-left p-2 border-b-2 border-gray-200">Uso típico</th>
-                            </tr>
-                        </thead>
+                    <table>
+                        <thead><tr><th>Variante</th><th>Ejemplos por paso</th><th>Pasos por época</th><th>Ruido</th><th>Memoria</th></tr></thead>
                         <tbody>
-                            <tr><td className="p-2 border-b border-gray-100"><strong>Lote completo</strong></td><td className="p-2 border-b border-gray-100">Todo el conjunto</td><td className="p-2 border-b border-gray-100">1</td><td className="p-2 border-b border-gray-100">Nulo (exacto)</td><td className="p-2 border-b border-gray-100">Alta</td><td className="p-2 border-b border-gray-100">Conjuntos pequeños</td></tr>
-                            <tr><td className="p-2 border-b border-gray-100"><strong>SGD (puro)</strong></td><td className="p-2 border-b border-gray-100">1</td><td className="p-2 border-b border-gray-100">N</td><td className="p-2 border-b border-gray-100">Muy alto</td><td className="p-2 border-b border-gray-100">Mínima</td><td className="p-2 border-b border-gray-100">Casi en desuso</td></tr>
-                            <tr><td className="p-2"><strong>Minilotes</strong></td><td className="p-2">8–512</td><td className="p-2">N ÷ tamaño de lote</td><td className="p-2">Moderado</td><td className="p-2">Media</td><td className="p-2"><strong>Estándar actual</strong></td></tr>
+                            <tr><td><strong>Lote completo</strong></td><td>Todos ({String.raw`\(N\)`})</td><td>1</td><td>Nulo</td><td>Alta</td></tr>
+                            <tr><td><strong>Un ejemplo</strong></td><td>1</td><td>{String.raw`\(N\)`}</td><td>Muy alto</td><td>Mínima</td></tr>
+                            <tr><td><strong>Minilotes</strong></td><td>p. ej., 32 a 256</td><td>{String.raw`\(N\)`} ÷ tamaño del lote</td><td>Moderado</td><td>Media</td></tr>
                         </tbody>
                     </table>
                 </div>
-                <p>
-                    Con 1.000.000 de ejemplos (N), el descenso por lote completo realiza 1 actualización por época; un minilote de 32 realiza
-                    <strong> 31.250</strong>. Más pasos —aunque aproximados— suelen alcanzar un buen mínimo mucho antes.
-                </p>
-                <Box type="tip" label="El tamaño del lote importa">
-                    Lotes <strong>pequeños</strong> (8–32) → más ruido por paso: el camino zigzaguea, pero ese ruido ayuda a escapar de malos
-                    mínimos y suele generalizar mejor. Lotes <strong>grandes</strong> (256–1024) → gradiente más estable y mejor uso de la GPU,
-                    pero exigen más memoria; además, algunos estudios los asocian con mínimos «afilados» que generalizarían peor <Cita k="keskar2017large" />,
-                    un resultado todavía debatido. El tamaño de lote es, por eso, un hiperparámetro que se ajusta.
+                <p className="text-xs text-gray-500 mt-2">Elaboración propia. Con {String.raw`\(N = 1.000.000\)`}, el lote completo hace 1 actualización por época; un minilote de 32, {String.raw`\(1.000.000 / 32 = 31.250\)`}.</p>
+                <Box type="tip" label="El tamaño del lote es un hiperparámetro">
+                    Los lotes pequeños pueden tener un efecto regularizador, quizá por el ruido que añaden al aprendizaje, pero pueden
+                    exigir una tasa de aprendizaje menor y alargar el entrenamiento <Cita k="goodfellow2016deep" p="§8.1.3, p. 276" />. Un estudio presenta
+                    evidencia numérica de que los métodos de lote grande tienden a converger a mínimos «afilados», asociados a una peor
+                    generalización <Cita k="keskar2017large" p="resumen" />. No hay un tamaño correcto: se ajusta para cada problema.
                 </Box>
 
                 <h3>El paisaje del error: convexo frente a real</h3>
                 <p>
-                    El valle {String.raw`\(L(\theta)=\theta^2\)`} de las gráficas anteriores es <strong>convexo</strong>: un único fondo, sin
-                    trampas. Es ideal para entender el descenso, pero el paisaje de error de una red profunda no es así. Con millones de
-                    parámetros, la superficie es <strong>no convexa</strong> y está llena de accidentes:
+                    El valle {String.raw`\(\mathcal{L}(\theta)=\theta^2\)`} es <strong>convexo</strong>: en un problema convexo, todo mínimo local es
+                    también el mínimo global <Cita k="goodfellow2016deep" p="§8.2.2, p. 281" />. La pérdida de una red no es convexa, y su superficie
+                    puede tener varios accidentes:
                 </p>
-                <ul className="list-disc pl-6 space-y-1 text-[0.95rem] text-gray-700 my-3">
-                    <li><strong>Mínimos locales:</strong> valles que no son el más profundo, donde el descenso podría detenerse.</li>
-                    <li><strong>Puntos silla (<Termino def="Punto donde el terreno sube en unas direcciones y baja en otras, como una silla de montar: el gradiente es casi cero pero no es un mínimo."><em>saddle points</em></Termino>):</strong> el gradiente es casi nulo y el avance se «estanca», aunque no sea un mínimo real.</li>
-                    <li><strong>Mesetas:</strong> zonas casi planas donde el gradiente es diminuto y el aprendizaje se vuelve lentísimo.</li>
+                <ul>
+                    <li><strong>Mínimos locales.</strong> Casi cualquier modelo profundo tiene muchísimos <Cita k="goodfellow2016deep" p="§8.2.2, p. 281" />. Durante años se creyó que eran un problema frecuente; hoy se sospecha que, en redes suficientemente grandes, la mayoría tiene un valor bajo de la pérdida, y que lo importante no es hallar el mínimo global sino un punto con pérdida baja <Cita k="goodfellow2016deep" p="§8.2.2, p. 282" />.</li>
+                    <li><strong>Puntos silla</strong> (<em>saddle points</em>). El gradiente es nulo, pero no es un mínimo: la superficie sube en unas direcciones y baja en otras. En muchas clases de funciones aleatorias, al aumentar la dimensión los mínimos locales se vuelven raros y los puntos silla, más comunes <Cita k="goodfellow2016deep" p="§8.2.3, p. 282" />.</li>
+                    <li><strong>Mesetas.</strong> Regiones anchas y planas, de valor constante, donde el gradiente es nulo <Cita k="goodfellow2016deep" p="§8.2.3, p. 285" />: el descenso no tiene hacia dónde avanzar.</li>
+                    <li><strong>Valles mal condicionados.</strong> La superficie es mucho más empinada en una dirección que en otra (Figura 3.5). Se cree que el mal condicionamiento está presente en el entrenamiento de redes <Cita k="goodfellow2016deep" p="§8.2.1, p. 279" />.</li>
                 </ul>
                 <p>
-                    Los tres accidentes se exploran en la animación siguiente. La superficie puede rotarse con el ratón y alternar
-                    entre el <strong>cuenco convexo ideal</strong> (un único fondo, como {String.raw`\(L(\theta)=\theta^2\)`}), un
-                    <strong> paisaje con mínimos locales</strong>, un <strong>punto silla</strong> y un valle estrecho y curvo (el
-                    «barranco» de Rosenbrock). Sobre cada una descienden a la vez el descenso del gradiente y dos variantes que se
-                    estudian en la sección siguiente, Momentum y Adam; el <strong>altímetro</strong> muestra la pérdida de cada uno
-                    en cada paso. Un clic sobre la superficie cambia el punto de partida.
+                    La animación siguiente permite explorar esos accidentes. La superficie puede rotarse y cambiarse entre un{' '}
+                    <strong>cuenco convexo</strong>, un <strong>paisaje con mínimos locales</strong>, un <strong>punto silla</strong> y un valle
+                    estrecho y curvo (la función de Rosenbrock). Sobre cada una descienden a la vez el descenso del gradiente y dos
+                    variantes de la sección siguiente, <em>momentum</em> y Adam; el altímetro muestra la pérdida de cada uno en cada paso.
+                    Un clic sobre la superficie cambia el punto de partida.
                 </p>
-                <AntesDeInteractuar>en el paisaje «Mínimos locales», si GD, Momentum y Adam parten del mismo punto, ¿se espera que lleguen al mismo valle? ¿Y si se cambia el punto de partida?</AntesDeInteractuar>
+                <AntesDeInteractuar>en el paisaje «Mínimos locales», si los tres métodos parten del mismo punto, ¿se espera que lleguen al mismo valle? ¿Y si se cambia el punto de partida?</AntesDeInteractuar>
                 <PaisajeError3D />
                 <PieFigura n="3.4" className="-mt-4 mb-4" fuente="elaboración propia (animación interactiva; superficies sintéticas calculadas en el navegador).">
-                    El paisaje del error en cuatro superficies: cuenco convexo, mínimos locales, punto silla y el barranco de
-                    Rosenbrock <Cita k="rosenbrock1960automatic" />. GD, Momentum y Adam parten del mismo punto; el altímetro
-                    muestra la pérdida de cada uno en cada paso.
+                    El paisaje del error en cuatro superficies: cuenco convexo, mínimos locales, punto silla y el valle curvo de
+                    Rosenbrock. Descenso del gradiente, <em>momentum</em> y Adam parten del mismo punto; el altímetro muestra la pérdida
+                    de cada uno en cada paso.
                 </PieFigura>
-                <Box type="info" label="Buenas noticias en alta dimensión">
-                    Paradójicamente, con muchísimos parámetros los mínimos locales «malos» parecen ser raros: los análisis teóricos y empíricos{' '}
-                    <Cita k="choromanska2015loss, dauphin2014identifying" /> sugieren que la mayoría de los puntos de gradiente nulo son puntos silla
-                    y que, al menos en modelos simplificados, la mayoría de los mínimos son casi tan buenos como el global. Además, el <strong>ruido del
-                    SGD</strong> (lotes pequeños) da pequeños empujones que ayudan a salir de sillas y mesetas. Por eso, en la práctica, no se
-                    persigue «el» óptimo global: basta con un mínimo suficientemente bueno.
+                <p>
+                    Sobre la predicción: no necesariamente. En un paisaje con varios mínimos, el valle al que llega cada método depende
+                    del punto de partida y del propio método, de modo que los tres pueden terminar en valles distintos.
+                </p>
+                <Box type="info" label="Qué se sabe en alta dimensión">
+                    Qué implican los puntos silla para el descenso del gradiente «no está claro»: cerca de uno el gradiente puede
+                    hacerse muy pequeño, pero en la práctica el descenso parece escapar de ellos en muchos casos <Cita k="goodfellow2016deep" p="§8.2.3, p. 283" />.
+                    Dos trabajos sostienen la visión actual. Uno argumenta que la dificultad principal no viene de los mínimos locales
+                    sino de la proliferación de puntos silla, rodeados de mesetas de error alto que pueden frenar mucho el aprendizaje
+                    <Cita k="dauphin2014identifying" p="resumen" />. Otro muestra, para un modelo simplificado de red y bajo tres supuestos, que el número de
+                    mínimos locales fuera de una banda cercana al mínimo global disminuye exponencialmente con el tamaño de la red
+                    <Cita k="choromanska2015loss" p="resumen" />. Para la práctica: no hace falta hallar la mejor solución; los óptimos locales, e incluso
+                    sus aproximaciones, son muy útiles <Cita k="zhang2023dive" p="§12.1.2" />.
                 </Box>
 
                 <h3>Momentum y optimizadores adaptativos</h3>
                 <p>
-                    Para corregir el zigzagueo del SGD se usa el <strong><em>momentum</em></strong> (impulso), un concepto físico: al bajar en bicicleta
-                    el Alto de Letras, la inercia permite superar pequeños baches (el ruido de los datos) sin desviarse. El optimizador
-                    acumula una «velocidad» basada en gradientes previos: mantiene el impulso en direcciones consistentes y atenúa las
-                    oscilaciones.
+                    El método del <strong><em>momentum</em></strong> (impulso) está diseñado para acelerar el aprendizaje, sobre todo ante
+                    curvatura alta, gradientes pequeños pero consistentes o gradientes ruidosos: acumula una media móvil de los
+                    gradientes pasados, con decaimiento exponencial, y sigue moviéndose en su dirección <Cita k="goodfellow2016deep" p="§8.3.2, pp. 292-293" />.
+                    Con {String.raw`\(\mathbf{g}_t = \nabla_{\boldsymbol{\theta}}\,\mathcal{L}(\boldsymbol{\theta}_t)\)`}:
                 </p>
-                <Eq>{String.raw`$$ v_{t+1} = \beta\,v_t - \eta\,\nabla_\theta L(\theta_t), \qquad \theta_{t+1} = \theta_t + v_{t+1} $$`}</Eq>
+                <Eq>{String.raw`$$ \mathbf{m}_t = \beta\,\mathbf{m}_{t-1} + \mathbf{g}_t, \qquad \boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta\,\mathbf{m}_t $$`}</Eq>
                 <p>
-                    El coeficiente {String.raw`\(\beta\)`} (típicamente {String.raw`\(0.9\)`}) fija cuánta inercia se conserva <Cita k="polyak1964some, sutskever2013importance" />. Pero existe una idea
-                    aún más potente: <strong>adaptar la tasa de aprendizaje a cada parámetro</strong>.
+                    Es la forma de <Cita k="zhang2023dive" p="§12.6.1.3" n />, que usa la letra {String.raw`\(\mathbf{v}\)`}; aquí se escribe{' '}
+                    {String.raw`\(\mathbf{m}\)`} para reservar {String.raw`\(\mathbf{v}\)`} al segundo momento de Adam. Con {String.raw`\(\beta = 0\)`} se recupera el
+                    descenso del gradiente. En la dirección en que los gradientes apuntan siempre igual, se suman y el paso crece; en
+                    la dirección en que oscilan, se cancelan entre sí <Cita k="zhang2023dive" p="§12.6.1.3" />. Valores habituales del coeficiente son 0,5,
+                    0,9 y 0,99 <Cita k="goodfellow2016deep" p="§8.3.2, p. 294" />.
                 </p>
 
                 <h4>RMSProp: un paso a la medida de cada parámetro</h4>
                 <p>
-                    Una sola {String.raw`\(\eta\)`} para todos los pesos obliga a dar el mismo paso en terreno parejo y entre piedras.{' '}
-                    <strong>RMSProp</strong> lleva una media móvil del <em>cuadrado</em> del gradiente reciente de cada parámetro y divide
-                    el paso por la raíz cuadrada de esa media (su valor RMS, de ahí el nombre): los parámetros con gradientes grandes y
-                    ruidosos avanzan con cautela, y los de gradientes pequeños y constantes avanzan más rápido. Con{' '}
-                    {String.raw`\(g_t = \nabla_\theta L(\theta_t)\)`}, la regla es <Cita k="tieleman2012lecture" />:
+                    Una sola {String.raw`\(\eta\)`} para todos los parámetros puede ser demasiado grande para unos y demasiado pequeña para otros.{' '}
+                    <strong>RMSProp</strong>, propuesto por Tieleman y Hinton en 2012 <Cita k="zhang2023dive" p="§12.8" />, lleva una media móvil, con
+                    decaimiento exponencial, del <em>cuadrado</em> del gradiente <Cita k="goodfellow2016deep" p="§8.5.2, pp. 303-304" /> y divide el paso de
+                    cada parámetro por la raíz de esa media:
                 </p>
-                <Eq>{String.raw`$$ s_t = \rho\,s_{t-1} + (1-\rho)\,g_t^{2}, \qquad \theta_{t+1} = \theta_t - \frac{\eta}{\sqrt{s_t}+\epsilon}\,g_t $$`}</Eq>
+                <Eq>{String.raw`$$ \mathbf{s}_t = \rho\,\mathbf{s}_{t-1} + (1-\rho)\,\mathbf{g}_t^{2}, \qquad \boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \frac{\eta}{\sqrt{\mathbf{s}_t}+\epsilon}\,\mathbf{g}_t $$`}</Eq>
                 <p>
-                    donde {String.raw`\(\rho \approx 0.9\)`} fija la memoria de la media móvil, {String.raw`\(\epsilon\)`} es una constante
-                    diminuta que evita dividir por cero y todas las operaciones se hacen elemento a elemento (una por parámetro).
+                    Las operaciones son elemento a elemento, una por parámetro: los parámetros con gradientes grandes dan pasos más
+                    cortos y los de gradientes pequeños, pasos más largos. {String.raw`\(\rho\)`} fija la memoria de la media móvil y{' '}
+                    {String.raw`\(\epsilon\)`} es una constante pequeña que evita dividir por cero. En PyTorch, <code>torch.optim.RMSprop</code> usa por
+                    defecto {String.raw`\(\rho = 0{,}99\)`} (lo llama <code>alpha</code>) y {String.raw`\(\epsilon = 10^{-8}\)`} <Cita k="pytorch_optim" p="RMSprop, v. 2.15" />.
                 </p>
 
                 <h4>Adam: inercia más paso adaptativo</h4>
                 <p>
-                    <strong>Adam</strong> (<em>Adaptive Moment Estimation</em>), propuesto por <Cita k="kingma2015adam" n />, combina ambas ideas: el{' '}
-                    <em>momentum</em> (inercia, el primer momento del gradiente, {String.raw`\(m_t\)`}) <strong>+</strong> un{' '}
-                    <strong>paso adaptativo por parámetro</strong> al estilo RMSProp (el segundo momento, {String.raw`\(v_t\)`}):
+                    <strong>Adam</strong>, de <Cita k="kingma2015adam" p="§2 y Algoritmo 1, p. 2" n />, actualiza medias móviles exponenciales del gradiente
+                    ({String.raw`\(\mathbf{m}_t\)`}) y del cuadrado del gradiente ({String.raw`\(\mathbf{v}_t\)`}), que estiman su primer y su segundo momento:
                 </p>
-                <Eq>{String.raw`$$ m_t = \beta_1\,m_{t-1} + (1-\beta_1)\,g_t, \qquad v_t = \beta_2\,v_{t-1} + (1-\beta_2)\,g_t^{2} $$`}</Eq>
-                <Eq>{String.raw`$$ \hat{m}_t = \frac{m_t}{1-\beta_1^{\,t}}, \qquad \hat{v}_t = \frac{v_t}{1-\beta_2^{\,t}}, \qquad \theta_{t+1} = \theta_t - \eta\,\frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon} $$`}</Eq>
+                <Eq>{String.raw`$$ \mathbf{m}_t = \beta_1\,\mathbf{m}_{t-1} + (1-\beta_1)\,\mathbf{g}_t, \qquad \mathbf{v}_t = \beta_2\,\mathbf{v}_{t-1} + (1-\beta_2)\,\mathbf{g}_t^{2} $$`}</Eq>
+                <Eq>{String.raw`$$ \hat{\mathbf{m}}_t = \frac{\mathbf{m}_t}{1-\beta_1^{\,t}}, \qquad \hat{\mathbf{v}}_t = \frac{\mathbf{v}_t}{1-\beta_2^{\,t}}, \qquad \boldsymbol{\theta}_{t+1} = \boldsymbol{\theta}_t - \eta\,\frac{\hat{\mathbf{m}}_t}{\sqrt{\hat{\mathbf{v}}_t}+\epsilon} $$`}</Eq>
                 <p>
-                    Los valores por defecto son {String.raw`\(\beta_1 = 0.9\)`}, {String.raw`\(\beta_2 = 0.999\)`} y{' '}
-                    {String.raw`\(\epsilon = 10^{-8}\)`}. Como {String.raw`\(m_0 = v_0 = 0\)`}, en los primeros pasos ambos promedios están
-                    sesgados hacia cero; la <strong>corrección de sesgo</strong> ({String.raw`\(\hat{m}_t\)`}, {String.raw`\(\hat{v}_t\)`})
-                    compensa ese arranque en frío. Es exactamente el cálculo que implementa el laboratorio de este módulo. Adam es robusto
-                    y suele funcionar bien con sus valores por defecto, aunque no es inmune a una mala elección de {String.raw`\(\eta\)`}; por
-                    eso Adam —y su variante <strong>AdamW</strong> <Cita k="loshchilov2019decoupled" />, que aplica el decaimiento de pesos por separado (Capítulo 5)— es hoy el
-                    punto de partida habitual en la mayoría de proyectos de Deep Learning.
+                    Como las dos medias arrancan en cero, sus primeros valores quedan sesgados hacia cero; la <strong>corrección de
+                    sesgo</strong> ({String.raw`\(\hat{\mathbf{m}}_t\)`}, {String.raw`\(\hat{\mathbf{v}}_t\)`}) lo compensa <Cita k="kingma2015adam" p="§2 y Algoritmo 1, p. 2" />. Los valores que
+                    los autores proponen por defecto son {String.raw`\(\eta = 0{,}001\)`}, {String.raw`\(\beta_1 = 0{,}9\)`}, {String.raw`\(\beta_2 = 0{,}999\)`} y{' '}
+                    {String.raw`\(\epsilon = 10^{-8}\)`} <Cita k="kingma2015adam" p="Algoritmo 1, p. 2" />. Adam se considera bastante robusto a la elección de sus
+                    hiperparámetros, aunque a veces hay que cambiar la tasa de aprendizaje sugerida <Cita k="goodfellow2016deep" p="§8.5.3, p. 306" />. Su
+                    variante <strong>AdamW</strong> parte de que, en Adam, la regularización L2 y el decaimiento de pesos no son equivalentes, y
+                    separa el decaimiento de los pasos de optimización <Cita k="loshchilov2019decoupled" p="resumen" />; se retoma en el Capítulo 5.
                 </p>
                 <CodeBlock title="Optimizadores en PyTorch (ilustrativo)" code={optimTorch} lang="pytorch" />
                 <p>
-                    El comparador pasa de uno a <strong>dos</strong> parámetros ({String.raw`\(\theta_1, \theta_2\)`}) para revelar un fenómeno que
-                    con un solo eje no se aprecia: un <strong>valle alargado</strong>, mucho más empinado en una dirección que en la otra (aquí, una
-                    relación de pendientes de 10:1). En esa geometría —que se denomina problema <strong>mal condicionado</strong>— el descenso
-                    simple zigzaguea de pared a pared en lugar de avanzar hacia el fondo. Sobre ese mismo valle estrecho se contrastan las tres
-                    estrategias (la tasa de aprendizaje y el coeficiente de inercia de cada una se indican en el pie); cada botón activa o
-                    desactiva una trayectoria:
+                    El comparador siguiente pasa de uno a <strong>dos</strong> parámetros ({String.raw`\(w_1, w_2\)`}) para mostrar un valle{' '}
+                    <strong>mal condicionado</strong>: {String.raw`\(\mathcal{L} = 6w_1^2 + 0{,}6\,w_2^2\)`}, diez veces más curvo en una dirección que en la
+                    otra. Cada método da 48 pasos desde el mismo punto; los botones muestran u ocultan cada trayectoria.
                 </p>
-                <AntesDeInteractuar>en un valle diez veces más empinado en una dirección que en la otra, ¿qué trayectoria se espera que zigzaguee más y cuál llegue antes al mínimo: GD, Momentum o Adam?</AntesDeInteractuar>
+                <AntesDeInteractuar>en un valle diez veces más curvo en una dirección que en la otra, ¿qué trayectoria se espera que zigzaguee más: la del descenso del gradiente, la del momentum o la de Adam? ¿Alguna se pasará del mínimo?</AntesDeInteractuar>
                 <OptimizerCompare />
-                <Box type="tip" label="¿Cuál elegir?">
-                    En la práctica conviene empezar con <strong>Adam</strong> o <strong>AdamW</strong> ({String.raw`\(\eta \approx 0.001\)`}): convergen rápido y son menos sensibles que el SGD a la elección de la tasa de aprendizaje (aunque no inmunes).{' '}
-                    <strong>SGD con <em>momentum</em></strong> a veces generaliza un poco mejor en visión por computador <Cita k="wilson2017marginal" /> —el resultado depende del problema—, pero exige ajustar con más cuidado la
-                    tasa de aprendizaje. Ante la duda, Adam es un punto de partida razonable.
+                <Box type="tip" label="Qué se observa, y cuál elegir">
+                    <ul>
+                        <li><strong>La predicción:</strong> el descenso del gradiente zigzaguea de pared a pared y tarda unos 40 pasos en quedar a menos de 0,1 del mínimo. El <em>momentum</em> pasa cerca del mínimo hacia el paso 12, lo sobrepasa a lo largo del valle y se asienta hacia el paso 30. Adam avanza casi sin zigzag, llega a esa distancia hacia el paso 20, también se pasa y vuelve.</li>
+                        <li><strong>La comparación no es un torneo:</strong> cada método usa su propia tasa (se indican en el pie), y con otras tasas el orden cambia. Para que la trayectoria del <em>momentum</em> se asiente en 48 pasos, la figura usa {String.raw`\(\beta = 0{,}8\)`} en lugar del 0,9 habitual.</li>
+                        <li><strong>Cuál elegir:</strong> no hay consenso; ningún algoritmo ha resultado el mejor, y la elección parece depender en buena medida de la familiaridad de quien lo usa <Cita k="goodfellow2016deep" p="§8.5.4, pp. 306-307" />. Un estudio encontró que, en los modelos que examinó, las soluciones de los métodos adaptativos generalizaban peor que las del SGD <Cita k="wilson2017marginal" p="resumen" />. En este curso se recomienda empezar con Adam o AdamW con sus valores por defecto y compararlo con el SGD con <em>momentum</em>.</li>
+                    </ul>
                 </Box>
 
                 <h3>Laboratorio: el descenso del gradiente en acción</h3>
                 <p>
-                    Es el mismo laboratorio interactivo de la arquitectura del Capítulo 2, pero ahora conviene mirarlo con los ojos de
-                    este capítulo. La red se entrena <strong>desde cero y dentro del navegador</strong> mediante descenso del gradiente:
-                    en cada época los pesos se ajustan en dirección opuesta al gradiente y la <strong>pérdida (BCE)</strong>, que aparece
-                    en vivo, debería descender. En lugar de la frontera de decisión, la atención se centra ahora en esa curva de pérdida
-                    y, sobre todo, en la <strong>tasa de aprendizaje</strong>.
+                    Es el mismo laboratorio del Capítulo 2, mirado ahora desde este capítulo. La red se entrena dentro del navegador:
+                    en cada época los parámetros se ajustan en dirección opuesta al gradiente y la <strong>pérdida (BCE)</strong> se
+                    dibuja en vivo. Una precisión: el laboratorio calcula el gradiente con <em>todos</em> los puntos en cada época, de modo
+                    que es descenso por lote completo y cada época es una sola actualización.
                 </p>
-                <AntesDeInteractuar>si la tasa de aprendizaje se lleva al extremo derecho del deslizador ({String.raw`\(\eta = 10\)`}), ¿se espera que la curva de pérdida baje más rápido, se estanque o dé saltos hacia arriba? ¿Y en el extremo izquierdo ({String.raw`\(\eta = 0.001\)`})?</AntesDeInteractuar>
+                <AntesDeInteractuar>si la tasa de aprendizaje se lleva al extremo derecho del deslizador ({String.raw`\(\eta = 10\)`}), ¿se espera que la curva de pérdida baje más rápido, se estanque o dé saltos hacia arriba? ¿Y en el extremo izquierdo ({String.raw`\(\eta = 0{,}001\)`})?</AntesDeInteractuar>
                 <RedFrontera chapter={3} />
-                <Box type="tip" label="Qué conviene observar (desde el Capítulo 3)">
+                <Box type="tip" label="Qué se observa en la curva de pérdida">
                     <ul>
-                        <li>Con una <strong>tasa de aprendizaje diminuta</strong> ({String.raw`\(\eta \approx 0.001\)`}), la pérdida baja con una lentitud exasperante: muchas épocas para avanzar muy poco.</li>
-                        <li>Al <strong>subirla</strong> de forma moderada, la pérdida cae con rapidez: es el «punto dulce» del descenso.</li>
-                        <li>Con una <strong>tasa demasiado alta</strong> (del orden de {String.raw`\(\eta = 10\)`}, el extremo derecho del deslizador), la pérdida <strong>oscila y se dispara</strong> en picos varias veces mayores que su valor inicial: el paso es tan grande que el algoritmo «rebota» entre las paredes del valle —la divergencia del Páramo de Letras, ahora sobre una red real—. Esta red tolera bien {String.raw`\(\eta \approx 1\)`}: el umbral de la divergencia depende del problema.</li>
-                        <li>El botón <strong>«Reiniciar pesos»</strong> repite el experimento desde otro punto de partida aleatorio: conviene comprobar que la conclusión sobre la tasa de aprendizaje se mantiene.</li>
+                        <li>Con una <strong>tasa diminuta</strong> ({String.raw`\(\eta \approx 0{,}001\)`}), la pérdida baja muy despacio: muchas épocas para avanzar poco.</li>
+                        <li>Con una <strong>tasa moderada</strong>, la pérdida cae con rapidez.</li>
+                        <li>Con una <strong>tasa muy alta</strong> ({String.raw`\(\eta = 10\)`}), la pérdida da saltos hacia arriba, con picos varias veces mayores que su valor inicial: son las «oscilaciones violentas» de una tasa demasiado alta. En las pruebas hechas con este laboratorio, con las dos lunas y descenso por lote completo la pérdida volvió a bajar después de los picos; con los círculos, o con <em>momentum</em> y Adam, a menudo quedó por encima de su valor inicial.</li>
+                        <li>El botón <strong>«Reiniciar pesos»</strong> repite el experimento desde otro punto de partida aleatorio; el resultado cambia de una ejecución a otra.</li>
                     </ul>
                 </Box>
 
-                <Reto titulo="Reto · Un paso de descenso a mano (MSE)"
+                <Reto titulo="Reto · Un paso de descenso a mano"
                     solucion={
                         <div className="space-y-2 text-[0.95rem]">
-                            <p><strong>(a) Predicción:</strong> {String.raw`\(\hat{y} = w\,x = 0.5 \times 2 = 1\)`}.</p>
-                            <p><strong>(b) Pérdida:</strong> {String.raw`\(L = (\hat{y}-y)^2 = (1-3)^2 = 4\)`}.</p>
-                            <p><strong>(c) Gradiente:</strong> {String.raw`\(\dfrac{dL}{dw} = 2(\hat{y}-y)\,x = 2(1-3)(2) = -8\)`}.</p>
-                            <p><strong>(d) Nuevo peso:</strong> {String.raw`\(w \leftarrow w - \eta\,\dfrac{dL}{dw} = 0.5 - 0.1(-8) = 1.3\)`}.</p>
-                            <p style={{ color: '#15803D' }}><strong>Comprobación:</strong> con {String.raw`\(w=1.3\)`} la predicción es {String.raw`\(\hat{y}=2.6\)`} (más cerca de 3) y el error baja a {String.raw`\((2.6-3)^2 = 0.16\)`}. ✓ El paso funcionó.</p>
+                            <p><strong>(a) Predicción:</strong> {String.raw`\(\hat{y} = w\,x = 0{,}5 \times 2 = 1\)`}.</p>
+                            <p><strong>(b) Pérdida:</strong> {String.raw`\(\mathcal{L} = (\hat{y}-y)^2 = (1-3)^2 = 4\)`}.</p>
+                            <p><strong>(c) Gradiente:</strong> {String.raw`\(\dfrac{d\mathcal{L}}{dw} = 2(\hat{y}-y)\,x = 2(1-3)(2) = -8\)`}.</p>
+                            <p><strong>(d) Nuevo peso:</strong> {String.raw`\(w \leftarrow w - \eta\,\dfrac{d\mathcal{L}}{dw} = 0{,}5 - 0{,}1(-8) = 1{,}3\)`}.</p>
+                            <p><strong>Comprobación:</strong> con {String.raw`\(w=1{,}3\)`} la predicción es {String.raw`\(\hat{y}=2{,}6\)`} y la pérdida baja a {String.raw`\((2{,}6-3)^2 = 0{,}16\)`}.</p>
+                            <p><strong>(e) Con {String.raw`\(\eta = 0{,}3\)`}:</strong> {String.raw`\(w = 0{,}5 - 0{,}3(-8) = 2{,}9\)`}, {String.raw`\(\hat{y} = 5{,}8\)`} y la pérdida sube a {String.raw`\((5{,}8-3)^2 = 7{,}84\)`}: el paso sobrepasó el mínimo ({String.raw`\(w = 1{,}5\)`}) y quedó más lejos que al empezar. Aquí {String.raw`\(\mathcal{L}(w) = (2w - 3)^2\)`}, cada paso multiplica la distancia al mínimo por {String.raw`\(1 - 8\eta\)`}, y el descenso diverge cuando {String.raw`\(\eta > 0{,}25\)`}.</p>
                         </div>
                     }>
-                    Una neurona lineal sin sesgo predice {String.raw`\(\hat{y} = w\,x\)`} con {String.raw`\(w = 0.5\)`} y entrada {String.raw`\(x = 2\)`}.
-                    El valor real es {String.raw`\(y = 3\)`}. Con un <strong>único ejemplo</strong> el promedio {String.raw`\(1/N\)`} de la fórmula del MSE
-                    desaparece, de modo que el costo se reduce a {String.raw`\(L = (\hat{y}-y)^2\)`}; con tasa {String.raw`\(\eta = 0.1\)`}, se pide calcular a mano:
-                    (a)&nbsp;la predicción, (b)&nbsp;la pérdida {String.raw`\(L\)`}, (c)&nbsp;el gradiente {String.raw`\(dL/dw\)`} y (d)&nbsp;el nuevo {String.raw`\(w\)`} tras un paso de descenso.
+                    Una neurona lineal sin sesgo predice {String.raw`\(\hat{y} = w\,x\)`} con {String.raw`\(w = 0{,}5\)`} y entrada {String.raw`\(x = 2\)`}.
+                    El valor real es {String.raw`\(y = 3\)`}. Con un <strong>único ejemplo</strong>, la pérdida cuadrática es{' '}
+                    {String.raw`\(\mathcal{L} = (\hat{y}-y)^2\)`}. Con tasa {String.raw`\(\eta = 0{,}1\)`}, se pide calcular a mano:
+                    (a)&nbsp;la predicción, (b)&nbsp;la pérdida, (c)&nbsp;el gradiente, que por la regla de la cadena es {String.raw`\(d\mathcal{L}/dw = 2(\hat{y}-y)\,x\)`},
+                    (d)&nbsp;el nuevo {String.raw`\(w\)`} tras un paso de descenso y (e)&nbsp;si con {String.raw`\(\eta = 0{,}3\)`} el descenso converge, oscila o diverge.
                 </Reto>
 
                 <MCQ
-                    pregunta="Un modelo diverge: el error crece en cada época en lugar de bajar. ¿Cuál es la causa más probable?"
+                    pregunta="Un sensor defectuoso introduce de vez en cuando lecturas absurdas en los datos de una regresión. ¿Qué pérdida conviene, y por qué?"
                     opciones={[
-                        { texto: 'La tasa de aprendizaje es demasiado alta.', correcta: true, justificacion: 'Pasos gigantes hacen que el algoritmo «rebote» entre las paredes del valle y suba el error: divergencia. Conviene reducir \\(\\eta\\).' },
-                        { texto: 'La tasa de aprendizaje es demasiado baja.', correcta: false },
-                        { texto: 'Hay demasiados datos.', correcta: false },
-                        { texto: 'El modelo ya convergió.', correcta: false },
+                        { texto: 'El MSE: como castiga más los errores grandes, obliga al modelo a corregirlos.', correcta: false, justificacion: 'justamente por eso no conviene: las lecturas absurdas dominarían la pérdida y el modelo se ajustaría al ruido del sensor.' },
+                        { texto: 'El MAE o la de Huber: el aporte de un error grande crece de forma lineal, no con el cuadrado.', correcta: true, justificacion: 'Si los valores extremos son ruido, conviene una pérdida en la que no dominen. En el MAE cada error pesa en proporción a su tamaño; la de Huber hace lo mismo por encima del umbral y conserva la suavidad del MSE cerca de cero.' },
+                        { texto: 'La entropía cruzada binaria: mide probabilidades y no distancias.', correcta: false, justificacion: 'la BCE es para clasificación en dos clases; aquí la salida es un número real.' },
+                        { texto: 'El MSE con una tasa de aprendizaje menor: así cada lectura absurda mueve menos los parámetros.', correcta: false, justificacion: 'una tasa menor reduce todos los pasos por igual; las lecturas absurdas siguen dominando la dirección del gradiente.' },
                     ]} />
 
                 <MCQ
-                    pregunta="¿Por qué el SGD con minilotes es preferible al descenso por lote completo en la práctica con recursos limitados?"
+                    pregunta="Con la pérdida 3w² (un solo parámetro), el descenso del gradiente parte de w = 1 con tasa 0,3. ¿Qué ocurre?"
                     opciones={[
-                        { texto: 'Porque siempre encuentra el óptimo global.', correcta: false },
-                        { texto: 'Porque no necesita cargar todos los datos en memoria y es mucho más rápido por actualización.', correcta: true, justificacion: 'Procesa pequeños lotes que sí caben en RAM y actualiza frecuentemente; el ruido incluso ayuda a escapar de mínimos locales.' },
-                        { texto: 'Porque elimina la necesidad de una tasa de aprendizaje.', correcta: false },
-                        { texto: 'Porque no usa gradientes.', correcta: false },
+                        { texto: 'Se acerca al mínimo sin cambiar de signo.', correcta: false, justificacion: 'eso pasa cuando el factor está entre 0 y 1, es decir, con una tasa menor que 1/6.' },
+                        { texto: 'Llega al mínimo en un solo paso.', correcta: false, justificacion: 'eso exige que el factor sea 0: una tasa de exactamente 1/6.' },
+                        { texto: 'Diverge: cada paso lo aleja más del mínimo.', correcta: false, justificacion: 'para divergir, el factor debe ser menor que −1: una tasa mayor que 1/3.' },
+                        { texto: 'Converge al mínimo saltando de un lado al otro.', correcta: true, justificacion: 'El gradiente es 6w, de modo que cada paso multiplica w por 1 − 6 × 0,3 = −0,8: el signo cambia en cada paso y el valor absoluto se reduce un 20 %. La sucesión es 1; −0,8; 0,64; −0,512…' },
                     ]} />
 
                 <MCQ
-                    pregunta="¿Qué combina el optimizador Adam para ser tan robusto?"
+                    pregunta="Un conjunto de entrenamiento tiene 60.000 ejemplos. El equipo A entrena 30 épocas con lote completo; el equipo B, 2 épocas con minilotes de 100. ¿Cuántas veces actualiza los parámetros cada uno?"
                     opciones={[
-                        { texto: <><em>Momentum</em> (inercia) más una tasa de aprendizaje adaptada a cada parámetro.</>, correcta: true, justificacion: <>Adam une el primer momento (<em>momentum</em>) y el segundo momento (paso adaptativo, al estilo RMSProp); por eso suele ser el punto de partida habitual.</> },
-                        { texto: 'Elimina por completo la tasa de aprendizaje.', correcta: false },
-                        { texto: 'Procesa todos los datos a la vez, como el descenso por lote completo.', correcta: false },
-                        { texto: 'Cambia automáticamente la función de pérdida a MSE.', correcta: false },
+                        { texto: 'A: 1.800.000; B: 1.200.', correcta: false, justificacion: '1.800.000 es el número de ejemplos que A procesa, no el de actualizaciones: con lote completo hay una por época.' },
+                        { texto: 'A: 30; B: 2.', correcta: false, justificacion: 'B no actualiza una vez por época, sino una vez por minilote: 600 por época.' },
+                        { texto: 'A: 30; B: 1.200.', correcta: true, justificacion: 'Con lote completo hay una actualización por época: 30. Con minilotes de 100 hay 60.000 / 100 = 600 iteraciones por época, y en 2 épocas, 1.200. B actualiza cuarenta veces más habiendo procesado quince veces menos ejemplos.' },
+                        { texto: 'A: 30; B: 600.', correcta: false, justificacion: '600 son las iteraciones de una época; B entrena dos.' },
                     ]} />
 
                 <Quiz titulo="Minicuestionario · Capítulo 3" preguntas={[
                     {
-                        pregunta: 'Para «aprender», la red ajusta sus pesos con el objetivo de…',
+                        pregunta: 'Un clasificador de tres clases da probabilidad 0,5 a la clase verdadera de un ejemplo. ¿Cuánto vale la entropía cruzada de ese ejemplo (logaritmo natural)?',
                         opciones: [
-                            { texto: 'minimizar la función de pérdida (el error).', correcta: true },
-                            { texto: 'maximizar el número de neuronas.', correcta: false },
-                            { texto: 'memorizar el orden de los datos.', correcta: false },
+                            { texto: 'No se puede saber sin las probabilidades de las otras dos clases.', correcta: false, nota: 'la entropía cruzada de un ejemplo solo usa la probabilidad dada a la clase verdadera.' },
+                            { texto: '0,69', correcta: true },
+                            { texto: '0,30', correcta: false, nota: 'es el valor con logaritmo en base 10; la entropía cruzada usa el logaritmo natural.' },
                         ],
-                        justificacion: 'Aprender = descender hacia el valle de la función de pérdida.'
+                        justificacion: 'Solo cuenta la probabilidad de la clase verdadera: −log(0,5) ≈ 0,69, la misma columna de la tabla de la BCE.'
                     },
                     {
-                        pregunta: '¿Qué función de pérdida es apropiada para una regresión (predecir milímetros de lluvia)?',
+                        pregunta: 'Un descenso del gradiente sobre la pérdida θ² produce la sucesión θ = 2; −1,2; 0,72. ¿Qué tasa de aprendizaje se usó y qué hará el descenso?',
                         opciones: [
-                            { texto: 'BCE (entropía cruzada binaria).', correcta: false },
-                            { texto: 'MSE (error cuadrático medio).', correcta: true },
-                            { texto: 'CCE (entropía cruzada categórica).', correcta: false },
+                            { texto: 'η = 0,3; converge sin cambiar de signo.', correcta: false, nota: 'con η = 0,3 el factor sería 0,4 y θ no cambiaría de signo: la sucesión sería 2; 0,8; 0,32.' },
+                            { texto: 'η = 1,6; diverge.', correcta: false, nota: 'con η = 1,6 el factor sería −2,2 y los valores crecerían: 2; −4,4; 9,68.' },
+                            { texto: 'η = 0,8; converge oscilando.', correcta: true },
                         ],
-                        justificacion: 'MSE es la opción estándar para valores continuos; si hay atípicos que son ruido, conviene MAE o Huber. BCE y CCE son para clasificación.'
+                        justificacion: 'Cada valor es el anterior multiplicado por −0,6. Como el factor es 1 − 2η, se obtiene η = 0,8. El factor es negativo y de valor absoluto menor que 1: el signo cambia en cada paso y el descenso converge.'
                     },
                     {
-                        pregunta: <>El <em>momentum</em> en un optimizador sirve para…</>,
+                        pregunta: '¿Qué compensa la «corrección de sesgo» de Adam?',
                         opciones: [
-                            { texto: 'acumular inercia de gradientes previos y suavizar el zigzagueo del SGD.', correcta: true },
-                            { texto: 'aumentar el número de épocas automáticamente.', correcta: false },
-                            { texto: 'eliminar la función de activación.', correcta: false },
+                            { texto: 'Que las medias móviles del gradiente arrancan en cero.', correcta: true },
+                            { texto: 'El sesgo b de cada neurona, que Adam no actualiza.', correcta: false, nota: 'es otro sentido de la palabra: el sesgo b es un parámetro más y Adam lo actualiza como a los pesos.' },
+                            { texto: 'El desbalance entre clases de los datos de entrenamiento.', correcta: false, nota: 'el desbalance se trata en la pérdida (por ejemplo, con pesos por clase), no en el optimizador.' },
                         ],
-                        justificacion: 'Como una bicicleta que aprovecha la inercia para superar baches, acelera la convergencia en direcciones consistentes.'
+                        justificacion: <>Las medias del gradiente y de su cuadrado se inician en cero, lo que las sesga hacia cero en los primeros pasos; dividir por {String.raw`\(1-\beta^t\)`} lo compensa <Cita k="kingma2015adam" p="§2 y Algoritmo 1, p. 2" />.</>
                     },
                     {
-                        pregunta: 'En contextos de salud con clases muy desbalanceadas, lo ético suele ser…',
+                        pregunta: 'Dos parámetros de una red reciben gradientes de signo constante: el primero, de magnitud cercana a 100; el segundo, cercana a 0,01. ¿Qué método iguala el tamaño de sus pasos, y cómo?',
                         opciones: [
-                            { texto: 'ponderar más el error en los casos graves (falsos negativos).', correcta: true },
-                            { texto: 'ignorar la clase minoritaria para subir la exactitud.', correcta: false },
-                            { texto: 'usar siempre MSE.', correcta: false },
+                            { texto: 'El momentum: al acumular gradientes, agranda los pasos pequeños.', correcta: false, nota: 'el momentum acumula los gradientes de los dos parámetros por igual: la proporción entre sus pasos sigue siendo de diez mil a uno.' },
+                            { texto: 'RMSProp: divide cada gradiente por la raíz de la media de su cuadrado.', correcta: true },
+                            { texto: 'Los minilotes: al promediar ejemplos, acercan los dos gradientes.', correcta: false, nota: 'promediar ejemplos reduce el ruido de cada gradiente, no la diferencia de escala entre parámetros.' },
                         ],
-                        justificacion: 'Un falso negativo en dengue grave puede ser fatal; se asigna un costo mayor a ese error.'
+                        justificacion: <>Por la regla del apartado «RMSProp», cada gradiente se divide por la raíz de la media móvil de su cuadrado: con gradientes constantes, 100 / √(100²) y 0,01 / √(0,01²) valen ambos 1, y los dos pasos quedan del tamaño de {String.raw`\(\eta\)`}. Adam hace lo mismo y añade la inercia.</>
                     },
                     {
-                        pregunta: 'Para clasificar una hoja en 4 enfermedades distintas (multiclase), la salida y el costo adecuados son…',
+                        pregunta: 'Con un millón de ejemplos, ¿por qué suele preferirse un minilote de 64 al lote completo y a un solo ejemplo por paso?',
                         opciones: [
-                            { texto: 'Softmax + entropía cruzada categórica (CCE).', correcta: true },
-                            { texto: 'una sola neurona lineal + MSE.', correcta: false },
-                            { texto: 'Sigmoide + MSE.', correcta: false },
+                            { texto: 'Porque su gradiente es exacto y, además, barato de calcular.', correcta: false, nota: 'el gradiente de un minilote no es exacto: es una estimación insesgada, con ruido.' },
+                            { texto: 'Porque garantiza llegar al mínimo global de la pérdida.', correcta: false, nota: 'ningún tamaño de lote lo garantiza: la pérdida de una red no es convexa.' },
+                            { texto: 'Porque da muchas actualizaciones por época con menos ruido que un solo ejemplo.', correcta: true },
                         ],
-                        justificacion: <>Softmax convierte los <em>logits</em> en probabilidades que suman 1, y la CCE penaliza la probabilidad dada a la clase verdadera. La BCE es solo el caso de 2 clases.</>
+                        justificacion: 'Frente al lote completo, que hace una actualización por época, el minilote de 64 hace 15.625. Frente a un solo ejemplo, reduce la varianza de la dirección en un factor 1/64 y aprovecha el cálculo en paralelo. Es un compromiso entre frecuencia de actualización, ruido y memoria.'
                     },
                 ]} />
 
                 <Box type="tip" label="Puntos clave del Capítulo 3">
                     <ul>
-                        <li>Aprender es <strong>minimizar una función de pérdida</strong> —el «altímetro» que mide la distancia al valle—: MSE/MAE/Huber en regresión; BCE/CCE en clasificación.</li>
-                        <li>El <strong>descenso del gradiente</strong> da pasos en dirección opuesta a la pendiente; la <strong>tasa de aprendizaje</strong> {String.raw`\(\eta\)`} decide entre converger, oscilar o divergir.</li>
-                        <li>El descenso por <strong>minilotes</strong> (8–512 ejemplos) es el estándar de facto: equilibra ruido del gradiente, frecuencia de actualización y uso de la GPU.</li>
-                        <li>El paisaje real es <strong>no convexo</strong>; en alta dimensión abundan los puntos silla y el ruido del SGD ayuda a escapar de ellos.</li>
-                        <li><strong>Adam</strong> = <em>momentum</em> (inercia) + paso adaptativo por parámetro, con corrección de sesgo; junto con AdamW, es el punto de partida habitual. Cómo se calcula ese gradiente es el tema del Capítulo 4.</li>
+                        <li>Entrenar es <strong>reducir una función de pérdida</strong> {String.raw`\(\mathcal{L}\)`}: MSE, MAE o Huber en regresión, según el peso que deban tener los valores extremos; BCE o CCE en clasificación. Todas salen de la máxima verosimilitud.</li>
+                        <li>La entropía cruzada solo mira la probabilidad dada a la clase verdadera, {String.raw`\(-\log(p)\)`}: equivocarse con seguridad es lo que más cuesta. En PyTorch, las pérdidas de clasificación reciben <em>logits</em>.</li>
+                        <li>El <strong>descenso del gradiente</strong> actualiza {String.raw`\(\boldsymbol{\theta} \leftarrow \boldsymbol{\theta} - \eta\,\nabla\mathcal{L}\)`}. La tasa {String.raw`\(\eta\)`} decide si converge, converge oscilando o diverge; una tasa alta no siempre es divergencia.</li>
+                        <li>Una <strong>época</strong> es una pasada por los datos; una <strong>iteración</strong>, una actualización. Los <strong>minilotes</strong> dan un gradiente insesgado y ruidoso, con muchas actualizaciones por época.</li>
+                        <li>La pérdida de una red <strong>no es convexa</strong>: tiene mínimos locales, puntos silla, mesetas y valles mal condicionados. No hace falta el mínimo global, sino un punto con pérdida baja.</li>
+                        <li>El <strong><em>momentum</em></strong> acumula gradientes; <strong>RMSProp</strong> adapta el paso de cada parámetro; <strong>Adam</strong> combina ambos, con corrección de sesgo. No hay consenso sobre cuál es mejor. Cómo se calcula el gradiente es el tema del Capítulo 4.</li>
                     </ul>
                 </Box>
 
-                <Referencias claves={[
-                    'huber1964robust', 'goodfellow2016deep', 'elkan2001foundations', 'santana2018descenso', 'robbins1951stochastic',
-                    'bottou2018optimization', 'keskar2017large', 'choromanska2015loss', 'dauphin2014identifying', 'polyak1964some',
-                    'sutskever2013importance', 'tieleman2012lecture', 'kingma2015adam', 'loshchilov2019decoupled', 'wilson2017marginal',
-                    'rosenbrock1960automatic',
-                ]} />
+                <Referencias claves={['goodfellow2016deep', 'zhang2023dive', 'pytorch_nn', 'pytorch_optim', 'elkan2001foundations', 'bottou2018optimization', 'keskar2017large', 'dauphin2014identifying', 'choromanska2015loss', 'kingma2015adam', 'loshchilov2019decoupled', 'wilson2017marginal']} />
+                <Referencias titulo="Para profundizar" claves={['huber1964robust', 'robbins1951stochastic', 'polyak1964some', 'sutskever2013importance', 'tieleman2012lecture', 'rosenbrock1960automatic']} />
             </div>
         );
 
@@ -6275,14 +6281,14 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                         justificacion: <>El teorema es de existencia <Cita k="goodfellow2016deep" p="§6.4.1, pp. 194-195" />: hay una red que aproxima la función, pero no dice de qué tamaño es ni que el algoritmo de entrenamiento la encuentre.</>
                     },
                     {
-                        pregunta: 'Una tasa de aprendizaje demasiado alta (el excursionista del Páramo de Letras que da saltos enormes) provoca que el descenso…',
+                        pregunta: 'Una tasa de aprendizaje por encima del umbral que la pérdida tolera provoca que el descenso…',
                         opciones: [
                             { texto: 'avance muy lento, pero de forma segura hacia el valle.', correcta: false },
                             { texto: 'quede atrapado en el primer mínimo local que encuentre.', correcta: false },
                             { texto: 'converja igual si se usa Adam, sea cual sea el valor de η.', correcta: false },
-                            { texto: 'dé saltos tan grandes que pase por encima del valle y suba la ladera opuesta (divergencia).', correcta: true },
+                            { texto: 'sobrepase el mínimo cada vez por más y la pérdida crezca (divergencia).', correcta: true },
                         ],
-                        justificacion: 'Pasos gigantes hacen que el algoritmo «rebote» entre las laderas y que el error crezca. Adam es menos sensible a η, pero no inmune.'
+                        justificacion: 'Por encima del umbral, cada paso deja al descenso más lejos del mínimo. Por debajo de él, una tasa alta puede sobrepasar el mínimo y aun así converger oscilando. Adam se considera bastante robusto, pero a veces también exige cambiar la tasa.'
                     },
                     {
                         pregunta: 'En un tamizaje de dengue con 1.000 pacientes (60 graves), el modelo emite 50 alertas de «grave», y 40 de ellas son correctas. ¿Qué afirmación es correcta?',
