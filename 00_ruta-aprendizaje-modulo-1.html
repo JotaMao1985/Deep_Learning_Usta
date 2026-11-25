@@ -810,10 +810,10 @@
                 badgeColor: 'primary',
                 duracion: '≈ 30 min de lectura',
                 ra: [
-                    'Comprender el «problema de asignación de crédito» en redes profundas.',
-                    'Modelar la red como un grafo computacional de operaciones elementales.',
-                    'Aplicar la regla de la cadena del cálculo para propagar gradientes hacia atrás.',
-                    'Usar autograd de PyTorch para calcular gradientes automáticamente.',
+                    'Calcular a mano, sobre un grafo computacional pequeño, los valores hacia adelante y las derivadas hacia atrás, incluida la suma entre caminos.',
+                    'Aplicar las ecuaciones de la retropropagación a una red de dos capas.',
+                    'Explicar, con la recursión, por qué el gradiente se desvanece o explota, y justificar el remedio adecuado.',
+                    'Usar autograd en PyTorch para obtener un gradiente y comprobar uno calculado a mano.',
                 ],
                 analogia: {
                     titulo: 'Analogía local: el retraso del envío de flores a Miami',
@@ -829,15 +829,15 @@
                                 <li>¿O de una <strong>política mal diseñada</strong> (pesos iniciales)?</li>
                             </ul>
                             <p>
-                                En Deep Learning esto se llama el <strong>problema de asignación de crédito</strong>: la red falló,
-                                pero hay miles de neuronas involucradas. <em>¿Cuáles deben ajustar sus pesos y en qué medida?</em>
+                                En el aprendizaje profundo esto se llama el <strong>problema de asignación de crédito</strong>: la red falló,
+                                pero hay miles de pesos involucrados. <em>¿Cuáles deben ajustarse y en qué medida?</em>
                             </p>
                             <Box type="tip" label={'La regla de la cadena: un rumor que se amplifica o se apaga'}>
                                 <p>
                                     Considérese un rumor en una oficina: si un colega altera la información al pasarla al jefe,
                                     el efecto final = (cuánto cambia la versión del colega con la información original) × (cuánto
-                                    reacciona el jefe a esa versión). Multiplicando derivadas locales en cadena, la capa final
-                                    reparte la responsabilidad hacia atrás.
+                                    reacciona el jefe a esa versión). Al multiplicar derivadas locales a lo largo de la cadena se obtiene
+                                    cuánto influye cada eslabón en el resultado final.
                                 </p>
                             </Box>
                         </div>
@@ -858,16 +858,16 @@
                         ],
                     },
                     {
-                        pregunta: <>¿Por qué es necesario llamar <code className="inline-code">optimizer.zero_grad()</code> antes de cada <code className="inline-code">backward()</code>?</>,
+                        pregunta: 'En el entrenamiento de una red, ¿qué hace la retropropagación y qué hace el descenso del gradiente?',
                         opciones: [
-                            { texto: 'Para reiniciar los pesos a valores aleatorios antes de cada lote.', correcta: false,
-                              justificacion: 'zero_grad() no toca los pesos: solo pone en cero los gradientes almacenados.' },
-                            { texto: 'Porque PyTorch suma los gradientes nuevos a los que ya estaban.', correcta: true,
-                              justificacion: 'PyTorch acumula gradientes por defecto; sin limpiarlos, se corrompería la dirección de descenso (se sumarían derivadas de iteraciones pasadas).' },
-                            { texto: 'Para liberar la memoria de la GPU que ocupó el lote anterior.', correcta: false,
-                              justificacion: 'No libera memoria: los gradientes siguen almacenados, solo que con valor cero.' },
-                            { texto: <>Para ejecutar el paso hacia adelante (<em>forward</em>) con el nuevo lote.</>, correcta: false,
-                              justificacion: 'El paso hacia adelante se ejecuta al llamar al modelo; zero_grad() solo limpia gradientes.' },
+                            { texto: 'Son dos nombres del mismo algoritmo de aprendizaje.', correcta: false,
+                              justificacion: 'El término retropropagación se refiere solo al cálculo del gradiente; el aprendizaje lo hace otro algoritmo que usa ese gradiente.' },
+                            { texto: 'La retropropagación actualiza los pesos; el descenso del gradiente calcula las derivadas.', correcta: false,
+                              justificacion: 'Es al revés: la retropropagación calcula las derivadas y el descenso del gradiente actualiza los pesos con ellas.' },
+                            { texto: 'La retropropagación calcula el gradiente; el descenso del gradiente lo usa para actualizar los pesos.', correcta: true,
+                              justificacion: 'Son dos pasos distintos: uno calcula el gradiente de la pérdida respecto de todos los parámetros y el otro da el paso de actualización. En PyTorch corresponden a loss.backward() y optimizer.step().' },
+                            { texto: 'La retropropagación hace la pasada hacia adelante; el descenso del gradiente, la pasada hacia atrás.', correcta: false,
+                              justificacion: 'La retropropagación es la pasada hacia atrás (precedida de una hacia adelante); el descenso del gradiente no recorre la red: usa el gradiente ya calculado.' },
                         ],
                     },
                 ],

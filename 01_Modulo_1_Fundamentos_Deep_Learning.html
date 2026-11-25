@@ -1112,6 +1112,7 @@
             goodfellow2016deep: { a: 'Goodfellow et al.', y: '2016', u: 'https://www.deeplearningbook.org', r: [['Goodfellow, I., Bengio, Y. y Courville, A. (2016). ', 0], ['Deep learning', 1], ['. ', 0], ['MIT Press.', 0]] },
             zhang2023dive: { a: 'Zhang et al.', y: '2023', u: 'https://d2l.ai/', r: [['Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. (2023). ', 0], ['Dive into deep learning', 1], ['. ', 0], ['Cambridge University Press.', 0]] },
             pytorch_optim: { a: 'PyTorch Foundation', y: 's. f.-b', u: 'https://docs.pytorch.org/docs/2.15/optim.html', r: [['PyTorch Foundation. (s. f.-b). ', 0], ['torch.optim', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
+            pytorch_autograd: { a: 'PyTorch Foundation', y: 's. f.-c', u: 'https://docs.pytorch.org/docs/2.15/notes/autograd.html', r: [['PyTorch Foundation. (s. f.-c). ', 0], ['Autograd mechanics', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
             pytorch_nn: { a: 'PyTorch Foundation', y: 's. f.-a', u: 'https://docs.pytorch.org/docs/2.15/nn.html', r: [['PyTorch Foundation. (s. f.-a). ', 0], ['torch.nn', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
             castrilloncuervo2018tecnicas: { a: 'Castrillón-Cuervo et al.', y: '2018', u: 'https://doi.org/10.38141/10778/69107', r: [['Castrillón-Cuervo, J. M., Sanz-Uribe, J. R. y Ramos-Giraldo, P. J. (2018). ', 0], ['Técnicas de visión artificial para la identificación de dos defectos del café lavado. ', 0], ['Revista Cenicafé', 1], [', ', 0], ['69', 1], ['(1)', 0], [', 83-90', 0], ['.', 0]] },
             dnp2025conpes4144: { a: 'DNP', y: '2025', u: 'https://normograma.mintic.gov.co/mintic/compilacion/docs/conpes_dnp_4144_2025.htm', r: [['Departamento Nacional de Planeación. (2025). ', 0], ['Política Nacional de Inteligencia Artificial', 1], [' (4144)', 0], [' [Documento CONPES]. ', 0], ['Consejo Nacional de Política Económica y Social.', 0]] },
@@ -2511,7 +2512,7 @@ perdida = nn.BCEWithLogitsLoss()   # aplica la sigmoide por dentro
                 return pts;
             };
 
-            // ===== Construcción de la red (pesos aleatorios He/Xavier) =====
+            // ===== Construcción de la red (pesos aleatorios: varianza 2/n con ReLU, 1/n en otro caso) =====
             const crearRed = () => {
                 const sizes = [2];
                 for (let i = 0; i < nCapas; i++) sizes.push(nNodos);
@@ -2520,7 +2521,7 @@ perdida = nn.BCEWithLogitsLoss()   # aplica la sigmoide por dentro
                 for (let l = 1; l < sizes.length; l++) {
                     const fanIn = sizes[l - 1], fanOut = sizes[l];
                     const esReluOculta = activacion === 'relu' && l < sizes.length - 1;
-                    const std = Math.sqrt((esReluOculta ? 2 : 1) / fanIn);   // He si ReLU, Xavier si no
+                    const std = Math.sqrt((esReluOculta ? 2 : 1) / fanIn);   // He et al. si ReLU; 1/n_ent en otro caso (no es la escala de Glorot y Bengio)
                     const Wl = [], bl = [];
                     for (let j = 0; j < fanOut; j++) {
                         const fila = [];
@@ -4798,228 +4799,112 @@ perdida = huber(pred, objetivo)  # se elige una, según los datos`;
         /* ============================================================
            DIAGRAMA SVG: grafo aritmético  f = (a + b)·c  (forward / backward)
         ============================================================ */
-        const GrafoAritmetico = () => {
-            const [ref, angosto] = useDiagramaAngosto(510);
-            /* versión angosta: la cadena a → + → × → f baja por la columna izquierda; b y c entran desde la derecha */
-            const nodoM = (x, y, h, borde, fondo) => <rect x={x} y={y} width="72" height={h} rx="10" fill={fondo} stroke={borde} strokeWidth="2" />;
+        /* Figuras 4.1 y 4.2: grafos computacionales con las variables como nodos (Goodfellow et al., 2016, §6.5.1).
+           Cada nodo lleva su valor (morado) y, debajo, la derivada de la salida respecto de él (rojo). */
+        const GrafoVariables = ({ id, umbral, ancha, angosta, aristas, alt, titulo, children }) => {
+            const [ref, angosto] = useDiagramaAngosto(umbral);
+            const AZ = '#2563EB', RO = '#B91C1C';
+            const v = angosto ? angosta : ancha, nodos = v.nodos, fs = angosto ? 13 : 12.5, alto = 46;
+            const ancho = n => (n.c ? v.wc : v.wh);
+            /* punto de salida/llegada sobre el borde del rectángulo, en la dirección del otro nodo */
+            const borde = (n, m) => {
+                const dx = m.cx - n.cx, dy = m.cy - n.cy, hw = ancho(n) / 2 + 3, hh = alto / 2 + 3;
+                const k = Math.min(Math.abs(dx) > 0 ? hw / Math.abs(dx) : Infinity, Math.abs(dy) > 0 ? hh / Math.abs(dy) : Infinity);
+                return [n.cx + dx * k, n.cy + dy * k];
+            };
             return (
-            <div ref={ref} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4 overflow-x-auto">
-                {angosto ? (
-                <svg viewBox="0 0 320 410" className="w-full block mx-auto" style={SVG_MOVIL} role="img" aria-label="Grafo aritmético que ilustra la retropropagación: en la pasada hacia adelante (forward, azul) los valores avanzan y se calcula la función f; en la pasada hacia atrás (backward, rojo) los gradientes parciales regresan en una sola pasada.">
-                    <title>Grafo aritmético: pasada hacia adelante (forward) y hacia atrás (backward)</title>
+              <div ref={ref} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4 overflow-x-auto">
+                <svg viewBox={v.vb} className={angosto ? 'w-full block mx-auto' : 'w-full'} style={angosto ? SVG_MOVIL : { minWidth: v.min }} role="img" aria-label={alt}>
+                    <title>{titulo}</title>
                     <defs>
-                        <marker id="arrF2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2563EB" /></marker>
-                        <marker id="arrB2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#DC2626" /></marker>
+                        <marker id={id} markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill={AZ} /></marker>
                     </defs>
-
-                    <text x="10" y="17" fontSize="12.5" fill="#2563EB" fontWeight="bold">▼ Hacia adelante: los valores avanzan</text>
-                    <text x="24" y="33" fontSize="12.5" fill="#2563EB" fontWeight="bold">y se calcula f</text>
-                    <text x="10" y="386" fontSize="12.5" fill="#DC2626" fontWeight="bold">▲ Hacia atrás: los gradientes ∂f/∂(entrada)</text>
-                    <text x="24" y="402" fontSize="12.5" fill="#DC2626" fontWeight="bold">vuelven en una sola pasada</text>
-
-                    {/* aristas forward (azul): bajan por la columna (x = 110) y entran desde b y c */}
-                    <line x1="110" y1="96" x2="110" y2="136" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-                    <line x1="110" y1="186" x2="110" y2="226" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-                    <line x1="110" y1="276" x2="110" y2="310" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-                    <line x1="214" y1="155" x2="160" y2="155" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-                    <line x1="214" y1="245" x2="160" y2="245" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-
-                    {/* aristas backward (rojo, punteado): suben por x = 132 y vuelven hacia b y c */}
-                    <line x1="132" y1="314" x2="132" y2="280" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-                    <line x1="132" y1="230" x2="132" y2="190" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-                    <line x1="132" y1="140" x2="132" y2="100" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-                    <line x1="156" y1="171" x2="210" y2="171" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-                    <line x1="156" y1="261" x2="210" y2="261" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-
-                    {/* etiqueta de valor (forward, azul) */}
-                    <text x="102" y="211" textAnchor="end" fontSize="12.5" fill="#2563EB" fontWeight="bold">s = 5</text>
-
-                    {/* etiquetas de gradiente (backward, rojo) */}
-                    <text x="140" y="299" fontSize="12.5" fill="#DC2626">∂f/∂f = 1</text>
-                    <text x="140" y="211" fontSize="12.5" fill="#DC2626">∂f/∂s = 4</text>
-                    <text x="140" y="123" fontSize="12.5" fill="#DC2626">∂f/∂a = 4</text>
-                    <text x="250" y="198" textAnchor="middle" fontSize="12.5" fill="#DC2626">∂f/∂b = 4</text>
-                    <text x="250" y="288" textAnchor="middle" fontSize="12.5" fill="#DC2626">∂f/∂c = 5</text>
-
-                    {/* nodos: entradas (verde) */}
-                    {nodoM(84, 56, 40, '#15803D', '#F0FDF4')}
-                    <text x="120" y="81" textAnchor="middle" fontSize="14" fill="#15803D" fontWeight="bold">a = 2</text>
-                    {nodoM(214, 143, 40, '#15803D', '#F0FDF4')}
-                    <text x="250" y="168" textAnchor="middle" fontSize="14" fill="#15803D" fontWeight="bold">b = 3</text>
-                    {nodoM(214, 233, 40, '#15803D', '#F0FDF4')}
-                    <text x="250" y="258" textAnchor="middle" fontSize="14" fill="#15803D" fontWeight="bold">c = 4</text>
-
-                    {/* nodos: operaciones (morado) */}
-                    {nodoM(84, 140, 46, '#3D008D', '#F5F0FA')}
-                    <text x="120" y="161" textAnchor="middle" fontSize="16" fill="#3D008D" fontWeight="bold">+</text>
-                    <text x="120" y="179" textAnchor="middle" fontSize="12" fill="#64748B">s = a + b</text>
-                    {nodoM(84, 230, 46, '#3D008D', '#F5F0FA')}
-                    <text x="120" y="251" textAnchor="middle" fontSize="16" fill="#3D008D" fontWeight="bold">×</text>
-                    <text x="120" y="269" textAnchor="middle" fontSize="12" fill="#64748B">f = s · c</text>
-
-                    {/* nodo: salida (rosa USTA) */}
-                    {nodoM(84, 314, 40, '#ED1E79', '#FDF2F8')}
-                    <text x="120" y="339" textAnchor="middle" fontSize="14" fill="#ED1E79" fontWeight="bold">f = 20</text>
+                    {aristas.map(([p, q]) => {
+                        const [x1, y1] = borde(nodos[p], nodos[q]), [x2, y2] = borde(nodos[q], nodos[p]);
+                        return <line key={p + q} x1={x1} y1={y1} x2={x2} y2={y2} stroke={AZ} strokeWidth="2" markerEnd={`url(#${id})`} />;
+                    })}
+                    {Object.entries(nodos).map(([k, n]) => {
+                        const w = ancho(n);
+                        return (
+                            <g key={k}>
+                                <rect x={n.cx - w / 2} y={n.cy - alto / 2} width={w} height={alto} rx="9" fill={n.c ? '#F5F0FA' : '#fff'} stroke="#3D008D" strokeWidth={n.c ? 2 : 1.5} strokeDasharray={n.c ? undefined : '4,3'} />
+                                <text x={n.cx} y={n.g ? n.cy - 4 : n.cy + 4.5} textAnchor="middle" fontSize={fs} fill="#3D008D" fontWeight="bold">{n.t}</text>
+                                {n.g && <text x={n.cx} y={n.cy + 14} textAnchor="middle" fontSize={fs} fill={RO} fontWeight="bold">{n.g}</text>}
+                            </g>
+                        );
+                    })}
                 </svg>
-                ) : (
-                <svg viewBox="0 0 600 222" className="w-full" style={{ minWidth: 520 }} role="img" aria-label="Grafo aritmético que ilustra la retropropagación: en la pasada hacia adelante (forward, azul) los valores avanzan y se calcula la función f; en la pasada hacia atrás (backward, rojo) los gradientes parciales regresan en una sola pasada.">
-                    <title>Grafo aritmético: pasada hacia adelante (forward) y hacia atrás (backward)</title>
-                    <defs>
-                        <marker id="arrF2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2563EB" /></marker>
-                        <marker id="arrB2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#DC2626" /></marker>
-                    </defs>
-
-                    <text x="16" y="18" fontSize="11" fill="#2563EB" fontWeight="bold">▶ Hacia adelante: los valores avanzan y se calcula f</text>
-                    <text x="16" y="216" fontSize="11" fill="#DC2626" fontWeight="bold">◀ Hacia atrás: los gradientes ∂f/∂(entrada) vuelven en una sola pasada</text>
-
-                    {/* aristas forward (azul) */}
-                    <line x1="78" y1="62" x2="184" y2="62" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-                    <line x1="246" y1="62" x2="352" y2="62" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-                    <line x1="414" y1="62" x2="508" y2="62" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-                    <line x1="133" y1="138" x2="198" y2="92" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-                    <line x1="301" y1="138" x2="366" y2="92" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF2)" />
-
-                    {/* aristas backward (rojo, punteado) */}
-                    <line x1="508" y1="80" x2="418" y2="80" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-                    <line x1="352" y1="80" x2="250" y2="80" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-                    <line x1="184" y1="80" x2="82" y2="80" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-                    <line x1="214" y1="92" x2="148" y2="138" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-                    <line x1="382" y1="92" x2="316" y2="138" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB2)" />
-
-                    {/* etiqueta de valor (forward, azul) */}
-                    <text x="299" y="54" textAnchor="middle" fontSize="10" fill="#2563EB" fontWeight="bold">s = 5</text>
-
-                    {/* etiquetas de gradiente (backward, rojo) */}
-                    <text x="461" y="100" textAnchor="middle" fontSize="10" fill="#DC2626">∂f/∂f = 1</text>
-                    <text x="300" y="100" textAnchor="middle" fontSize="10" fill="#DC2626">∂f/∂s = 4</text>
-                    <text x="131" y="100" textAnchor="middle" fontSize="10" fill="#DC2626">∂f/∂a = 4</text>
-                    <text x="133" y="194" textAnchor="middle" fontSize="10" fill="#DC2626">∂f/∂b = 4</text>
-                    <text x="301" y="194" textAnchor="middle" fontSize="10" fill="#DC2626">∂f/∂c = 5</text>
-
-                    {/* nodos: entradas (verde) */}
-                    <rect x="20" y="48" width="58" height="40" rx="10" fill="#F0FDF4" stroke="#15803D" strokeWidth="2" />
-                    <text x="49" y="73" textAnchor="middle" fontSize="13" fill="#15803D" fontWeight="bold">a = 2</text>
-                    <rect x="104" y="138" width="58" height="40" rx="10" fill="#F0FDF4" stroke="#15803D" strokeWidth="2" />
-                    <text x="133" y="163" textAnchor="middle" fontSize="13" fill="#15803D" fontWeight="bold">b = 3</text>
-                    <rect x="272" y="138" width="58" height="40" rx="10" fill="#F0FDF4" stroke="#15803D" strokeWidth="2" />
-                    <text x="301" y="163" textAnchor="middle" fontSize="13" fill="#15803D" fontWeight="bold">c = 4</text>
-
-                    {/* nodos: operaciones (morado) */}
-                    <rect x="188" y="48" width="58" height="40" rx="10" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
-                    <text x="217" y="69" textAnchor="middle" fontSize="15" fill="#3D008D" fontWeight="bold">+</text>
-                    <text x="217" y="83" textAnchor="middle" fontSize="8" fill="#64748B">s = a + b</text>
-                    <rect x="356" y="48" width="58" height="40" rx="10" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
-                    <text x="385" y="69" textAnchor="middle" fontSize="15" fill="#3D008D" fontWeight="bold">×</text>
-                    <text x="385" y="83" textAnchor="middle" fontSize="8" fill="#64748B">f = s · c</text>
-
-                    {/* nodo: salida (rosa USTA) */}
-                    <rect x="512" y="48" width="58" height="40" rx="10" fill="#FDF2F8" stroke="#ED1E79" strokeWidth="2" />
-                    <text x="541" y="73" textAnchor="middle" fontSize="13" fill="#ED1E79" fontWeight="bold">f = 20</text>
-                </svg>
-                )}
-                <PieFigura n="4.1" className="mt-2">
-                    Grafo aritmético de f = (a + b) · c con a = 2, b = 3 y c = 4. Hacia adelante se obtiene f = 20; hacia atrás, en una sola
-                    pasada, ∂f/∂a = ∂f/∂b = 4 y ∂f/∂c = 5.
-                </PieFigura>
-            </div>
+                {children}
+              </div>
             );
         };
 
-        /* ============================================================
-           DIAGRAMA SVG: grafo computacional (forward / backward)
-        ============================================================ */
-        const GrafoComputacional = () => {
-            const nodos = [
-                { x: 55, label: 'x · w', sub: 'producto' },
-                { x: 195, label: '+ b', sub: 'suma' },
-                { x: 335, label: 'ReLU', sub: 'activación' },
-                { x: 475, label: 'ŷ', sub: 'predicción' },
-                { x: 600, label: 'L', sub: 'error' },
-            ];
-            const [ref, angosto] = useDiagramaAngosto(560);
-            /* versión angosta: los cinco nodos en columna; adelante baja por el centro, atrás sube por la derecha */
-            const cx = 186, top = i => 40 + i * 62;
+        const GrafoAritmetico = () => {
+            const T = { a: { t: 'a = 2', g: '∂f/∂a = 4' }, b: { t: 'b = 3', g: '∂f/∂b = 4' }, c: { t: 'c = 4', g: '∂f/∂c = 5' },
+                        s: { t: 's = a + b = 5', g: '∂f/∂s = 4', c: 1 }, f: { t: 'f = s · c = 20', g: '∂f/∂f = 1', c: 1 } };
+            const pon = pos => Object.fromEntries(Object.entries(pos).map(([k, [cx, cy]]) => [k, { ...T[k], cx, cy }]));
             return (
-                <div ref={ref} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4 overflow-x-auto">
-                    {angosto ? (
-                    <svg viewBox="0 0 320 396" className="w-full block mx-auto" style={SVG_MOVIL} role="img" aria-label="Grafo computacional de una neurona: la entrada se multiplica por el peso, se suma el sesgo, pasa por la activación ReLU, produce la predicción y se compara con el objetivo para calcular el error L; las flechas azules son la pasada hacia adelante y las rojas la retropropagación.">
-                        <title>Grafo computacional: producto, suma, ReLU, predicción y error</title>
-                        <defs>
-                            <marker id="arrF" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2563EB" /></marker>
-                            <marker id="arrB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#DC2626" /></marker>
-                        </defs>
-                        <text x="10" y="20" fontSize="12.5" fill="#2563EB" fontWeight="bold">▼ Pasada hacia adelante (predicción)</text>
-                        {nodos.slice(0, -1).map((n, i) => (
-                            <line key={'f' + i} x1={cx} y1={top(i) + 38} x2={cx} y2={top(i + 1) - 3} stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF)" />
-                        ))}
-                        {nodos.slice(1).map((n, i) => (
-                            <line key={'b' + i} x1={cx + 52} y1={top(i + 1) + 14} x2={cx + 52} y2={top(i) + 24} stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB)" />
-                        ))}
-                        {nodos.map((n, i) => (
-                            <g key={i}>
-                                <rect x={cx - 34} y={top(i)} width="68" height="36" rx="9" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
-                                <text x={cx} y={top(i) + 23} textAnchor="middle" fontSize="14" fill="#3D008D" fontWeight="bold">{n.label}</text>
-                                <text x={cx - 46} y={top(i) + 23} textAnchor="end" fontSize="12.5" fill="#64748B">{n.sub}</text>
-                            </g>
-                        ))}
-                        <text x="10" y="370" fontSize="12.5" fill="#DC2626" fontWeight="bold">▲ Pasada hacia atrás</text>
-                        <text x="24" y="386" fontSize="12.5" fill="#DC2626" fontWeight="bold">(gradientes / regla de la cadena)</text>
-                    </svg>
-                    ) : (
-                    <svg viewBox="0 0 660 170" className="w-full" style={{ minWidth: 560 }} role="img" aria-label="Grafo computacional de una neurona: la entrada se multiplica por el peso, se suma el sesgo, pasa por la activación ReLU, produce la predicción y se compara con el objetivo para calcular el error L; las flechas azules son la pasada hacia adelante y las rojas la retropropagación.">
-                        <title>Grafo computacional: producto, suma, ReLU, predicción y error</title>
-                        <defs>
-                            <marker id="arrF" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#2563EB" /></marker>
-                            <marker id="arrB" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#DC2626" /></marker>
-                        </defs>
-                        {nodos.slice(0, -1).map((n, i) => (
-                            <line key={'f' + i} x1={n.x + 38} y1="62" x2={nodos[i + 1].x - 2} y2="62" stroke="#2563EB" strokeWidth="2" markerEnd="url(#arrF)" />
-                        ))}
-                        {nodos.slice(1).map((n, i) => (
-                            <line key={'b' + i} x1={n.x - 2} y1="108" x2={nodos[i].x + 38} y2="108" stroke="#DC2626" strokeWidth="2" strokeDasharray="4,3" markerEnd="url(#arrB)" />
-                        ))}
-                        {nodos.map((n, i) => (
-                            <g key={i}>
-                                <rect x={n.x} y="45" width="40" height="36" rx="9" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
-                                <text x={n.x + 20} y="68" textAnchor="middle" fontSize="12" fill="#3D008D" fontWeight="bold">{n.label}</text>
-                                <text x={n.x + 20} y="98" textAnchor="middle" fontSize="9" fill="#64748B">{n.sub}</text>
-                            </g>
-                        ))}
-                        <text x="20" y="30" fontSize="11" fill="#2563EB" fontWeight="bold">▶ Pasada hacia adelante (predicción)</text>
-                        <text x="20" y="150" fontSize="11" fill="#DC2626" fontWeight="bold">◀ Pasada hacia atrás (gradientes / regla de la cadena)</text>
-                    </svg>
-                    )}
-                    <PieFigura n="4.2" className="mt-2">
-                        Grafo computacional de una neurona: producto, suma, ReLU, predicción y pérdida. Las flechas continuas llevan la predicción
-                        hacia adelante; las discontinuas, los gradientes hacia atrás por la regla de la cadena.
+                    <GrafoVariables id="gvAdel1" umbral={510}
+                        ancha={{ vb: '0 0 600 196', min: 520, wc: 130, wh: 92, nodos: pon({ a: [62, 40], b: [62, 124], s: [256, 82], c: [256, 166], f: [500, 82] }) }}
+                        angosta={{ vb: '0 0 320 246', wc: 130, wh: 92, nodos: pon({ a: [62, 30], b: [220, 30], s: [110, 122], c: [262, 214], f: [110, 214] }) }}
+                        aristas={[['a', 's'], ['b', 's'], ['s', 'f'], ['c', 'f']]}
+                        titulo="Grafo computacional de f = (a + b) · c: variables como nodos, con sus valores y sus derivadas"
+                        alt="Grafo computacional de f = (a + b) · c. Hojas: a = 2, b = 3 y c = 4. Variables calculadas: s = a + b = 5 y f = s · c = 20. En rojo, la derivada de f respecto de cada variable: 1 en f, 4 en s, 4 en a, 4 en b y 5 en c.">
+                    <PieFigura n="4.1" className="mt-2">
+                        Grafo computacional de f = (a + b) · c; cada nodo es una variable. Las flechas marcan el sentido del cálculo y cada nodo
+                        lleva su valor; debajo, en rojo, la derivada de f respecto de esa variable, que es lo que deja la pasada hacia atrás.
+                        Las hojas, con borde discontinuo, son las entradas.
                     </PieFigura>
-                </div>
+                    </GrafoVariables>
+            );
+        };
+
+        /* Figura 4.2: mismo ejemplo que el código «Regla de la cadena a mano»: x = 2, w = −1,5, b = 1, y = 1. */
+        const GrafoComputacional = () => {
+            const T = { x: { t: 'x = 2' }, w: { t: 'w = −1,5', g: '∂ℒ/∂w = 0' }, b: { t: 'b = 1', g: '∂ℒ/∂b = 0' }, y: { t: 'y = 1' },
+                        u: { t: 'u = w · x = −3', g: '∂ℒ/∂u = 0', c: 1 }, z: { t: 'z = u + b = −2', g: '∂ℒ/∂z = 0', c: 1 },
+                        a: { t: 'a = ReLU(z) = 0', g: '∂ℒ/∂a = −2', c: 1 }, L: { t: 'ℒ = (a − y)² = 1', g: '∂ℒ/∂ℒ = 1', c: 1 } };
+            const pon = pos => Object.fromEntries(Object.entries(pos).map(([k, [cx, cy]]) => [k, { ...T[k], cx, cy }]));
+            return (
+                    <GrafoVariables id="gvAdel2" umbral={640}
+                        ancha={{ vb: '0 0 760 212', min: 620, wc: 128, wh: 92, nodos: pon({ x: [50, 40], w: [50, 128], u: [206, 84], z: [366, 84], b: [366, 182], a: [526, 84], L: [690, 84], y: [690, 182] }) }}
+                        angosta={{ vb: '0 0 320 424', wc: 134, wh: 92, nodos: pon({ x: [62, 30], w: [200, 30], u: [112, 120], z: [112, 210], b: [266, 210], a: [112, 300], L: [112, 390], y: [266, 390] }) }}
+                        aristas={[['x', 'u'], ['w', 'u'], ['u', 'z'], ['b', 'z'], ['z', 'a'], ['a', 'L'], ['y', 'L']]}
+                        titulo="Grafo computacional de una neurona: variables como nodos, con sus valores y sus derivadas"
+                        alt="Grafo computacional de una neurona con pérdida cuadrática. Hojas: x = 2, w = −1,5, b = 1 e y = 1. Variables calculadas, en orden: u = w · x = −3; z = u + b = −2; a = ReLU(z) = 0; pérdida ℒ = (a − y)² = 1. En rojo, la derivada de la pérdida respecto de cada variable: 1 en ℒ, −2 en a, y 0 en z, u, w y b, porque la ReLU está inactiva.">
+                    <PieFigura n="4.2" className="mt-2">
+                        Grafo computacional de una neurona con pérdida cuadrática; cada nodo es una variable. Las flechas marcan el sentido del
+                        cálculo y cada nodo lleva su valor; debajo, en rojo, la derivada de la pérdida respecto de cada variable calculada y de
+                        cada parámetro. Las hojas, con borde discontinuo, son los datos y los parámetros. Como {String.raw`\(z < 0\)`}, la ReLU está
+                        inactiva y el gradiente se anula de ahí hacia atrás. Es el mismo ejemplo del código siguiente.
+                    </PieFigura>
+                    </GrafoVariables>
             );
         };
 
         /* ============================================================
            CAPÍTULO 4 — RETROPROPAGACIÓN (BACKPROPAGATION)
         ============================================================ */
-        const chainNumpy = `import numpy as np
-
-# Grafo de una neurona:  z = w*x + b  ->  a = ReLU(z)  ->  L = (a - y)^2
+        const chainNumpy = `# Grafo de una neurona (Figura 4.2):  u = w*x  ->  z = u + b  ->  a = ReLU(z)  ->  L = (a - y)^2
 x, w, b, y = 2.0, -1.5, 1.0, 1.0
 
-# --- Forward pass (predicción) ---
-z = w * x + b            # = -2.0
+# --- Pasada hacia adelante ---
+u = w * x                # = -3.0
+z = u + b                # = -2.0
 a = max(0.0, z)          # ReLU -> 0.0  (z es negativo)
-L = (a - y) ** 2         # error = 1.0  (a=0, y=1: sí hay error)
+L = (a - y) ** 2         # pérdida = 1.0  (a=0, y=1: sí hay error)
 
-# --- Backward pass (regla de la cadena, de atrás hacia adelante) ---
-dL_da = 2 * (a - y)            # dL/da = -2.0  (hay error que repartir)
-da_dz = 1.0 if z > 0 else 0.0  # derivada de ReLU = 0.0  (z<0: neurona apagada)
-dz_dw = x                      # dz/dw = 2.0
-dL_dw = dL_da * da_dz * dz_dw  # regla de la cadena: producto de derivadas locales
-print(dL_dw)                   # -> -0.0  (cero con signo: el factor da_dz=0 corta la cadena)`;
+# --- Pasada hacia atrás (regla de la cadena) ---
+dL_da = 2 * (a - y)                      # = -2.0  (hay error que repartir)
+dL_dz = dL_da * (1.0 if z > 0 else 0.0)  # por la derivada de ReLU, que es 0 (z<0: unidad inactiva)
+dL_du = dL_dz * 1.0                      # z = u + b  ->  dz/du = 1
+dL_db = dL_dz * 1.0                      # z = u + b  ->  dz/db = 1
+dL_dw = dL_du * x                        # u = w*x    ->  du/dw = x
+print(dL_da, dL_dz, dL_dw, dL_db)        # -> -2.0 -0.0 -0.0 -0.0  (cero con signo: el factor 0 corta la cadena)`;
 
         const autogradTorch = `import torch
 
-# requires_grad=True activa el "secretario invisible" que registra cada operación
+# requires_grad=True: autograd registra las operaciones sobre estos tensores
 x = torch.tensor(2.0, requires_grad=True)
 w = torch.tensor(-1.5, requires_grad=True)
 b = torch.tensor(1.0, requires_grad=True)
@@ -5028,304 +4913,417 @@ z = w * x + b
 a = torch.relu(z)
 L = (a - 1.0) ** 2
 
-L.backward()        # autograd lee la bitácora al revés y aplica la regla de la cadena
+L.backward()        # recorre el grafo hacia atrás con la regla de la cadena
 print(w.grad)       # tensor(0.) -> reproduce el cálculo a mano de arriba`;
+
+        const autogradReto = `import torch
+
+x, y = torch.tensor(2.0), torch.tensor(0.0)
+w1 = torch.tensor(0.5, requires_grad=True)
+b1 = torch.tensor(0.0, requires_grad=True)
+w2 = torch.tensor(2.0, requires_grad=True)
+b2 = torch.tensor(0.0, requires_grad=True)
+
+a1 = torch.relu(w1 * x + b1)     # para el inciso (e): torch.sigmoid
+y_hat = w2 * a1 + b2
+L = (y_hat - y) ** 2
+
+L.backward()
+print(w1.grad, b1.grad, w2.grad, b2.grad)
+# tensor(16.) tensor(8.) tensor(4.) tensor(4.)`;
 
         const backpropNumpy = `import numpy as np
 
-# Mini-red:  x --[w1,b1]--> z1 --ReLU--> a1 --[w2,b2]--> z2 = y_hat ;  L = (y_hat - y)^2
+# Minirred:  x --[w1,b1]--> z1 --ReLU--> a1 --[w2,b2]--> z2 = y_hat ;  L = (y_hat - y)^2
 x, y = 2.0, 0.0
 w1, b1, w2, b2 = 0.5, 0.0, 2.0, 0.0
 
-# --- Forward (predicción) ---
+# --- Pasada hacia adelante ---
 z1 = w1*x + b1                 # 1.0
 a1 = max(0.0, z1)              # ReLU -> 1.0
 z2 = w2*a1 + b2                # 2.0
 y_hat = z2                     # salida lineal -> 2.0
 L = (y_hat - y)**2            # (2 - 0)^2 = 4.0
 
-# --- Backward (recursión de delta, de atrás hacia adelante) ---
+# --- Pasada hacia atrás (un delta por capa) ---
 d2 = 2*(y_hat - y)             # delta de salida = 4.0
 dW2, db2 = d2*a1, d2           # 4.0 , 4.0
 d1 = (w2*d2) * (1.0 if z1 > 0 else 0.0)   # delta oculta = (2*4)*1 = 8.0
 dW1, db1 = d1*x, d1            # 16.0 , 8.0
-print(dW1, dW2)               # -> 16.0  4.0  (aquí domina la 1.ª capa porque w2=2 amplifica; con sigmoide se desvanecería)`;
+print(dW1, dW2)               # -> 16.0  4.0  (el peso w2 = 2 amplifica el delta al pasar a la capa 1)`;
 
         const Cap4Section = () => (
             <div className="prose-usta">
                 <Box type="danger" label="El problema de la asignación de crédito">
-                    Un envío de flores a Miami para San Valentín se retrasó y generó pérdidas. ¿De quién es la culpa? ¿Del
-                    conductor de última milla (capa de salida)? ¿Del despachador en El Dorado (capa oculta 2)? ¿Del agrónomo que
-                    demoró la cosecha (capa oculta 1)? ¿O de las reglas con que trabaja hoy cada eslabón (los pesos)? En una red hay miles de
-                    neuronas: <strong>¿cuáles deben ajustar sus pesos y en qué medida?</strong> Determinar cuánta
-                    responsabilidad —cuánto «crédito» del error— corresponde a cada una es el <strong>problema de asignación de
-                    crédito</strong> (calco del inglés <em>credit assignment</em>: «crédito» alude a la atribución de
-                    responsabilidad, no a un elogio).
+                    Una analogía, solo ilustrativa: un envío de flores llega tarde y genera pérdidas. ¿De quién es la responsabilidad?
+                    ¿Del conductor del último tramo (la capa de salida)? ¿Del despachador (una capa oculta)? ¿Del agrónomo que demoró la
+                    cosecha (la primera capa)? En una red hay miles de pesos: <strong>¿cuáles deben ajustarse, y cuánto?</strong>{' '}
+                    Determinar qué parte del error corresponde a cada uno es el <strong>problema de asignación de crédito</strong>{' '}
+                    (del inglés <em>credit assignment</em>).
                 </Box>
 
                 <p>
-                    La <strong>retropropagación</strong> <Cita k="rumelhart1986learning" /> es el «mecanismo administrativo» perfecto para resolverlo: rastrea el error desde el
-                    resultado final hacia atrás, capa por capa, calculando la contribución exacta de cada neurona al desastre.
+                    La <strong>retropropagación</strong> (<em>back-propagation</em>) lo resuelve: es el método que calcula el gradiente de la
+                    pérdida respecto de todos los parámetros. El término se refiere solo a ese cálculo; el aprendizaje lo hace otro
+                    algoritmo, como el descenso del gradiente estocástico, que usa ese gradiente <Cita k="goodfellow2016deep" p="§6.5, p. 200" />. El
+                    procedimiento se describió con ese nombre en 1986 <Cita k="rumelhart1986learning" p="p. 533" />; sus autores anotaron que otros habían
+                    descubierto variantes de forma independiente <Cita k="rumelhart1986learning" p="p. 535" />. Las aplicaciones eficientes de la regla de
+                    la cadena venían de los años sesenta y setenta, y Werbos propuso en 1981 usarlas para entrenar redes neuronales{' '}
+                    <Cita k="goodfellow2016deep" p="§6.6, p. 221" />.
                 </p>
 
-                <Box type="tip" label="Recurso en video · explicación visual (en español)">
-                    Antes de entrar en el formalismo, conviene ver la retropropagación <em>en movimiento</em>. Dot CSV —el mismo
-                    divulgador citado en el Capítulo 3— la explica de forma visual e intuitiva en{' '}
-                    <a className="text-primary underline" href="https://www.youtube.com/watch?v=eNIqz_noix8" target="_blank" rel="noopener noreferrer">«¿Qué es una Red Neuronal? · Parte 3: Backpropagation»</a> <Cita k="santana2018backprop" />:
-                    cómo el error se reparte hacia atrás, capa por capa, mediante la regla de la cadena. Es un complemento ideal para
-                    afianzar la intuición antes de revisar los grafos y las fórmulas de este capítulo.
+                <Box type="info" label="Resultados de aprendizaje del capítulo">
+                    <p>Al terminar el capítulo se espera poder:</p>
+                    <ul>
+                        <li><strong>Calcular a mano</strong>, sobre un grafo computacional pequeño, los valores hacia adelante y las derivadas hacia atrás, incluida la suma entre caminos.</li>
+                        <li><strong>Aplicar</strong> las ecuaciones de la retropropagación a una red de dos capas.</li>
+                        <li><strong>Explicar</strong>, con la recursión, por qué el gradiente se desvanece o explota, y <strong>justificar</strong> el remedio adecuado.</li>
+                        <li><strong>Usar</strong> autograd en PyTorch para obtener un gradiente y comprobar uno calculado a mano.</li>
+                    </ul>
                 </Box>
 
-                <h3>Pensar en grafos, no en neuronas</h3>
+                <Box type="tip" label="Recurso recomendado (video, en español)">
+                    Para ver la idea en movimiento antes del formalismo:{' '}
+                    <a className="text-primary underline" href="https://www.youtube.com/watch?v=eNIqz_noix8" target="_blank" rel="noopener noreferrer">«¿Qué es una Red Neuronal? · Parte 3: Backpropagation»</a>,
+                    del canal Dot CSV. Es un recurso de apoyo; el capítulo no se basa en él.
+                </Box>
+
+                <h3>Pensar en grafos</h3>
                 <p>
-                    Antes de aplicar la idea a la red conviene precisar el término. Un <strong>grafo</strong> es un conjunto de
-                    <strong> nodos</strong> conectados por <strong>aristas</strong> (flechas que indican qué alimenta a qué); un
-                    <strong> grafo computacional</strong> es aquel en el que cada nodo ejecuta una <strong>operación
-                    elemental</strong> (sumar, multiplicar, aplicar ReLU…) y cada arista transporta el valor resultante hacia la
-                    siguiente. Por ejemplo,
-                    la expresión {String.raw`\(f = (a + b)\cdot c\)`} se descompone en dos nodos —una suma {String.raw`\(s = a + b\)`} y
-                    un producto {String.raw`\(f = s\cdot c\)`}—; con {String.raw`\(a=2,\ b=3,\ c=4\)`} la información recorre el grafo
-                    hacia adelante: primero {String.raw`\(s = 5\)`} y luego {String.raw`\(f = 20\)`}.
+                    Un <strong>grafo computacional</strong> describe un cálculo paso a paso. Aquí se sigue la convención de{' '}
+                    <Cita k="goodfellow2016deep" p="§6.5.1, p. 201" n />: cada <strong>nodo</strong> es una variable; una <strong>operación</strong> es una función simple de
+                    una o más variables; y si una variable se calcula aplicando una operación a otra, se dibuja una <strong>arista</strong>{' '}
+                    dirigida de la segunda a la primera. La expresión {String.raw`\(f = (a + b)\cdot c\)`} tiene una variable intermedia,{' '}
+                    {String.raw`\(s = a + b\)`}, y la salida, {String.raw`\(f = s\cdot c\)`}. Con {String.raw`\(a=2,\ b=3,\ c=4\)`}, los valores recorren el grafo hacia adelante:
+                    primero {String.raw`\(s = 5\)`} y luego {String.raw`\(f = 20\)`} (Figura 4.1).
                 </p>
                 <GrafoAritmetico />
                 <p>
-                    Aquí se aprecia <strong>por qué esta estructura es útil</strong> para la retropropagación: el mismo grafo,
-                    recorrido hacia adelante (azul), entrega el resultado; recorrido hacia atrás (rojo), entrega en una sola pasada la
-                    <strong> sensibilidad de la salida ante cada entrada</strong>. La clave es la <strong>localidad</strong>: cada nodo
-                    solo necesita su propia derivada —en el producto, {String.raw`\(\partial f/\partial c = s = 5\)`}, que reutiliza el
-                    valor ya calculado en la pasada hacia adelante— y el gradiente global se obtiene multiplicando esas derivadas locales a lo largo de
-                    cada camino, por ejemplo {String.raw`\(\partial f/\partial a = \partial f/\partial s \cdot \partial s/\partial a = 4\cdot 1\)`}.
-                    Así, derivar una función de millones de parámetros deja de ser un problema monstruoso y se vuelve un conjunto de pasos
-                    triviales enlazados por la <strong>regla de la cadena</strong> <Cita k="baydin2018automatic" />.
+                    El mismo grafo, recorrido hacia atrás, entrega en una sola pasada la derivada de la salida respecto de cada variable.
+                    La clave es la <strong>localidad</strong>: cada paso solo necesita su propia derivada —en el producto,{' '}
+                    {String.raw`\(\partial f/\partial c = s = 5\)`}, que reutiliza un valor ya calculado hacia adelante—, y la derivada respecto de una
+                    entrada se obtiene multiplicando las derivadas locales a lo largo del camino:{' '}
+                    {String.raw`\(\partial f/\partial a = \partial f/\partial s \cdot \partial s/\partial a = 4\cdot 1 = 4\)`}. La retropropagación es un
+                    algoritmo que calcula la regla de la cadena en un orden de operaciones muy eficiente <Cita k="goodfellow2016deep" p="§6.5.2, p. 201" />.
                 </p>
                 <p>
-                    Conviene abandonar la analogía del «cerebro» y ver la red como un <strong>grafo computacional</strong> mucho mayor:
-                    la ecuación {String.raw`\(y = \text{ReLU}(w\cdot x + b)\)`} se descompone igual, en nodos. La información fluye hacia
-                    adelante (<em>forward</em>) para predecir; la <strong>responsabilidad (el gradiente) fluye hacia atrás</strong> (<em>backward</em>).
+                    Una red es un grafo computacional más grande. La Figura 4.2 muestra el de una sola neurona con su pérdida. En ella
+                    se observa que hay error que repartir, {String.raw`\(\partial\mathcal{L}/\partial a = -2\)`}, pero la ReLU inactiva lo
+                    anula, {String.raw`\(\partial\mathcal{L}/\partial z = 0\)`}, y ni {String.raw`\(w\)`} ni {String.raw`\(b\)`} reciben gradiente.
                 </p>
                 <GrafoComputacional />
-                <Box type="info" label="Cuando un valor influye por varios caminos: los gradientes se suman">
-                    En el grafo aritmético anterior cada entrada llega a la salida por un <strong>único</strong> camino. Pero en una red
-                    real una misma neurona suele alimentar a <strong>muchas</strong> de la capa siguiente, de modo que influye en el error
-                    por <strong>varias rutas</strong> a la vez. La regla es sencilla: <strong>dentro</strong> de cada ruta se
-                    <em> multiplican</em> las derivadas locales (la cadena de siempre), y <strong>entre</strong> rutas que parten del mismo
-                    valor se <em>suman</em> esas contribuciones. Es la versión precisa de la analogía del crédito: si una decisión temprana
-                    provocó el retraso por <em>dos</em> vías distintas, su responsabilidad total es la suma de ambas.
+                <Box type="info" label="Cuando una variable influye por varios caminos, las derivadas se suman">
+                    <p>
+                        En los dos grafos anteriores cada entrada llega a la salida por un único camino. En una red, una misma neurona
+                        alimenta a varias de la capa siguiente e influye en la pérdida por varias rutas. La regla de la cadena lo recoge con una
+                        suma: {String.raw`\(\dfrac{\partial z}{\partial x_i} = \sum_j \dfrac{\partial z}{\partial y_j}\,\dfrac{\partial y_j}{\partial x_i}\)`}{' '}
+                        <Cita k="goodfellow2016deep" p="§6.5.2, ec. 6.45, p. 203" />. Dentro de cada camino se <em>multiplican</em> las derivadas locales; entre
+                        caminos que parten de la misma variable, se <em>suman</em>.
+                    </p>
+                    <p>
+                        Un ejemplo mínimo: {String.raw`\(f = (a + b)\cdot a\)`}, con {String.raw`\(s = a + b\)`}, {String.raw`\(a = 2\)`} y {String.raw`\(b = 3\)`}. Hacia
+                        adelante, {String.raw`\(s = 5\)`} y {String.raw`\(f = 10\)`}. La variable {String.raw`\(a\)`} llega a {String.raw`\(f\)`} por dos caminos:
+                        directamente, como factor del producto ({String.raw`\(\partial f/\partial a = s = 5\)`}), y a través de {String.raw`\(s\)`}{' '}
+                        ({String.raw`\(\partial f/\partial s\cdot\partial s/\partial a = a\cdot 1 = 2\)`}). La derivada total es {String.raw`\(5 + 2 = 7\)`}. Se
+                        comprueba derivando {String.raw`\(f = a^2 + ab\)`}: {String.raw`\(2a + b = 7\)`}.
+                    </p>
                 </Box>
 
-                <h3>La regla de la cadena: un rumor que se amplifica o se apaga</h3>
+                <h3>La regla de la cadena</h3>
                 <p>
-                    Matemáticamente, la retropropagación se basa enteramente en la regla de la cadena. Si {String.raw`\(y=f(u)\)`} y
-                    {String.raw` \(u=g(x)\)`}, entonces:
+                    Si {String.raw`\(y=f(u)\)`} y {String.raw`\(u=g(x)\)`}, la derivada de la composición es el producto de las derivadas:
                 </p>
                 <Eq>{String.raw`$$ \frac{dy}{dx} = \frac{dy}{du}\cdot\frac{du}{dx} $$`}</Eq>
-                <Box type="tip" label="Analogía: el rumor">
-                    Si una persona transmite información a un colega y este la exagera ante el jefe, el impacto de la información
-                    original sobre la reacción final es el <strong>producto</strong> de dos sensibilidades: cuánto amplifica el colega
-                    lo que oye ({String.raw`\(du/dx\)`}) y cuánto reacciona el jefe ante lo que le cuenta el colega ({String.raw`\(dy/du\)`}).
-                    Cada eslabón es una derivada local. La capa final retropropaga
-                    una señal; cada capa la multiplica por su «factor de distorsión» local y la pasa hacia atrás, hasta la entrada.
-                    Si, en cambio, cada eslabón <strong>atenúa</strong> el mensaje (un factor menor que 1), tras muchas capas la señal puede desvanecerse.
+                <Box type="tip" label="Analogía (ilustrativa): el rumor">
+                    Una persona cuenta algo a un colega y este lo repite, a su manera, ante un tercero. El efecto de la información
+                    original sobre la reacción final es el <strong>producto</strong> de dos sensibilidades: cuánto cambia lo que dice el
+                    colega cuando cambia lo que oye ({String.raw`\(du/dx\)`}) y cuánto reacciona el tercero ante lo que le cuentan ({String.raw`\(dy/du\)`}).
+                    Cada eslabón es una derivada local. Si cada eslabón atenúa el mensaje (un factor menor que 1), tras muchos eslabones
+                    casi no queda nada; si cada uno lo exagera (un factor mayor que 1), crece sin control.
                 </Box>
-                <CodeBlock title="Regla de la cadena a mano (NumPy)" code={chainNumpy} />
+                <CodeBlock title="Regla de la cadena a mano (Python)" code={chainNumpy} />
 
-                <h4>De la cadena escalar a la red: las ecuaciones de la retropropagación</h4>
+                <h4>De la cadena a la red: las ecuaciones de la retropropagación</h4>
                 <p>
-                    Conviene separar dos cantidades en cada capa: la <strong>preactivación</strong> {String.raw`\(\mathbf{z}^{[l]}=\mathbf{W}^{[l]}\mathbf{a}^{[l-1]}+\mathbf{b}^{[l]}\)`}{' '}
-                    (la suma ponderada) y la <strong>activación</strong> {String.raw`\(\mathbf{a}^{[l]}=\sigma(\mathbf{z}^{[l]})\)`} (tras la no linealidad). La
-                    retropropagación define un vector de <strong>error por capa</strong> {String.raw`\(\delta^{[l]}=\partial L/\partial \mathbf{z}^{[l]}\)`}
-                    —cuánta responsabilidad del error carga la preactivación de esa capa— y lo calcula <strong>de atrás hacia adelante</strong> <Cita k="goodfellow2016deep@sec. 6.5, nielsen2015neural@cap. 2" /> con tres reglas
-                    (el superíndice {String.raw`\([L]\)`} denota la última capa):
+                    Con la notación del Capítulo 2, cada capa calcula la preactivación{' '}
+                    {String.raw`\(\mathbf{z}^{[l]}=\mathbf{W}^{[l]}\mathbf{a}^{[l-1]}+\mathbf{b}^{[l]}\)`} y la activación{' '}
+                    {String.raw`\(\mathbf{a}^{[l]}=f^{[l]}(\mathbf{z}^{[l]})\)`}. La retropropagación introduce una cantidad intermedia, el{' '}
+                    <strong>error de la capa</strong>, {String.raw`\(\boldsymbol{\delta}^{[l]}=\partial \mathcal{L}/\partial \mathbf{z}^{[l]}\)`}, y con ella se
+                    obtienen las derivadas respecto de los pesos y de los sesgos <Cita k="nielsen2015neural" p="cap. 2, «The four fundamental equations behind backpropagation»" />.
+                    Se calcula desde la última capa, {String.raw`\(L\)`}, hacia la primera:
                 </p>
-                <Eq>{String.raw`$$ \delta^{[L]} = \nabla_{\mathbf{a}}L \;\odot\; \sigma'(\mathbf{z}^{[L]}) \qquad \text{(error en la salida)} $$`}</Eq>
-                <Eq>{String.raw`$$ \delta^{[l]} = \big((\mathbf{W}^{[l+1]})^{\top}\delta^{[l+1]}\big)\;\odot\;\sigma'(\mathbf{z}^{[l]}) \qquad \text{(propagar hacia atrás)} $$`}</Eq>
-                <Eq>{String.raw`$$ \frac{\partial L}{\partial \mathbf{W}^{[l]}} = \delta^{[l]}(\mathbf{a}^{[l-1]})^{\top}, \qquad \frac{\partial L}{\partial \mathbf{b}^{[l]}} = \delta^{[l]} $$`}</Eq>
+                <Eq>{String.raw`$$ \boldsymbol{\delta}^{[L]} = \nabla_{\mathbf{a}}\mathcal{L} \;\odot\; f'^{[L]}(\mathbf{z}^{[L]}) \qquad \text{(error en la salida)} $$`}</Eq>
+                <Eq>{String.raw`$$ \boldsymbol{\delta}^{[l]} = \big((\mathbf{W}^{[l+1]})^{\top}\boldsymbol{\delta}^{[l+1]}\big)\;\odot\;f'^{[l]}(\mathbf{z}^{[l]}) \qquad \text{(un paso hacia atrás)} $$`}</Eq>
+                <Eq>{String.raw`$$ \frac{\partial \mathcal{L}}{\partial \mathbf{W}^{[l]}} = \boldsymbol{\delta}^{[l]}(\mathbf{a}^{[l-1]})^{\top}, \qquad \frac{\partial \mathcal{L}}{\partial \mathbf{b}^{[l]}} = \boldsymbol{\delta}^{[l]} $$`}</Eq>
                 <p>
-                    Es exactamente el rumor, pero en matrices: {String.raw`\((\mathbf{W}^{[l+1]})^{\top}\delta^{[l+1]}\)`} reparte hacia atrás la
-                    responsabilidad de la capa siguiente, y el producto de Hadamard (multiplicación elemento a elemento) {String.raw`\(\odot\,\sigma'(\mathbf{z}^{[l]})\)`} la multiplica por el
-                    <strong> «factor de distorsión» local</strong> de la activación. Ese factor {String.raw`\(\sigma'(\mathbf{z}^{[l]})\)`} es la pieza decisiva: si es
-                    pequeño, la señal se apaga capa a capa. <em>Es el mismo cálculo que ejecuta el laboratorio de abajo en cada época.</em>
+                    Son las cuatro ecuaciones de <Cita k="nielsen2015neural" p="cap. 2, «The four fundamental equations behind backpropagation»" n />, con la
+                    notación de este módulo ({String.raw`\(\mathcal{L}\)`} por {String.raw`\(C\)`}, {String.raw`\(f'\)`} por {String.raw`\(\sigma'\)`} y la capa como superíndice
+                    entre corchetes). Su forma no depende de la activación elegida: solo cambia {String.raw`\(f'\)`}. El producto {String.raw`\(\odot\)`} es elemento a elemento
+                    (producto de Hadamard). En la segunda ecuación, {String.raw`\((\mathbf{W}^{[l+1]})^{\top}\boldsymbol{\delta}^{[l+1]}\)`} lleva el error de la
+                    capa siguiente hacia atrás, y {String.raw`\(f'^{[l]}(\mathbf{z}^{[l]})\)`} lo multiplica por la derivada local de la activación.
+                    En esta ecuación, {String.raw`\(\boldsymbol{\delta}^{[l]}\)`} no es el umbral {String.raw`\(\delta\)`} de la pérdida de Huber del Capítulo 3: se
+                    distingue por el superíndice de capa.
                 </p>
                 <Box type="info" label="Conexión con el Capítulo 3">
-                    Con <strong>salida sigmoide y pérdida BCE</strong> —el caso del laboratorio de clasificación— el primer renglón se simplifica
-                    al elegante {String.raw`\(\delta^{[L]}=\hat{\mathbf{y}}-\mathbf{y}\)`}: la derivada de la sigmoide y la de la BCE se
-                    cancelan. Por eso el «vector gigante de derivadas parciales» que dejó planteado el Capítulo 3 arranca, literalmente, de la diferencia
-                    entre lo predicho y lo real.
+                    Con <strong>salida sigmoide y pérdida BCE</strong> —el caso del laboratorio—, la primera ecuación se reduce a{' '}
+                    {String.raw`\(\boldsymbol{\delta}^{[L]}=\hat{\mathbf{y}}-\mathbf{y}\)`}. Para un ejemplo,{' '}
+                    {String.raw`\(\partial\mathcal{L}/\partial\hat{y} = (\hat{y}-y)/\big(\hat{y}(1-\hat{y})\big)\)`} y la derivada de la sigmoide es{' '}
+                    {String.raw`\(\hat{y}(1-\hat{y})\)`}: al multiplicarlas, el denominador se cancela. El gradiente de toda la red arranca de la
+                    diferencia entre la predicción y la etiqueta.
+                </Box>
+                <Box type="info" label="Por qué es eficiente">
+                    Calcular cada derivada por separado, perturbando un peso y midiendo el cambio de la pérdida, exige una pasada hacia
+                    adelante por cada parámetro <Cita k="nielsen2015neural" p="cap. 2, «In what sense is backpropagation a fast algorithm?»" />. La retropropagación
+                    obtiene todas las derivadas con una pasada hacia adelante y una hacia atrás, y el costo de la segunda es, a grandes
+                    rasgos, parecido al de la primera <Cita k="nielsen2015neural" p="cap. 2, «In what sense is backpropagation a fast algorithm?»" />. Con un solo nodo
+                    de salida, como la pérdida, y si cada derivada local se calcula con una cantidad constante de operaciones, el número de operaciones del gradiente es del mismo orden que el del cálculo hacia adelante{' '}
+                    <Cita k="goodfellow2016deep" p="§6.5.9, p. 218" />.
                 </Box>
 
-                <Box type="warn" label="Cuando la cadena se apaga: el desvanecimiento del gradiente">
-                    El código de la regla de la cadena (con {String.raw`\(z=-2\)`}) muestra el caso extremo: una ReLU apagada (factor 0) corta la cadena y anula por completo el
-                    gradiente. De forma más sutil, si la señal atraviesa muchas capas y cada una la multiplica por su factor local {String.raw`\(\sigma'(z)\)`}
-                    <strong> menor que 1</strong> —la sigmoide, por ejemplo, tiene una derivada máxima de 0,25—, el producto encadenado
-                    se vuelve diminuto y las primeras capas apenas aprenden: es el <strong>desvanecimiento del gradiente</strong> <Cita k="bengio1994learning, glorot2010understanding" />,
-                    anticipado en el Capítulo 1. ReLU <Cita k="glorot2011deep" />, con derivada igual a 1 en su zona activa, lo mitiga (aunque a cambio arriesga
-                    «morir» si una neurona queda apagada).
+                <h3>Cuando el gradiente se desvanece o explota</h3>
+                <p>
+                    La recursión explica dos problemas del entrenamiento de redes profundas. El gradiente de las primeras capas es un
+                    producto de términos de todas las capas posteriores, y con muchas capas esa situación es intrínsecamente inestable{' '}
+                    <Cita k="nielsen2015neural" p="cap. 5, «The unstable gradient problem»" />.
+                </p>
+                <Box type="warn" label="Desvanecimiento del gradiente">
+                    Con activación sigmoide, cada término del producto tiene la forma {String.raw`\(w\,\sigma'(z)\)`}. La derivada de la sigmoide
+                    alcanza su máximo en {String.raw`\(\sigma'(0) = 1/4\)`} (se ve con «Ver derivada» en la Figura 2.5); si además los pesos tienen
+                    valor absoluto menor que 1, cada término es menor que 1/4 en valor absoluto y el producto de muchos tiende a decrecer de forma exponencial{' '}
+                    <Cita k="nielsen2015neural" p="cap. 5, «What's causing the vanishing gradient problem?»" />: las primeras capas casi no reciben señal. El
+                    argumento es informal, y depende de los pesos tanto como de la activación. Con la ReLU, la derivada vale 1 siempre que
+                    la unidad está activa <Cita k="goodfellow2016deep" p="§6.3.1, p. 189" />: en esa zona, el factor de la activación no reduce el producto. A cambio, una unidad ReLU no puede aprender, con métodos basados en el gradiente, de los
+                    ejemplos para los que su activación es cero <Cita k="goodfellow2016deep" p="§6.3.1, p. 189" />, como en el código anterior.
                 </Box>
+                <Box type="danger" label="Explosión del gradiente">
+                    Si los pesos son grandes y los términos {String.raw`\(w\,\sigma'(z)\)`} superan 1, el producto crece en vez de decrecer: el
+                    gradiente explota <Cita k="nielsen2015neural" p="cap. 5, «What's causing the vanishing gradient problem?»" />. La derivada de la activación no
+                    lo causa (la de la sigmoide nunca pasa de 1/4, y la de la ReLU, de 1): lo causa la escala de los pesos. Un remedio es
+                    el <strong>recorte de gradiente</strong> (<em>gradient clipping</em>): si la norma del gradiente supera un umbral, se
+                    reescala hasta ese umbral antes de actualizar los parámetros <Cita k="goodfellow2016deep" p="§10.11.1, p. 410" />; en PyTorch,{' '}
+                    <code>torch.nn.utils.clip_grad_norm_</code> <Cita k="pytorch_nn" p="clip_grad_norm_, v. 2.15" />. El recorte ayuda con la explosión,
+                    no con el desvanecimiento <Cita k="goodfellow2016deep" p="§10.11.2, p. 411" />.
+                </Box>
+                <p>
+                    Las redes recurrentes del Módulo 2 aplican la misma matriz de pesos en cada
+                    paso; las redes prealimentadas no lo hacen, y por eso incluso las muy profundas pueden evitar en buena medida el
+                    problema <Cita k="goodfellow2016deep" p="§8.2.5, p. 287" />. Una de las herramientas para lograrlo es la escala con que se inician los pesos.
+                </p>
 
-                <Box type="danger" label="El gemelo opuesto: la explosión del gradiente">
-                    Si en vez de atenuar, cada eslabón <strong>amplifica</strong> (factores locales mayores que 1, p. ej. pesos grandes), el
-                    producto encadenado <strong>crece sin control</strong>: los gradientes explotan, los pesos saltan a {String.raw`\(\pm\infty\)`} y la
-                    pérdida se vuelve <span className="inline-code">NaN</span>. Es típico de las redes recurrentes (Módulo 2). La cura habitual es el
-                    <strong> recorte de gradiente</strong> (<em>gradient clipping</em>): si la norma del gradiente supera un umbral, se reescala hacia
-                    abajo antes de dar el paso <Cita k="pascanu2013difficulty" />. <strong>Desvanecimiento</strong> y <strong>explosión</strong> son las dos caras de multiplicar muchos
-                    factores en cadena: el primero los hace {String.raw`\(\to 0\)`}; el segundo, {String.raw`\(\to\infty\)`}.
-                </Box>
+                <h3>Cómo se inician los pesos</h3>
+                <p>
+                    El descenso del gradiente necesita un punto de partida, y no da igual cuál. Quizá lo único que se sabe con plena certeza
+                    es que los parámetros iniciales deben <strong>romper la simetría</strong> entre unidades: si dos unidades ocultas con la
+                    misma activación reciben las mismas entradas, deben empezar con parámetros distintos <Cita k="goodfellow2016deep" p="§8.4, p. 297" />. Si
+                    empiezan con los mismos, un algoritmo de aprendizaje determinista, aplicado a un costo y un modelo deterministas, las actualiza
+                    siempre de la misma manera{' '}
+                    <Cita k="goodfellow2016deep" p="§8.4, p. 297" />. Un caso: si todos los parámetros de una capa oculta se inician con la misma
+                    constante —y sus unidades alimentan a la salida con el mismo peso—, todas producen la misma activación y reciben el
+                    mismo gradiente; tras cada paso siguen siendo iguales, y la capa se comporta como si tuviera una sola unidad{' '}
+                    <Cita k="zhang2023dive" p="§5.4.1.3" />. Por eso lo habitual es iniciar los pesos al azar y los sesgos en constantes elegidas de forma
+                    heurística <Cita k="goodfellow2016deep" p="§8.4, p. 298" />.
+                </p>
+                <p>
+                    Queda la <strong>escala</strong> de esos valores aleatorios, que es lo que decide si los productos de la sección anterior se
+                    mantienen cerca de 1. Para una capa con {String.raw`\(n_{\text{ent}}\)`} entradas y {String.raw`\(n_{\text{sal}}\)`} salidas hay dos
+                    recetas muy usadas:
+                </p>
+                <div className="overflow-x-auto my-4">
+                    <table>
+                        <thead><tr><th>Inicialización</th><th>Varianza de los pesos</th><th>En PyTorch</th></tr></thead>
+                        <tbody>
+                            <tr><td><strong>De Glorot y Bengio</strong> (o «de Xavier»)</td><td>{String.raw`\(\dfrac{2}{n_{\text{ent}} + n_{\text{sal}}}\)`}</td><td><code>nn.init.xavier_uniform_</code><br /><code>nn.init.xavier_normal_</code></td></tr>
+                            <tr><td><strong>De He et al.</strong> (o «de Kaiming»), para ReLU</td><td>{String.raw`\(\dfrac{2}{n_{\text{ent}}}\)`}</td><td><code>nn.init.kaiming_uniform_</code><br /><code>nn.init.kaiming_normal_</code></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p className="text-xs text-gray-500 mt-2">Elaboración propia a partir de <Cita k="zhang2023dive" p="§5.4.2.2" n />, <Cita k="he2015delving" p="§2.2" n /> y <Cita k="pytorch_nn" p="torch.nn.init, v. 2.15" n />.</p>
+                <p>
+                    La primera se deduce suponiendo activaciones lineales, un supuesto que no vale para la ReLU; la segunda rehace la
+                    cuenta para esa activación <Cita k="he2015delving" p="§2.2" />. La de Glorot y Bengio es una de las heurísticas disponibles para elegir la escala inicial{' '}
+                    <Cita k="goodfellow2016deep" p="§8.4, p. 299" />; no son garantías: los criterios de este tipo a menudo no llevan al
+                    mejor desempeño <Cita k="goodfellow2016deep" p="§8.4, p. 300" />. En los experimentos de He et al., la de Glorot no llegó a impedir la convergencia de los modelos
+                    del artículo, de hasta 22 capas; en el de 30 capas, estancó por completo el aprendizaje <Cita k="he2015delving" p="§2.2" />. El laboratorio de este
+                    módulo inicia los pesos de las capas ocultas con varianza {String.raw`\(2/n_{\text{ent}}\)`} cuando usan ReLU, y con{' '}
+                    {String.raw`\(1/n_{\text{ent}}\)`} en la capa de salida y con sigmoide o tanh.
+                </p>
 
                 <h3>Retropropagación a mano: una minirred de dos capas</h3>
                 <p>
-                    El cálculo se vuelve mecánico al aplicar la recursión. Antes de ver el cálculo animado en la linterna, conviene hacerlo a mano
-                    <strong> una vez</strong> sobre la red más pequeña posible: una entrada, una neurona oculta (ReLU) y una salida lineal, con
-                    pérdida {String.raw`\(L=(\hat{y}-y)^2\)`}.
+                    Antes de verla animada conviene hacer la cuenta <strong>una vez</strong> sobre la red más pequeña posible: una entrada,
+                    una neurona oculta con ReLU y una salida lineal, con pérdida {String.raw`\(\mathcal{L}=(\hat{y}-y)^2\)`}.
                 </p>
-                <Reto titulo="Reto · Retropropagación a mano (2 capas)"
+                <Reto titulo="Reto · Retropropagación a mano (dos capas)"
                     solucion={
                         <div className="space-y-2 text-[0.95rem]">
-                            <p><strong>(a) Hacia adelante:</strong> {String.raw`\(z_1=w_1x+b_1=0.5\cdot2=1\)`}; {String.raw`\(a_1=\mathrm{ReLU}(1)=1\)`};{' '}
-                                {String.raw`\(z_2=w_2a_1+b_2=2\cdot1=2\)`}; {String.raw`\(\hat{y}=z_2=2\)`}. Pérdida {String.raw`\(L=(2-0)^2=4\)`}.</p>
-                            <p><strong>(b) δ de salida:</strong> {String.raw`\(\delta_2=\dfrac{\partial L}{\partial z_2}=2(\hat{y}-y)=4\)`} (salida lineal).
-                                Gradientes: {String.raw`\(\partial L/\partial w_2=\delta_2\,a_1=4\)`}, {String.raw`\(\partial L/\partial b_2=\delta_2=4\)`}.</p>
-                            <p><strong>(c) Propagar a la oculta:</strong> {String.raw`\(\delta_1=(w_2\,\delta_2)\cdot\mathrm{ReLU}'(z_1)=(2\cdot4)\cdot1=8\)`}.
-                                Gradientes: {String.raw`\(\partial L/\partial w_1=\delta_1\,x=16\)`}, {String.raw`\(\partial L/\partial b_1=\delta_1=8\)`}.</p>
-                            <p style={{ color: '#B45309' }}><strong>Conviene observar la recursión:</strong> {String.raw`\(\delta_1=w_2\,\delta_2\,\sigma'(z_1)\)`}. Si la
-                                oculta fuera <strong>sigmoide</strong>, {String.raw`\(\sigma'(z_1)\approx0.20\)`} en vez de {String.raw`\(1\)`} y, con el mismo{' '}
-                                {String.raw`\(\delta_2=4\)`}, {String.raw`\(\delta_1\)`} caería de {String.raw`\(8\)`} a {String.raw`\(1.6\)`}: el{' '}
-                                <strong>desvanecimiento</strong>, visible en una sola capa.</p>
-                            <p style={{ color: '#15803D' }}><strong>Un paso (η = 0.1):</strong> {String.raw`\(w_2\leftarrow2-0.1\cdot4=1.6\)`};{' '}
-                                {String.raw`\(w_1\leftarrow0.5-0.1\cdot16=-1.1\)`}. ✓</p>
-                            <p style={{ color: '#B45309' }}><strong>Obsérvese, sin embargo:</strong> con esos valores (y{' '}
-                                {String.raw`\(b_1\leftarrow0-0.1\cdot8=-0.8\)`}) la nueva preactivación es{' '}
-                                {String.raw`\(z_1=-1.1\cdot2-0.8=-3\)`}: la ReLU oculta queda <strong>apagada</strong> y su gradiente será 0 en
-                                adelante. Es la «muerte» de ReLU anunciada arriba; con {String.raw`\(\eta=0.01\)`} no ocurre ({String.raw`\(z_1=0.6\)`}).</p>
+                            <p><strong>(a) Hacia adelante:</strong> {String.raw`\(z^{[1]}=w^{[1]}x+b^{[1]}=0{,}5\cdot2=1\)`}; {String.raw`\(a^{[1]}=\mathrm{ReLU}(1)=1\)`};{' '}
+                                {String.raw`\(z^{[2]}=w^{[2]}a^{[1]}+b^{[2]}=2\cdot1=2\)`}; {String.raw`\(\hat{y}=z^{[2]}=2\)`}. Pérdida {String.raw`\(\mathcal{L}=(2-0)^2=4\)`}.</p>
+                            <p><strong>(b) Error de la salida:</strong> {String.raw`\(\delta^{[2]}=\dfrac{\partial \mathcal{L}}{\partial z^{[2]}}=2(\hat{y}-y)=4\)`} (la salida es lineal).
+                                Gradientes: {String.raw`\(\partial \mathcal{L}/\partial w^{[2]}=\delta^{[2]}\,a^{[1]}=4\)`} y {String.raw`\(\partial \mathcal{L}/\partial b^{[2]}=\delta^{[2]}=4\)`}.</p>
+                            <p><strong>(c) Un paso hacia atrás:</strong> {String.raw`\(\delta^{[1]}=(w^{[2]}\,\delta^{[2]})\cdot\mathrm{ReLU}'(z^{[1]})=(2\cdot4)\cdot1=8\)`}.
+                                Gradientes: {String.raw`\(\partial \mathcal{L}/\partial w^{[1]}=\delta^{[1]}\,x=16\)`} y {String.raw`\(\partial \mathcal{L}/\partial b^{[1]}=\delta^{[1]}=8\)`}.</p>
+                            <p><strong>(d) Un paso de descenso ({String.raw`\(\eta = 0{,}1\)`}):</strong> {String.raw`\(w^{[2]}\leftarrow2-0{,}1\cdot4=1{,}6\)`}; {String.raw`\(b^{[2]}\leftarrow0-0{,}1\cdot4=-0{,}4\)`};{' '}
+                                {String.raw`\(w^{[1]}\leftarrow0{,}5-0{,}1\cdot16=-1{,}1\)`}; {String.raw`\(b^{[1]}\leftarrow0-0{,}1\cdot8=-0{,}8\)`}. Con esos valores,{' '}
+                                {String.raw`\(z^{[1]}=-1{,}1\cdot2-0{,}8=-3\)`}: la pérdida baja (de 4 a 0,16), pero la ReLU queda <strong>inactiva</strong> para
+                                este ejemplo, y con él los parámetros de la capa 1 ya no reciben gradiente. Con {String.raw`\(\eta=0{,}01\)`} no ocurre ({String.raw`\(z^{[1]}=0{,}6\)`}).</p>
+                            <p><strong>(e) Con la oculta sigmoide:</strong> {String.raw`\(a^{[1]}=\sigma(1)\approx0{,}731\)`}, {String.raw`\(\hat{y}\approx1{,}462\)`},{' '}
+                                {String.raw`\(\delta^{[2]}\approx2{,}92\)`} y {String.raw`\(\delta^{[1]}=w^{[2]}\,\delta^{[2]}\,\sigma'(1)\approx2\cdot2{,}92\cdot0{,}197\approx1{,}15\)`}.
+                                Al pasar de la capa 2 a la capa 1, el error se multiplica por {String.raw`\(w^{[2]}f'(z^{[1]})\)`}: con ReLU, por {String.raw`\(2\cdot1=2\)`}{' '}
+                                (creció de 4 a 8); con sigmoide, por {String.raw`\(2\cdot0{,}197\approx0{,}39\)`} (bajó de 2,92 a 1,15). Un solo factor menor que 1 no
+                                es un problema; el desvanecimiento aparece al encadenar muchos.</p>
+                            <p><strong>Los incisos (a) a (c), en código:</strong></p>
+                            <CodeBlock title="Retropropagación de la minirred (NumPy)" code={backpropNumpy} />
                         </div>
                     }>
-                    Una minirred con {String.raw`\(x=2\)`}, objetivo {String.raw`\(y=0\)`} y pesos {String.raw`\(w_1=0.5,\ b_1=0,\ w_2=2,\ b_2=0\)`}{' '}
-                    (oculta ReLU, salida lineal). Se pide calcular a mano: (a) la <strong>pasada hacia adelante</strong> ({String.raw`\(z_1,a_1,z_2,\hat{y},L\)`}),
-                    (b) {String.raw`\(\delta_2\)`} y {String.raw`\(\partial L/\partial w_2\)`}, y (c) propagar para hallar {String.raw`\(\delta_1\)`} y {String.raw`\(\partial L/\partial w_1\)`}.
+                    Una minirred con {String.raw`\(x=2\)`}, objetivo {String.raw`\(y=0\)`} y parámetros {String.raw`\(w^{[1]}=0{,}5,\ b^{[1]}=0,\ w^{[2]}=2,\ b^{[2]}=0\)`}{' '}
+                    (oculta con ReLU, salida lineal). Se pide calcular a mano: (a) la pasada hacia adelante ({String.raw`\(z^{[1]},a^{[1]},z^{[2]},\hat{y},\mathcal{L}\)`});
+                    (b) {String.raw`\(\delta^{[2]}\)`} y los gradientes de la capa 2; (c) {String.raw`\(\delta^{[1]}\)`} y los gradientes de la capa 1; (d) los
+                    parámetros tras un paso de descenso con {String.raw`\(\eta = 0{,}1\)`} y el nuevo {String.raw`\(z^{[1]}\)`}; (e) {String.raw`\(\delta^{[1]}\)`} si la
+                    neurona oculta fuera sigmoide.
                 </Reto>
-                <CodeBlock title="La misma retropropagación, en código (NumPy)" code={backpropNumpy} />
+
                 <MCQ
-                    pregunta="En la recursión \(\delta^{[l]}=(\mathbf{W}^{[l+1]})^\top\delta^{[l+1]}\odot\sigma'(\mathbf{z}^{[l]})\), ¿qué factor explica el desvanecimiento del gradiente con sigmoide?"
+                    pregunta="Una red tiene cinco capas ocultas con activación sigmoide y pesos de valor absoluto cercano a 0,5. Según la recursión, ¿qué cabe esperar del gradiente de la primera capa?"
                     opciones={[
-                        { texto: 'Los pesos \\(\\mathbf{W}^{[l+1]}\\): con sigmoide siempre se inicializan pequeños, y la activación no influye en el resultado.', correcta: false },
-                        { texto: 'El producto de Hadamard \\(\\odot\\), porque multiplicar elemento a elemento reduce siempre la norma del vector.', correcta: false },
-                        { texto: 'El factor \\(\\sigma\'(\\mathbf{z}^{[l]})\\): la derivada de la sigmoide nunca supera 0,25, y multiplicarla capa tras capa encoge la señal.', correcta: true, justificacion: 'Cada capa añade un factor \\(\\sigma\'(z)\\le0.25\\); el producto encadenado de muchos factores menores que 1 tiende a cero. Los pesos también influyen, pero el factor propio de la sigmoide está acotado por 0,25 en cualquier caso.' },
+                        { texto: 'Que sea del mismo orden que el de la última: con pesos menores que 1 no hay nada que lo amplifique ni lo reduzca.', correcta: false, justificacion: 'los pesos menores que 1 también reducen: cada término es el producto del peso por la derivada de la activación.' },
+                        { texto: 'Que cada capa lo multiplique por 0,25 como máximo, sin importar los pesos.', correcta: false, justificacion: 'el factor por capa no es solo la derivada de la sigmoide: es el peso por esa derivada. Con pesos mayores que 1, el término puede superar 0,25.' },
+                        { texto: 'Que sea mucho menor: cada capa aporta un factor de 0,125 como máximo, y cuatro capas, de 0,00024.', correcta: true, justificacion: <>Cada término es {String.raw`\(w\,\sigma'(z)\)`}, de valor absoluto no mayor que 0,5 × 0,25 = 0,125. Entre la última capa oculta y la primera hay cuatro de esos términos: 0,125⁴ ≈ 0,00024. Es el desvanecimiento del gradiente <Cita k="nielsen2015neural" p="cap. 5, «What's causing the vanishing gradient problem?»" />; el argumento da una cota, no el valor exacto.</> },
+                        { texto: 'Que explote: el producto de muchos términos crece con el número de capas.', correcta: false, justificacion: 'el producto crece solo si los términos son mayores que 1; aquí son menores que 0,125.' },
                     ]} />
 
-                <h3>El mismo laboratorio, ahora con el flujo de gradientes encendido</h3>
+                <h3>El mismo laboratorio, con el flujo de gradientes encendido</h3>
                 <p>
-                    Es la <strong>misma red</strong> de los Capítulos 2 y 3, pero el diagrama inferior pasa a <strong>«modo linterna»</strong>:
-                    primero la señal viaja <strong>hacia adelante</strong> (azul, de la entrada a la salida) y luego la <strong>responsabilidad
-                    retropropaga</strong> (rosa, de la salida hacia la entrada). En la fase de retropropagación, el <strong>grosor y la
-                    intensidad de cada capa crecen con su gradiente</strong>, medido como RMS por peso y dibujado en una escala logarítmica
-                    fija (de 10⁻⁴ a 1), la misma para todas las capas y todas las redes; bajo el diagrama aparece el valor numérico de cada
-                    capa. Así se <em>ve</em> qué capas reciben señal de aprendizaje y cuáles apenas la perciben.
+                    Es la misma red de los Capítulos 2 y 3, con el diagrama inferior en «modo linterna»: primero la señal viaja{' '}
+                    <strong>hacia adelante</strong> (azul, de la entrada a la salida) y luego el gradiente se calcula{' '}
+                    <strong>hacia atrás</strong> (rosa, de la salida a la entrada). En la fase de retropropagación, el grosor y la
+                    intensidad de cada capa crecen con su gradiente, medido como valor cuadrático medio por peso y dibujado en una escala
+                    logarítmica fija (de 10⁻⁴ a 1); bajo el diagrama aparece el valor numérico de cada capa.
                 </p>
-                <AntesDeInteractuar>con Sigmoide y tres capas ocultas, ¿qué capa se espera que reciba menos gradiente: la más cercana a la entrada o la más cercana a la salida? ¿Cambiará la respuesta con ReLU?</AntesDeInteractuar>
+                <AntesDeInteractuar>con sigmoide y tres capas ocultas, ¿qué capa se espera que reciba menos gradiente: la más cercana a la entrada o la más cercana a la salida? ¿Cambiará la respuesta con ReLU?</AntesDeInteractuar>
                 <RedFrontera chapter={4} />
-                <Box type="tip" label="Qué conviene observar (desde el Capítulo 4)">
+                <Box type="tip" label="Qué se observa en los gradientes">
                     <ul>
-                        <li>Con <strong>Sigmoide</strong> y varias <strong>capas ocultas</strong>, las flechas rosadas de la retropropagación
-                            <strong> se apagan</strong> al acercarse a la entrada: es el <strong>desvanecimiento del gradiente</strong> en vivo —las
-                            primeras capas casi no aprenden—. Con tres capas ocultas, el gradiente por peso de la primera capa suele ser decenas de
-                            veces menor que el de la última (véanse los valores bajo el diagrama).</li>
-                        <li>Al cambiar a <strong>ReLU</strong>, el gradiente que llega a las capas iniciales suele ser <strong>varias veces mayor</strong> que
-                            con sigmoide (su derivada vale 1 en la zona activa). No es una regla fija para cada corrida: según los pesos iniciales,
-                            alguna capa puede recibir menos, por lo que conviene repetir la comparación con «Reiniciar pesos».</li>
-                        <li>La fase <strong>azul</strong> (predicción) siempre se completa <strong>antes</strong> de que empiece la fase <strong>rosa</strong>{' '}
-                            (cálculo del gradiente): es el orden real, primero hacia adelante y luego hacia atrás (<em>forward → backward</em>).</li>
+                        <li><strong>La predicción:</strong> con sigmoide, tres capas ocultas y los datos «Dos lunas», la capa más cercana a la entrada suele ser la que menos gradiente recibe. Con los pesos recién iniciados, en las pruebas hechas con este laboratorio el gradiente por peso de la última capa fue, la mayoría de las veces, decenas de veces mayor que el de la primera (los valores están bajo el diagrama); con «Círculos», la diferencia fue mucho mayor.</li>
+                        <li><strong>La proporción se reduce al entrenar, pero no porque la primera capa reciba más:</strong> en esas pruebas, tras unas decenas de épocas bajó a unas pocas veces porque disminuyó el gradiente de la última capa; el de la primera siguió igual de pequeño y la pérdida apenas se había movido.</li>
+                        <li>Con <strong>ReLU</strong>, el gradiente que llega a las capas iniciales suele ser mayor que con sigmoide. No es una regla para cada ejecución: depende de los pesos iniciales, y conviene repetir la comparación con «Reiniciar pesos».</li>
+                        <li>La fase azul siempre termina antes de que empiece la rosa: primero hacia adelante y luego hacia atrás.</li>
                     </ul>
                 </Box>
 
                 <h3>Autograd en PyTorch</h3>
                 <p>
-                    Durante décadas estas fórmulas se derivaron a mano; desde los años 2010, los marcos con diferenciación automática
-                    (Theano, TensorFlow, PyTorch) las calculan solos. En PyTorch ese mecanismo se llama <strong>autograd</strong> <Cita k="paszke2019pytorch" />. Al crear
-                    un tensor con <span className="inline-code">requires_grad=True</span>, PyTorch asigna un «secretario invisible»
-                    que registra cada operación. Al llamar <span className="inline-code">loss.backward()</span>, autograd lee la
-                    bitácora de atrás hacia adelante y calcula todos los gradientes con la regla de la cadena, automáticamente.
+                    En la práctica estas derivadas no se escriben a mano. Los marcos de aprendizaje profundo las calculan por{' '}
+                    <strong>diferenciación automática</strong>: a medida que los datos pasan por cada función, el marco construye un grafo
+                    computacional que registra cómo depende cada valor de los demás y, para derivar, lo recorre hacia atrás aplicando la
+                    regla de la cadena <Cita k="zhang2023dive" p="§2.5" />. La retropropagación es el caso especializado de esa técnica que se usa
+                    en el aprendizaje automático <Cita k="baydin2018automatic" p="§1" />. En PyTorch el sistema se llama <strong>autograd</strong>: registra las
+                    operaciones mientras se ejecutan y, al recorrer ese grafo desde la salida hasta las hojas, calcula los gradientes con
+                    la regla de la cadena <Cita k="pytorch_autograd" p="«Autograd mechanics», v. 2.15" />.
                 </p>
                 <CodeBlock title="Autograd: derivación automática (PyTorch)" code={autogradTorch} lang="pytorch" />
-
-                <Box type="info" label="¿Por qué «retro» y no fuerza bruta?">
-                    Calcular el gradiente de cada peso por separado obligaría a recorrer la red una vez por parámetro: inviable con
-                    millones de ellos. La retropropagación reutiliza, en una <strong>sola pasada hacia atrás</strong>, los valores ya
-                    obtenidos en la pasada hacia adelante, y así produce el «vector gigante» de derivadas parciales —el que dejó
-                    planteado el Capítulo 3— de forma <strong>eficiente</strong>. Conviene recordar que <span className="inline-code">backward()</span> solo
-                    <strong> calcula</strong> ese vector; la actualización de los pesos corre por cuenta de <span className="inline-code">optimizer.step()</span>,
-                    que se integra en el bucle de entrenamiento del Capítulo 5.
+                <Box type="info" label="Tres cosas que conviene tener claras">
+                    <ul>
+                        <li><code>requires_grad=True</code> marca los tensores respecto de los cuales se quiere el gradiente: los parámetros.</li>
+                        <li><code>loss.backward()</code> solo <strong>calcula</strong> el gradiente; quien actualiza los parámetros es <code>optimizer.step()</code>, dentro del bucle de entrenamiento del Capítulo 5.</li>
+                        <li>PyTorch <strong>no reinicia</strong> los gradientes por su cuenta: cada llamada a <code>backward()</code> suma el gradiente nuevo al que ya estaba guardado <Cita k="zhang2023dive" p="§2.5.1" />. Por eso el bucle de entrenamiento los pone en cero antes de cada paso.</li>
+                    </ul>
                 </Box>
 
+                <Reto titulo="Reto · Comprobar con autograd el cálculo a mano"
+                    solucion={
+                        <div className="space-y-2 text-[0.95rem]">
+                            <CodeBlock title="La minirred del reto anterior, con autograd (PyTorch)" code={autogradReto} lang="pytorch" />
+                            <p>Los cuatro valores coinciden con los incisos (b) y (c): 16 y 8 en la capa 1; 4 y 4 en la capa 2. Con{' '}
+                                <code>torch.sigmoid</code>, la salida es <code>tensor(2.2998) tensor(1.1499) tensor(2.1378) tensor(2.9242)</code>:
+                                el gradiente de {String.raw`\(b^{[1]}\)`} es {String.raw`\(\delta^{[1]}\approx1{,}15\)`} y el de {String.raw`\(b^{[2]}\)`} es {String.raw`\(\delta^{[2]}\approx2{,}92\)`}, como en el inciso (e).</p>
+                        </div>
+                    }>
+                    Se pide escribir en PyTorch la minirred del reto anterior (los mismos datos y parámetros), llamar a{' '}
+                    <code>backward()</code> sobre la pérdida y comparar los cuatro gradientes con los obtenidos a mano en los incisos (b) y (c).
+                    Después, repetir con la neurona oculta sigmoide y comparar con el inciso (e). ¿Qué gradiente guarda cada{' '}
+                    {String.raw`\(\delta^{[l]}\)`}?
+                </Reto>
+
                 <MCQ
-                    pregunta="Si la derivada parcial de la pérdida respecto de un peso es exactamente cero en el punto actual, entonces…"
+                    pregunta="La derivada parcial de la pérdida respecto de un peso es exactamente cero en el punto actual. ¿Qué se puede concluir?"
                     opciones={[
-                        { texto: 'la red alcanzó un mínimo: el punto es estacionario y el entrenamiento puede detenerse.', correcta: false },
-                        { texto: 'un cambio pequeño de ese peso no altera el error a primer orden; los demás pesos pueden seguir teniendo gradiente.', correcta: true, justificacion: 'Una derivada parcial nula solo indica que la pérdida es plana en la dirección de ese peso. El punto es estacionario únicamente si todas las derivadas parciales se anulan, y aun así puede ser un punto silla. Una ReLU apagada, por ejemplo, da gradiente cero aunque el peso sí importe.' },
-                        { texto: 'ese peso no influye en la salida de la red y puede eliminarse sin ninguna consecuencia.', correcta: false },
-                        { texto: 'el optimizador dejará de actualizar todos los pesos de esa misma capa en adelante.', correcta: false },
+                        { texto: 'Que la pérdida es localmente plana en la dirección de ese peso.', correcta: true, justificacion: 'Una derivada parcial nula solo dice que la pérdida es plana en la dirección de ese peso. Para que el punto sea estacionario tienen que anularse todas las derivadas parciales, y aun así puede ser un punto silla (Capítulo 3). Un caso frecuente: el peso alimenta a una ReLU inactiva, como en el código del capítulo.' },
+                        { texto: 'Que la red alcanzó un mínimo y conviene detener el entrenamiento.', correcta: false, justificacion: 'un mínimo exige que se anulen todas las derivadas parciales, no una sola, y ni siquiera eso basta: puede ser un punto silla.' },
+                        { texto: 'Que ese peso no influye en la salida y puede eliminarse.', correcta: false, justificacion: 'la derivada es nula en este punto y para estos datos; con otros valores u otros ejemplos puede no serlo.' },
+                        { texto: 'Que el optimizador dejará de actualizar toda la capa.', correcta: false, justificacion: 'cada peso se actualiza con su propia derivada; que una sea cero no dice nada de las demás.' },
                     ]} />
 
                 <MCQ
-                    pregunta="¿Qué hace exactamente loss.backward() en PyTorch?"
+                    pregunta="En un bucle de entrenamiento se olvida reiniciar los gradientes. Después de la segunda llamada a loss.backward(), ¿qué contiene el atributo .grad de un peso?"
                     opciones={[
-                        { texto: 'Actualiza los pesos restando el gradiente.', correcta: false },
-                        { texto: 'Calcula las derivadas del error respecto a cada parámetro, aplicando la regla de la cadena hacia atrás.', correcta: true, justificacion: 'backward() solo calcula gradientes; quien actualiza los pesos es optimizer.step().' },
-                        { texto: 'Reinicia los gradientes a cero.', correcta: false },
-                        { texto: 'Ejecuta la pasada hacia adelante.', correcta: false },
+                        { texto: 'Solo el gradiente del segundo lote: cada llamada reemplaza al anterior.', correcta: false, justificacion: 'backward() no reemplaza: suma al valor que ya estaba guardado.' },
+                        { texto: 'Nada: PyTorch lanza un error si no se reinician.', correcta: false, justificacion: 'no hay error ni aviso; por eso el descuido es difícil de detectar.' },
+                        { texto: 'El promedio de los dos gradientes.', correcta: false, justificacion: 'se acumula la suma, no el promedio.' },
+                        { texto: 'La suma de los gradientes de los dos lotes.', correcta: true, justificacion: <>PyTorch no reinicia el gradiente guardado: cada llamada a <code>backward()</code> le suma el nuevo <Cita k="zhang2023dive" p="§2.5.1" />. El paso siguiente del optimizador usaría esa suma, que no es el gradiente de ningún lote.</> },
                     ]} />
 
                 <Quiz titulo="Minicuestionario · Capítulo 4" preguntas={[
                     {
-                        pregunta: 'El «problema de asignación de crédito» se refiere a…',
+                        pregunta: 'En el grafo de f = (a + b) · b, con s = a + b, a = 3 y b = 1, ¿cuánto vale la derivada de f respecto de b?',
                         opciones: [
-                            { texto: 'decidir qué neuronas se activan durante la pasada hacia adelante.', correcta: false },
-                            { texto: 'determinar cuánto contribuyó cada peso al error total.', correcta: true },
-                            { texto: 'elegir una tasa de aprendizaje distinta para cada capa.', correcta: false },
+                            { texto: '4', correcta: false, nota: 'es solo el camino directo (el otro factor del producto, s = 4); falta el camino que pasa por s.' },
+                            { texto: '5', correcta: true },
+                            { texto: '1', correcta: false, nota: 'es solo el camino que pasa por s (b · 1 = 1); falta el camino directo.' },
                         ],
-                        justificacion: 'La retropropagación resuelve este problema distribuyendo la «culpa» del error hacia atrás, peso por peso.'
+                        justificacion: 'La variable b llega a f por dos caminos y sus derivadas se suman: el directo aporta s = a + b = 4 y el que pasa por s aporta b · 1 = 1. Total: 5. Se comprueba con f = ab + b²: a + 2b = 5.'
                     },
                     {
-                        pregunta: 'La retropropagación se fundamenta matemáticamente en…',
+                        pregunta: 'En la minirred del reto, el objetivo pasa a ser y = 2 (los parámetros no cambian). ¿Qué gradientes resultan?',
                         opciones: [
-                            { texto: 'la diferenciación numérica: perturbar cada peso y medir el cambio del error.', correcta: false },
-                            { texto: 'la regla del producto de derivadas, aplicada una sola vez en la capa de salida.', correcta: false },
-                            { texto: 'la regla de la cadena del cálculo diferencial.', correcta: true },
+                            { texto: 'Todos son cero.', correcta: true },
+                            { texto: 'Los mismos del reto: los gradientes no dependen del objetivo.', correcta: false, nota: 'el objetivo entra en el error de la salida, 2(ŷ − y), y de ahí pasa a todos los gradientes.' },
+                            { texto: 'Son cero los de la capa 2, pero no los de la capa 1.', correcta: false, nota: 'el error de la capa 1 se obtiene multiplicando el de la capa 2; si este es cero, aquel también.' },
                         ],
-                        justificacion: 'Multiplica derivadas locales en cadena (cada eslabón del rumor amplifica o atenúa la señal) para hallar el gradiente respecto a cada peso. Perturbar peso por peso exigiría una pasada por parámetro: inviable con millones.'
+                        justificacion: 'La predicción sigue siendo 2, igual al objetivo: el error de la salida es 2(ŷ − y) = 0. Como el error de cada capa se obtiene multiplicando el de la siguiente, todos los errores y todos los gradientes son cero: no hay nada que corregir.'
                     },
                     {
-                        pregunta: 'En un grafo computacional, en la pasada hacia adelante fluye la predicción y en la pasada hacia atrás fluye…',
+                        pregunta: 'Todos los parámetros de una red (pesos y sesgos de todas las capas) se inician con el mismo valor constante. ¿Qué ocurre con las unidades de una capa oculta durante el entrenamiento?',
                         opciones: [
-                            { texto: 'el gradiente (la responsabilidad del error).', correcta: true },
-                            { texto: 'la actualización de los pesos, que backward() aplica directamente.', correcta: false },
-                            { texto: 'la misma predicción, recalculada para verificarla.', correcta: false },
+                            { texto: 'El descenso del gradiente las diferencia en los primeros pasos.', correcta: false, nota: 'el descenso del gradiente es determinista: unidades con los mismos parámetros reciben la misma actualización y siguen iguales.' },
+                            { texto: 'No reciben gradiente y sus pesos no cambian.', correcta: false, nota: 'los gradientes sí se calculan y los pesos cambian; el problema es que cambian todos igual.' },
+                            { texto: 'Siguen siendo iguales entre sí en cada paso.', correcta: true },
                         ],
-                        justificacion: 'Adelante va la señal de datos; atrás va la señal de error (el gradiente), con la que después optimizer.step() ajusta los pesos.'
+                        justificacion: <>Dos unidades ocultas con la misma activación, las mismas entradas y los mismos parámetros iniciales se actualizan siempre de la misma manera con un algoritmo de aprendizaje determinista aplicado a un costo y un modelo deterministas <Cita k="goodfellow2016deep" p="§8.4, p. 297" />: la capa se comporta como una sola unidad. Por eso los pesos se inician al azar.</>
                     },
                     {
-                        pregunta: '¿Qué activa el «secretario invisible» de autograd en PyTorch?',
+                        pregunta: 'Al entrenar una red profunda, la norma del gradiente crece capa tras capa hacia la entrada y los pasos de actualización son cada vez más grandes. ¿Qué diagnóstico y qué remedio son los más razonables?',
                         opciones: [
-                            { texto: 'Llamar a loss.backward().', correcta: false },
-                            { texto: 'Llamar a optimizer.zero_grad().', correcta: false },
-                            { texto: 'Crear el tensor con requires_grad=True.', correcta: true },
+                            { texto: 'Desvanecimiento del gradiente; cambiar la activación a ReLU.', correcta: false, nota: 'en el desvanecimiento el gradiente disminuye hacia la entrada; aquí crece.' },
+                            { texto: 'Explosión del gradiente; reducir la escala inicial de los pesos o recortar la norma del gradiente.', correcta: true },
+                            { texto: 'Explosión del gradiente; cambiar la activación por otra de derivada menor.', correcta: false, nota: 'la explosión viene de la escala de los pesos, no de la derivada de la activación.' },
                         ],
-                        justificacion: 'Con requires_grad=True, PyTorch registra cada operación para luego derivarla en backward().'
+                        justificacion: <>Si los términos del producto superan 1, el gradiente crece capa tras capa. El recorte reescala el gradiente cuando su norma supera un umbral <Cita k="goodfellow2016deep" p="§10.11.1, p. 410" />; una escala inicial menor ataca la causa.</>
+                    },
+                    {
+                        pregunta: 'En PyTorch, ¿qué hace loss.backward()?',
+                        opciones: [
+                            { texto: 'Calcula el gradiente de la pérdida respecto de los parámetros y lo guarda en .grad.', correcta: true },
+                            { texto: 'Actualiza los parámetros restándoles el gradiente.', correcta: false, nota: 'eso lo hace optimizer.step(); backward() solo calcula.' },
+                            { texto: 'Repite la pasada hacia adelante para comprobar la predicción.', correcta: false, nota: 'la pasada hacia adelante ya ocurrió; backward() recorre el grafo en sentido contrario.' },
+                        ],
+                        justificacion: 'backward() recorre el grafo desde la pérdida hasta las hojas y deja el gradiente en el atributo .grad de cada parámetro. La actualización es un paso aparte, a cargo del optimizador.'
                     },
                 ]} />
 
                 <Box type="tip" label="Puntos clave del Capítulo 4">
                     <ul>
-                        <li>La retropropagación resuelve la <strong>asignación de crédito</strong>: cuánta responsabilidad del error carga cada peso.</li>
-                        <li>Se apoya en la <strong>regla de la cadena</strong> sobre un grafo computacional: <em>se multiplican</em> las derivadas locales dentro de una ruta y <em>se suman</em> entre rutas que parten del mismo valor.</li>
-                        <li>El <strong>error por capa</strong> {String.raw`\(\delta^{[l]}\)`} se propaga de atrás hacia adelante; el factor {String.raw`\(\sigma'(z)\)`} explica el <strong>desvanecimiento</strong> (sigmoide) y la <strong>explosión</strong> del gradiente.</li>
-                        <li>Es <strong>eficiente</strong>: una sola pasada hacia atrás reutiliza los valores de la pasada hacia adelante para obtener todos los gradientes a la vez.</li>
-                        <li>En PyTorch, <span className="inline-code">loss.backward()</span> <strong>calcula</strong> el gradiente; <span className="inline-code">optimizer.step()</span> <strong>actualiza</strong> los pesos.</li>
+                        <li>La <strong>retropropagación</strong> calcula el gradiente de la pérdida respecto de todos los parámetros; el aprendizaje lo hace el optimizador con ese gradiente.</li>
+                        <li>Sobre un <strong>grafo computacional</strong>, las derivadas locales <em>se multiplican</em> a lo largo de un camino y <em>se suman</em> entre caminos que parten de la misma variable.</li>
+                        <li>El <strong>error de la capa</strong>, {String.raw`\(\boldsymbol{\delta}^{[l]} = \partial\mathcal{L}/\partial\mathbf{z}^{[l]}\)`}, se propaga de la última capa a la primera; de él salen los gradientes de {String.raw`\(\mathbf{W}^{[l]}\)`} y {String.raw`\(\mathbf{b}^{[l]}\)`}.</li>
+                        <li>Es <strong>eficiente</strong>: una pasada hacia adelante y una hacia atrás dan todas las derivadas.</li>
+                        <li>El gradiente de las primeras capas es un producto de muchos términos: se <strong>desvanece</strong> si son menores que 1 y <strong>explota</strong> si son mayores. Lo deciden la derivada de la activación y la escala de los pesos.</li>
+                        <li>Los pesos se inician <strong>al azar</strong>, para romper la simetría, y con una <strong>escala</strong> pensada para la activación (Glorot y Bengio; He et al.).</li>
+                        <li>En PyTorch, <code>loss.backward()</code> calcula y <strong>acumula</strong> el gradiente; <code>optimizer.step()</code> actualiza los parámetros.</li>
                     </ul>
                 </Box>
 
-                <Referencias claves={[
-                    'rumelhart1986learning', 'santana2018backprop', 'baydin2018automatic', 'goodfellow2016deep', 'nielsen2015neural',
-                    'bengio1994learning', 'glorot2010understanding', 'glorot2011deep', 'pascanu2013difficulty', 'paszke2019pytorch',
-                ]} />
+                <Referencias claves={['goodfellow2016deep', 'rumelhart1986learning', 'nielsen2015neural', 'zhang2023dive', 'baydin2018automatic', 'he2015delving', 'pytorch_nn', 'pytorch_autograd']} />
+                <Referencias titulo="Para profundizar" claves={['bengio1994learning', 'glorot2010understanding', 'glorot2011deep', 'pascanu2013difficulty', 'paszke2019pytorch']} />
             </div>
         );
 
@@ -6224,7 +6222,7 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                             <tr><td>2. Función de pérdida</td><td>(B) Los «analistas técnicos» que procesan documentos antes de la decisión.</td></tr>
                             <tr><td>3. Retropropagación (autograd)</td><td>(C) El «altímetro» que indica qué tan lejos se está del valle.</td></tr>
                             <tr><td>4. Sobreajuste</td><td>(D) El tamaño del paso del excursionista que baja del Páramo de Letras en la niebla.</td></tr>
-                            <tr><td>5. <em>Dropout</em></td><td>(E) El «secretario» que lee la bitácora al revés para asignar culpas.</td></tr>
+                            <tr><td>5. <em>Dropout</em></td><td>(E) El rumor que pasa de boca en boca: el efecto final es el producto de lo que cambia en cada eslabón.</td></tr>
                             <tr><td>6. Tasa de aprendizaje</td><td>(F) Sumar muchas piezas de Lego para recrear el perfil de altitud de la carretera que cruza La Línea.</td></tr>
                             <tr><td>7. Capa oculta</td><td>(G) Memorizar el cuadernillo del ICFES del año pasado y fallar en el examen real.</td></tr>
                         </tbody>
@@ -6305,10 +6303,10 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                         opciones: [
                             { texto: 'La tasa de aprendizaje es demasiado alta en las primeras capas; basta con reducirla solo en ellas.', correcta: false },
                             { texto: 'Las primeras capas ya llegaron a su óptimo; conviene congelarlas y entrenar solo las últimas.', correcta: false },
-                            { texto: 'La regla de la cadena multiplica en cada capa un factor σ′(z) ≤ 0,25 y el gradiente se desvanece; usar ReLU en las ocultas lo mitiga.', correcta: true },
+                            { texto: 'El gradiente es un producto de un término por capa; con sigmoide y pesos pequeños esos términos son menores que 1 y el producto se desvanece. Usar ReLU en las ocultas lo mitiga.', correcta: true },
                             { texto: 'La pérdida de salida es demasiado grande; conviene cambiar la BCE por el MSE para reducirla.', correcta: false },
                         ],
-                        justificacion: 'La retropropagación (Cap 4) multiplica las derivadas locales de todas las capas; con sigmoide (Cap 2) cada factor es menor o igual a 0,25 y el producto tiende a cero. ReLU, con derivada 1 en su zona activa, mitiga el problema sin eliminarlo.'
+                        justificacion: 'La retropropagación (Cap 4) multiplica las derivadas locales de todas las capas; cada término es el peso por la derivada de la activación, y con sigmoide (Cap 2) esa derivada no pasa de 0,25: si los pesos no lo compensan, el producto tiende a cero. ReLU, con derivada 1 en su zona activa, mitiga el problema sin eliminarlo.'
                     },
                     {
                         pregunta: 'Si la derivada parcial de la pérdida respecto de un peso es cero, la red se encuentra en un punto estacionario. (Verdadero/Falso)',
