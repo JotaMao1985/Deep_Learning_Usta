@@ -787,6 +787,9 @@
                                     );
                                 })}
                             </div>
+                            {enviado && (resp[qi] || []).filter(oi => !q.opciones[oi].correcta && q.opciones[oi].nota).map(oi => (
+                                <p key={oi} className="text-xs text-red-800 mt-1.5 ml-1"><strong>Sobre la opción {String.fromCharCode(97 + oi)}:</strong> {q.opciones[oi].nota}</p>
+                            ))}
                             {enviado && q.justificacion && (
                                 <p className="text-xs text-gray-600 mt-1.5 ml-1 italic">{q.justificacion}</p>
                             )}
@@ -981,7 +984,13 @@
         // No editar a mano: regenerar el bloque REFS si cambia la bibliografía maestra.
         const REFS = {
             goodfellow2016deep: { a: 'Goodfellow et al.', y: '2016', u: 'https://www.deeplearningbook.org', r: [['Goodfellow, I., Bengio, Y. y Courville, A. (2016). ', 0], ['Deep learning', 1], ['. ', 0], ['MIT Press.', 0]] },
-            zhang2023dive: { a: 'Zhang et al.', y: '2023', u: 'https://d2l.ai/', r: [['Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. (2023). ', 0], ['Dive into deep learning', 1], ['. ', 0], ['Cambridge University Press.', 0]] },
+            pytorch_nn: { a: 'PyTorch Foundation', y: 's. f.-a', u: 'https://docs.pytorch.org/docs/2.15/nn.html', r: [['PyTorch Foundation. (s. f.-a). ', 0], ['torch.nn', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
+            torchvision_models: { a: 'PyTorch Foundation', y: 's. f.-d', u: 'https://docs.pytorch.org/vision/0.29/models.html', r: [['PyTorch Foundation. (s. f.-d). ', 0], ['Models and pre-trained weights', 1], ['. ', 0], ['Torchvision 0.29 documentation.', 0]] },
+            pytorch_transfer_tutorial: { a: 'Chilamkurthy', y: '2017', u: 'https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html', r: [['Chilamkurthy, S. (2017). ', 0], ['Transfer learning for computer vision tutorial', 1], ['. ', 0], ['PyTorch Tutorials 2.15.', 0]] },
+            nobel1981: { a: 'Asamblea Nobel del Instituto Karolinska', y: '1981', u: 'https://www.nobelprize.org/prizes/medicine/1981/press-release/', r: [['Asamblea Nobel del Instituto Karolinska. (1981, 9 de octubre). ', 0], ['The Nobel Prize in Physiology or Medicine 1981', 1], [' [Comunicado de prensa]. ', 0], ['NobelPrize.org.', 0]] },
+            humboldt2024camaras: { a: 'Instituto Humboldt', y: '2024', u: 'https://www.humboldt.org.co/noticias/camaras-trampa-registraron-13-396-imagenes-de-fauna-en-colombia', r: [['Instituto de Investigación de Recursos Biológicos Alexander von Humboldt. (2024, 4 de marzo). ', 0], ['Cámaras trampa registraron 13.396 imágenes de fauna en Colombia', 1], [' [Comunicado de prensa].', 0]] },
+            gutierrez2015jaguar: { a: 'Gutiérrez-González et al.', y: '2015', u: 'https://doi.org/10.1371/journal.pone.0137541', r: [['Gutiérrez-González, C. E., Gómez-Ramírez, M. A., López-González, C. A. y Doherty, P. F. (2015). ', 0], ['Are private reserves effective for jaguar conservation? ', 0], ['PLOS ONE', 1], [', ', 0], ['10', 1], ['(9)', 0], [', e0137541', 0], ['.', 0]] },
+            zhang2023dive: { a: 'Zhang et al.', y: '2023', u: 'https://github.com/d2l-ai/d2l-en/tree/v1.0.3', r: [['Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. (2023). ', 0], ['Dive into deep learning', 1], [' (1.ª ed.). ', 0], ['Cambridge University Press.', 0]] },
             hubel1962receptive: { a: 'Hubel y Wiesel', y: '1962', u: 'https://doi.org/10.1113/jphysiol.1962.sp006837', r: [['Hubel, D. H. y Wiesel, T. N. (1962). ', 0], ['Receptive fields, binocular interaction and functional architecture in the cat\'s visual cortex. ', 0], ['The Journal of Physiology', 1], [', ', 0], ['160', 1], ['(1)', 0], [', 106–154', 0], ['.', 0]] },
             fukushima1980neocognitron: { a: 'Fukushima', y: '1980', u: 'https://doi.org/10.1007/BF00344251', r: [['Fukushima, K. (1980). ', 0], ['Neocognitron: A self-organizing neural network model for a mechanism of pattern recognition unaffected by shift in position. ', 0], ['Biological Cybernetics', 1], [', ', 0], ['36', 1], ['(4)', 0], [', 193–202', 0], ['.', 0]] },
             lecun1989backpropagation: { a: 'LeCun et al.', y: '1989', u: 'https://doi.org/10.1162/neco.1989.1.4.541', r: [['LeCun, Y., Boser, B., Denker, J. S., Henderson, D., Howard, R. E., Hubbard, W. y Jackel, L. D. (1989). ', 0], ['Backpropagation applied to handwritten zip code recognition. ', 0], ['Neural Computation', 1], [', ', 0], ['1', 1], ['(4)', 0], [', 541–551', 0], ['.', 0]] },
@@ -1277,7 +1286,7 @@
                         <text x="40" y={nfy + 24} fontSize="13" fill="#475569">= (3·1 + 0·0 + 1·(−1))</text>
                         <text x="40" y={nfy + 44} fontSize="13" fill="#475569">+ (1·1 + 5·0 + 8·(−1))</text>
                         <text x="40" y={nfy + 64} fontSize="13" fill="#475569">+ (2·1 + 7·0 + 2·(−1)) = −5</text>
-                        {['La ventana rosa se multiplica elemento a', 'elemento por el kernel; la suma de productos', 'llena una celda del mapa y luego la ventana', 'se desplaza (stride).'].map((l, k) => (
+                        {['La ventana rosa se multiplica elemento a', 'elemento por el kernel; la suma de productos', 'llena una celda del mapa y luego la ventana', 'se desplaza (paso).'].map((l, k) => (
                             <text key={`nn-${k}`} x="16" y={nfy + 92 + k * 16} fontSize="12" fill="#64748B" fontStyle="italic">{l}</text>
                         ))}
                     </svg>
@@ -1337,7 +1346,7 @@
                             La ventana rosa se multiplica elemento a elemento por el kernel;
                         </text>
                         <text x={40} y={y0 + 5 * cel + 74} textAnchor="start" fontSize="11" fill="#64748B" fontStyle="italic">
-                            la suma de productos llena una celda del mapa y luego la ventana se desplaza (stride).
+                            la suma de productos llena una celda del mapa y luego la ventana se desplaza (paso).
                         </text>
                     </svg>
                     )}
@@ -1357,8 +1366,8 @@
         ============================================================ */
         const MultiChannelConvSVG = () => {
             const [ref, angosto] = useDiagramaAngosto(629);
-            const aria = 'Convolución multicanal: un filtro con la misma profundidad que la entrada RGB de tres canales produce un único mapa de características; aplicar N filtros distintos genera N mapas que se apilan en un volumen de profundidad N.';
-            const titulo = 'Cada filtro abarca los tres canales de la entrada y produce un solo mapa 2D; el número de filtros N fija la profundidad del volumen de salida.';
+            const aria = 'Convolución multicanal: un filtro con la misma profundidad que la entrada RGB de tres canales produce un único mapa de características; aplicar varios filtros distintos genera un mapa por filtro que se apilan en un volumen de profundidad N.';
+            const titulo = 'Cada filtro abarca los tres canales de la entrada y produce un solo mapa 2D; el número de filtros fija la profundidad del volumen de salida.';
             return (
             <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4">
                 <div ref={ref} className="overflow-x-auto">
@@ -1380,13 +1389,13 @@
                     <text x="30" y="236" textAnchor="middle" fontSize="22" fill="#15803D" fontWeight="bold">→</text>
                     <rect x="56" y="200" width="56" height="56" fill="#DCFCE7" stroke="#15803D" strokeWidth="2" />
                     <text x="84" y="276" textAnchor="middle" fontSize="12" fill="#15803D" fontWeight="bold">1 mapa</text>
-                    <text x="150" y="228" textAnchor="middle" fontSize="15" fill="#ED1E79" fontWeight="bold">× N</text>
+                    <text x="150" y="228" textAnchor="middle" fontSize="15" fill="#ED1E79" fontWeight="bold">× C<tspan baselineShift="sub" fontSize="70%">sal</tspan></text>
                     <text x="150" y="246" textAnchor="middle" fontSize="12" fill="#64748B">filtros</text>
-                    <text x="242" y="184" textAnchor="middle" fontSize="14" fill="#15803D" fontWeight="bold">N mapas</text>
+                    <text x="242" y="184" textAnchor="middle" fontSize="14" fill="#15803D" fontWeight="bold">C<tspan baselineShift="sub" fontSize="70%">sal</tspan> mapas</text>
                     {[0, 1, 2, 3].map((i) => (
                         <rect key={`nm-${i}`} x={198 + i * 12} y={196 + i * 12} width="52" height="52" fill="#DCFCE7" stroke="#15803D" strokeWidth="1.6" />
                     ))}
-                    <text x="260" y="304" textAnchor="middle" fontSize="12" fill="#64748B" fontStyle="italic">profundidad N</text>
+                    <text x="260" y="304" textAnchor="middle" fontSize="12" fill="#64748B" fontStyle="italic">profundidad C<tspan baselineShift="sub" fontSize="70%">sal</tspan></text>
                 </svg>
                 ) : (
                 <svg viewBox="0 0 740 250" className="w-full" style={{ minWidth: 640 }} role="img"
@@ -1406,18 +1415,18 @@
                     <text x="360" y="142" textAnchor="middle" fontSize="22" fill="#15803D" fontWeight="bold">→</text>
                     <rect x="392" y="95" width="60" height="60" fill="#DCFCE7" stroke="#15803D" strokeWidth="2" />
                     <text x="422" y="175" textAnchor="middle" fontSize="11" fill="#15803D" fontWeight="bold">1 mapa</text>
-                    <text x="512" y="138" textAnchor="middle" fontSize="14" fill="#ED1E79" fontWeight="bold">× N</text>
+                    <text x="512" y="138" textAnchor="middle" fontSize="14" fill="#ED1E79" fontWeight="bold">× C<tspan baselineShift="sub" fontSize="70%">sal</tspan></text>
                     <text x="512" y="156" textAnchor="middle" fontSize="10" fill="#64748B">filtros</text>
-                    <text x="645" y="38" textAnchor="middle" fontSize="13" fill="#15803D" fontWeight="bold">N mapas</text>
+                    <text x="645" y="38" textAnchor="middle" fontSize="13" fill="#15803D" fontWeight="bold">C<tspan baselineShift="sub" fontSize="70%">sal</tspan> mapas</text>
                     {[0, 1, 2, 3].map((i) => (
                         <rect key={`m-${i}`} x={585 + i * 14} y={70 + i * 14} width="60" height="60" fill="#DCFCE7" stroke="#15803D" strokeWidth="1.6" />
                     ))}
-                    <text x="650" y="192" textAnchor="middle" fontSize="11" fill="#64748B" fontStyle="italic">profundidad N</text>
+                    <text x="650" y="192" textAnchor="middle" fontSize="11" fill="#64748B" fontStyle="italic">profundidad C<tspan baselineShift="sub" fontSize="70%">sal</tspan></text>
                 </svg>
                 )}
                 </div>
                 {!angosto && <AvisoDesplazar />}
-                <PieFigura n="2.1.3" className="mt-2">Convolución multicanal: cada filtro abarca los tres canales y produce un único mapa; el número de filtros N determina la profundidad del volumen de salida.</PieFigura>
+                <PieFigura n="2.1.3" className="mt-2">Convolución multicanal: cada filtro abarca los tres canales y produce un único mapa; el número de filtros, C<sub>sal</sub>, determina la profundidad del volumen de salida.</PieFigura>
             </div>
             );
         };
@@ -1431,37 +1440,51 @@
                     <SectionHeader title="Capítulo 2.1 — Redes convolucionales (CNN) y Vision Transformers" icon={Icons.Grid} />
 
                     <p>
-                        Las imágenes son el dato más abundante y, a la vez, el más exigente del aprendizaje profundo. Enseñar a una
-                        máquina a <em>ver</em> es enseñarle a construir significado de lo simple a lo complejo —de los bordes al objeto—.
-                        Este capítulo recorre por qué las redes densas fracasan ante ellas, cómo la <strong>convolución</strong> resuelve el
-                        problema imitando al córtex visual, cómo evolucionaron las arquitecturas hasta <strong>ResNet</strong>,
-                        cómo los <strong>Vision Transformers</strong> reformulan el problema con atención, y cómo se lleva un
-                        modelo entrenado al borde de la selva colombiana.
+                        Enseñar a una máquina a <em>ver</em> es enseñarle a construir significado de lo simple a lo complejo: de los bordes
+                        al objeto. Este capítulo recorre por qué una red densa no es adecuada para las imágenes, cómo la{' '}
+                        <strong>convolución</strong> resuelve el problema, qué idea introdujo cada arquitectura hasta <strong>ResNet</strong>,
+                        cómo los <strong>Vision Transformers</strong> reformulan el problema con atención y cómo se lleva un modelo
+                        entrenado a un dispositivo en el campo.
                     </p>
+                    <Box type="info" label="Resultados de aprendizaje del capítulo">
+                        <p>Al terminar el capítulo se espera poder:</p>
+                        <ul>
+                            <li><strong>Calcular a mano</strong> una convolución, el tamaño de salida de una capa y su número de parámetros.</li>
+                            <li><strong>Explicar</strong> qué aportan la conectividad local, los parámetros compartidos y el <em>pooling</em>.</li>
+                            <li><strong>Comparar</strong> las arquitecturas de LeNet a ResNet por la idea que introdujo cada una.</li>
+                            <li><strong>Explicar</strong> cómo forma su secuencia un Vision Transformer y por qué necesita más datos que una CNN.</li>
+                            <li><strong>Elegir</strong> entre extracción de características y ajuste fino según los datos disponibles.</li>
+                            <li><strong>Justificar</strong> una técnica de compresión y cómo se comprueba lo que cuesta.</li>
+                        </ul>
+                    </Box>
                     <p className="text-sm text-gray-600">
-                        Los recuadros marcados <strong>«Para profundizar»</strong> amplían el tema con matices técnicos y pueden dejarse para
-                        una segunda lectura sin perder el hilo. Los <strong>retos prácticos</strong> y el <strong>modo práctica</strong> de las
-                        animaciones sirven para comprobar lo aprendido.
+                        Los recuadros marcados <strong>«Para profundizar»</strong> amplían el tema y pueden dejarse para una segunda lectura.
+                        Los <strong>retos prácticos</strong> y el <strong>modo práctica</strong> de las animaciones sirven para comprobar lo
+                        aprendido.
                     </p>
 
                     {/* ============== 1. Fundamentos biológicos y límites del MLP ============== */}
                     <h3>1. De la retina al córtex: la inspiración biológica</h3>
                     <p>
-                        El diseño de las <Termino def="Convolutional Neural Networks: redes que aplican filtros aprendibles sobre rejillas de píxeles.">CNN</Termino> no
-                        es arbitrario; es una abstracción matemática de cómo el cerebro procesa lo visual. La luz incide en la retina,
-                        viaja por el nervio óptico hacia el <Termino def="Estación de relevo del tálamo que reenvía la señal visual de la retina hacia la corteza.">núcleo geniculado lateral</Termino> y llega a la corteza visual primaria (V1) del
-                        lóbulo occipital. Las investigaciones de <Cita k="hubel1962receptive" n /> sobre la corteza visual, cuyos hallazgos
-                        les valieron el Premio Nobel de Fisiología o Medicina en 1981, revelaron una jerarquía de
-                        procesamiento con dos tipos de células:
+                        El diseño de las <Termino def="Convolutional Neural Networks: redes que aplican filtros aprendibles sobre rejillas de píxeles.">CNN</Termino>{' '}
+                        tiene una inspiración biológica. Los neurofisiólogos David Hubel y Torsten Wiesel determinaron muchos de los hechos
+                        básicos sobre el funcionamiento del sistema visual de los mamíferos{' '}
+                        <Cita k="goodfellow2016deep" p="§9.10, p. 358" />, y en 1981 recibieron la mitad del Premio Nobel de Fisiología o
+                        Medicina por sus descubrimientos sobre el procesamiento de la información en el sistema visual{' '}
+                        <Cita k="nobel1981" p="comunicado de prensa" />. Una capa convolucional se diseñó para recoger tres propiedades de
+                        la corteza visual primaria (V1) <Cita k="goodfellow2016deep" p="§9.10, p. 359" />:
                     </p>
                     <ul>
-                        <li><strong>Células simples:</strong> responden a patrones de luz muy específicos —bordes con cierta orientación dentro de un campo receptivo pequeño—.</li>
-                        <li><strong>Células complejas:</strong> con campos receptivos mayores, su respuesta es invariante a pequeñas traslaciones; agregan la información de varias células simples.</li>
+                        <li><strong>Un mapa espacial:</strong> V1 tiene una estructura bidimensional que refleja la de la imagen en la retina.</li>
+                        <li><strong>Células simples:</strong> su actividad se describe, hasta cierto punto, con una función lineal de la imagen en un campo receptivo pequeño y localizado. Las unidades detectoras de una red convolucional emulan esa propiedad.</li>
+                        <li><strong>Células complejas:</strong> responden a rasgos parecidos, pero son invariantes a pequeños desplazamientos de la posición del rasgo. Inspiran las unidades de <em>pooling</em>.</li>
                     </ul>
                     <p>
-                        Esa jerarquía es la piedra angular de las CNN <Cita k="fukushima1980neocognitron, lecun1989backpropagation" />: las primeras capas detectan bordes y colores (como V1), las
-                        intermedias forman texturas y formas (V2, V4) y las finales reconocen objetos completos (corteza temporal
-                        inferior).
+                        En esa descripción simplificada, la estrategia de detección seguida de <em>pooling</em> se repite al avanzar por el
+                        sistema visual <Cita k="goodfellow2016deep" p="§9.10, p. 359" />: la información fluye de la retina, por el
+                        núcleo geniculado lateral, a V1, y de ahí a V2, a V4 y a la corteza inferotemporal, el análogo más cercano a la última capa de características de una red
+                        convolucional <Cita k="goodfellow2016deep" p="§9.10, p. 360" />. La Figura 2.1.1 ilustra esa jerarquía, de lo simple
+                        a lo complejo.
                     </p>
 
                     <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4">
@@ -1482,39 +1505,39 @@
                             ))}
                         </div>
                         <PieFigura n="2.1.1" className="mt-3" fuente={<>fotografía de Giles Laurent (2024), <a href="https://commons.wikimedia.org/wiki/File:145_Jaguar_in_Encontro_das_%C3%81guas_State_Park_Photo_by_Giles_Laurent.jpg" target="_blank" rel="noopener noreferrer" style={{ color: '#BE185D', textDecoration: 'underline' }}>Wikimedia Commons</a>, licencia <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener noreferrer" style={{ color: '#BE185D', textDecoration: 'underline' }}>CC BY-SA 4.0</a>; recortes y filtro de elaboración propia (CC BY-SA 4.0).</>}>
-                            Analogía visual de la jerarquía de características: una CNN compone su comprensión de lo simple a lo
-                            complejo —bordes → texturas → partes → objeto—, como la jerarquía del córtex visual (V1 → V2 → V4 → corteza
-                            temporal inferior). Los paneles <strong>no son activaciones reales de una CNN</strong>: el primero es un filtro de
-                            bordes aplicado a la fotografía de un jaguar del Pantanal (Brasil) y los otros tres son recortes de ella. Para ver
-                            activaciones reales, véase <Cita k="olah2017feature" n />.
+                            Analogía visual de la jerarquía de características: de lo simple a lo complejo (bordes → texturas → partes →
+                            objeto). Los paneles <strong>no son activaciones reales de una CNN</strong>: el primero es un filtro de bordes
+                            aplicado a la fotografía de un jaguar del Pantanal (Brasil) y los otros tres son recortes de ella. La
+                            correspondencia con las áreas del sistema visual es una analogía. Para ver cómo una red entrenada con ImageNet
+                            construye su comprensión de las imágenes a lo largo de sus capas, véase <Cita k="olah2017feature" p="figura inicial" n />.
                         </PieFigura>
                     </div>
 
-                    <Box type="eth" label="Diferencias con el cerebro">
-                        Aunque inspiradas en la biología, las CNN difieren en eficiencia y aprendizaje. El cerebro opera con unos
-                        20 vatios y aprende categorías nuevas con poquísimos ejemplos (<em>few-shot</em>). Las CNN requieren miles de
-                        ejemplos etiquetados y cómputo masivo, y son vulnerables a <strong>ataques adversarios</strong> <Cita k="szegedy2013intriguing" />: perturbaciones
-                        invisibles al ojo humano pueden hacer que clasifiquen mal un objeto.
+                    <Box type="eth" label="Una analogía con límites">
+                        Los propios autores llaman «caricatura» a esta descripción. Las redes convolucionales son, hasta ahora, puramente
+                        visuales, mientras que el sistema visual humano hace mucho más que reconocer objetos: comprende escenas enteras;
+                        tampoco está claro cuán parecidos son los cómputos intermedios, y la distinción misma entre células simples y
+                        complejas podría no existir <Cita k="goodfellow2016deep" p="§9.10, p. 361" />. Además, las redes son vulnerables a los{' '}
+                        <strong>ejemplos adversarios</strong>: una perturbación apenas perceptible, hallada al maximizar el error de
+                        predicción, puede hacer que la red clasifique mal una imagen <Cita k="szegedy2013intriguing" p="resumen" />.
                     </Box>
 
-                    <h4>El fracaso del MLP en visión</h4>
+                    <h4>Por qué no basta un MLP</h4>
                     <p>
-                        Una imagen es una matriz tridimensional (alto × ancho × canales). Considérese una imagen en escala de grises de
-                        1.000 × 1.000 píxeles: 1 millón de entradas (3 millones si es RGB). En una red totalmente conectada, cada neurona de la primera capa se conecta a todas
-                        ellas. Con apenas 1.000 neuronas ocultas, el número de pesos sería:
+                        Una imagen es un arreglo de alto × ancho × canales. Considérese una fotografía de un megapíxel: un millón de
+                        entradas. Aun con una reducción drástica a mil unidades ocultas, la capa totalmente conectada tendría mil millones de
+                        parámetros <Cita k="zhang2023dive" p="§7.1" />:
                     </p>
-                    <Eq>{String.raw`$$ 1\,000\,000\ \text{entradas} \times 1\,000\ \text{neuronas} = 1\,000\,000\,000\ \text{pesos} $$`}</Eq>
+                    <Eq>{String.raw`$$ 10^{6}\ \text{entradas} \times 10^{3}\ \text{unidades} = 10^{9}\ \text{parámetros} $$`}</Eq>
                     <p>
-                        Mil millones de parámetros <em>solo en la primera capa</em>: un costo de cómputo que, además, alimenta el{' '}
-                        <Termino def="Sobreajuste: la red memoriza el ruido del entrenamiento y no generaliza.">sobreajuste</Termino>.
-                        Pero el daño más grave no es <em>computacional</em>, sino <strong>representacional</strong>: al aplanar la imagen
-                        en un vector, la red destruye la <strong>estructura espacial</strong> —deja de saber qué píxeles son vecinos— y
-                        carece de <strong>invarianza a la traslación</strong>. Concretamente: si entrena con un jaguar centrado, asocia la
-                        clase a los píxeles exactos del centro; basta con que el mismo jaguar aparezca desplazado unos pocos píxeles para
-                        que su vector aplanado resulte irreconocible respecto al anterior, y la red lo trate como un objeto nuevo que debe
-                        reaprender posición por posición.
+                        Y eso <em>solo en la primera capa</em>. Pero el costo no es el único problema. Dos principios deberían guiar el diseño de una red para imágenes: en sus primeras capas, la red
+                        debería responder de forma parecida al mismo fragmento sin importar dónde aparezca en la imagen (<strong>invarianza a
+                        la traslación</strong>), y debería concentrarse en regiones locales (<strong>localidad</strong>){' '}
+                        <Cita k="zhang2023dive" p="§7.1.1" />. Una capa densa no incorpora ninguno de los dos: al aplanar la imagen en un
+                        vector, trata cada píxel como una entrada sin vecinos. Un jaguar desplazado unos píxeles activa otras entradas, y la
+                        red tendría que aprenderlo de nuevo en cada posición.
                     </p>
-                    <Box type="tip" label="Analogía local — la red de cámaras trampa">
+                    <Box type="tip" label="Analogía (ilustrativa) · la red de cámaras trampa">
                         Conectar cada píxel con cada neurona es como exigir un cable directo entre <em>cada</em> cámara trampa de la
                         reserva y <em>todas</em> las demás: un tendido imposible de mantener. La convolución, en cambio, deja que cada
                         cámara vigile solo <em>su propio claro</em> (conectividad local) y que todas apliquen <em>el mismo criterio</em> de
@@ -1525,9 +1548,13 @@
                     {/* ============== 2. Anatomía de la convolución ============== */}
                     <h3>2. Anatomía de una red convolucional</h3>
                     <p>
-                        Las CNN superan al MLP mediante tres ideas: <strong>conexiones locales</strong>, <strong>pesos compartidos</strong> y
-                        <strong> submuestreo</strong>. Antes de examinar cada pieza conviene tener a la vista el recorrido completo que sigue
-                        una imagen dentro de la red; este apartado lo desarma pieza por pieza y, al final, lo pone en marcha de principio a fin.
+                        La convolución aprovecha tres ideas: <strong>interacciones dispersas</strong>,{' '}
+                        <strong>parámetros compartidos</strong> y <strong>representaciones equivariantes</strong>{' '}
+                        <Cita k="goodfellow2016deep" p="§9.2, pp. 329-330" />. Las interacciones son dispersas porque el filtro es más
+                        pequeño que la entrada <Cita k="goodfellow2016deep" p="§9.2, p. 330" />; los parámetros se comparten porque cada
+                        elemento del filtro se usa en todas las posiciones de la entrada, de modo que se aprende un solo conjunto de
+                        parámetros y no uno por posición <Cita k="goodfellow2016deep" p="§9.2, p. 333" />. Antes de examinar cada pieza
+                        conviene tener a la vista el recorrido completo que sigue una imagen dentro de la red:
                     </p>
                     <Pipeline steps={[
                         { num: 1, title: 'Entrada', desc: 'Matriz de píxeles: alto × ancho × canales.' },
@@ -1539,93 +1566,104 @@
 
                     <h4>La convolución: un filtro que busca un patrón</h4>
                     <p>
-                        El corazón del sistema es la <strong>convolución</strong>. Un <strong>filtro</strong> (o <em>kernel</em>) es una matriz
-                        pequeña —típicamente de 3 × 3— que funciona como una plantilla: se desliza sobre la entrada y, en cada posición, mide
-                        cuánto se parece la región subyacente a su patrón. Si la región coincide con la plantilla, el resultado es alto; si es
-                        su opuesto, es negativo. Los resultados de todas las posiciones forman un <em>mapa de características</em> —también
-                        llamado <em>mapa de activación</em>—, que indica <em>dónde</em> aparece el patrón. Es la versión matemática de las{' '}
-                        <strong>células simples</strong> de la sección anterior: cada filtro responde a un rasgo concreto dentro de un campo
-                        receptivo pequeño.
+                        Un <strong>filtro</strong> (o núcleo; en inglés, <em>kernel</em>) es un arreglo pequeño de parámetros —a menudo de
+                        3 × 3— que funciona como una plantilla: se desliza sobre la entrada y, en cada posición, mide cuánto se parece la
+                        región que tiene debajo a su patrón. Si la región coincide con la plantilla, el resultado es alto; si es su
+                        opuesto, es negativo. El resultado de todas las posiciones se llama a veces <strong>mapa de características</strong>{' '}
+                        (<em>feature map</em>) <Cita k="goodfellow2016deep" p="§9.1, pp. 327-328" />, que indica <em>dónde</em> aparece el
+                        patrón. La Figura 2.1.2 muestra una sola posición.
                     </p>
 
                     <ConvolucionSVG />
 
                     <p>
-                        La figura muestra una sola posición: se multiplica el filtro elemento a elemento por la región resaltada, se suman los
-                        productos y se añade un <strong>sesgo</strong> aprendido (aquí, cero). El filtro de la figura, con unos a la izquierda y
-                        menos unos a la derecha, es un detector de <strong>bordes verticales</strong>: el resultado −5 indica que, en esa región,
-                        la intensidad crece hacia la derecha. Escrita para cualquier posición, la operación es:
+                        Se multiplica el filtro elemento a elemento por la región resaltada, se suman los productos y se añade un{' '}
+                        <strong>sesgo</strong> aprendido (aquí, cero). El filtro de la figura, con unos a la izquierda y menos unos a la
+                        derecha, es un detector de <strong>bordes verticales</strong>: el resultado −5 indica que, en esa región, la
+                        intensidad crece hacia la derecha. Escrita para cualquier posición, la operación es:
                     </p>
-                    <Eq>{String.raw`$$ S(i,j) = (I * K)(i,j) + b = \sum_{m}\sum_{n} I(i+m,\,j+n)\cdot K(m,n) + b $$`}</Eq>
+                    <Eq>{String.raw`$$ S(i,j) = \sum_{m}\sum_{n} I(i+m,\,j+n)\cdot K(m,n) + b $$`}</Eq>
                     <p>
-                        donde {String.raw`\(I\)`} es la entrada, {String.raw`\(K\)`} la matriz del filtro, {String.raw`\(b\)`} el sesgo, y{' '}
-                        {String.raw`\(m\)`} y {String.raw`\(n\)`} recorren las filas y columnas del filtro. En adelante, {String.raw`\(k\)`}{' '}
-                        (minúscula) denota el <em>lado</em> del filtro: uno de 3 × 3 tiene {String.raw`\(k = 3\)`}.
+                        donde {String.raw`\(I\)`} es la entrada, {String.raw`\(K\)`} el filtro, {String.raw`\(b\)`} el sesgo, y{' '}
+                        {String.raw`\(m\)`} y {String.raw`\(n\)`} recorren las filas y las columnas del filtro. En adelante,{' '}
+                        {String.raw`\(k\)`} (minúscula) denota el <em>lado</em> del filtro: uno de 3 × 3 tiene {String.raw`\(k = 3\)`}.
                     </p>
                     <Box type="deep" label="Para profundizar · correlación cruzada">
-                        Con el signo {String.raw`\(+\)`} en {String.raw`\(I(i+m,\,j+n)\)`} esta operación es, en sentido estricto, una <em>correlación cruzada</em>; la convolución matemática invertiría el kernel {String.raw`\(\big(I(i-m,\,j-n)\big)\)`}. Como el kernel se <em>aprende</em>, la distinción es irrelevante en la práctica y por eso PyTorch, TensorFlow y Keras la llaman «convolución» <Cita k="goodfellow2016deep" p="sec. 9.1" />.
+                        Con el signo {String.raw`\(+\)`} en {String.raw`\(I(i+m,\,j+n)\)`}, esta operación es una <em>correlación cruzada</em>:
+                        lo mismo que la convolución, pero sin voltear el filtro. Muchas bibliotecas de aprendizaje automático implementan la
+                        correlación cruzada y la llaman convolución <Cita k="goodfellow2016deep" p="§9.1, pp. 328-329" />; la documentación
+                        de <code>nn.Conv2d</code> lo dice así <Cita k="pytorch_nn" p="Conv2d, v. 2.15" />. Como el filtro se aprende, un
+                        algoritmo con volteo aprendería simplemente el filtro volteado <Cita k="goodfellow2016deep" p="§9.1, p. 329" />.
                     </Box>
                     <p>
-                        A diferencia de los detectores clásicos (<Termino def="Operadores clásicos de detección de bordes en procesamiento de imágenes, con coeficientes fijos definidos a mano (no aprendidos).">Sobel, Canny</Termino>) diseñados a mano, los valores del kernel son
-                        <strong> parámetros aprendibles</strong>: la red los ajusta por <Termino def="Algoritmo que propaga el error hacia atrás para calcular gradientes.">retropropagación</Termino> hasta
-                        detectar las características útiles para la tarea. Si necesita distinguir un «8» de un «1», aprenderá sola un
-                        filtro que se active ante curvas.
+                        Los detectores clásicos (<Termino def="Operadores clásicos de detección de bordes en procesamiento de imágenes, con coeficientes fijos definidos a mano (no aprendidos).">Sobel, Canny</Termino>) tienen coeficientes diseñados a mano. En una red, en cambio,
+                        el filtro suele ser un arreglo de <strong>parámetros que el algoritmo de aprendizaje adapta</strong>{' '}
+                        <Cita k="goodfellow2016deep" p="§9.1, p. 328" />: la red los ajusta por <Termino def="Algoritmo que propaga el error hacia atrás para calcular gradientes.">retropropagación</Termino>, como
+                        cualquier otro peso.
                     </p>
 
                     {/* ============== Laboratorio interactivo de filtros ============== */}
                     <h4>Laboratorio de filtros</h4>
                     <p>
-                        Para ganar intuición sobre lo que «ve» cada filtro, el laboratorio siguiente permite elegir o dibujar la imagen, elegir
-                        uno de cuatro filtros clásicos —o editar uno propio— y observar cómo cambia el mapa de características al instante. Al
-                        pasar el cursor sobre una celda del mapa, o al tocarla, se resaltan su ventana en la imagen y su cálculo; el{' '}
-                        <em>modo práctica</em> oculta una celda para predecir su valor antes de comprobarlo.
+                        El laboratorio siguiente permite elegir o dibujar la imagen, elegir uno de cuatro filtros clásicos —o editar uno
+                        propio— y observar cómo cambia el mapa de características. Al pasar el cursor sobre una celda del mapa, o al
+                        tocarla, se resaltan su ventana en la imagen y su cálculo; el <em>modo práctica</em> oculta una celda para predecir
+                        su valor antes de comprobarlo.
                     </p>
                     <AntesDeInteractuar>con el filtro de borde vertical sobre una imagen con una línea vertical, ¿dónde se espera la activación más alta del mapa: sobre la línea, a sus lados o repartida por toda la imagen?</AntesDeInteractuar>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-4 overflow-hidden">
-                        <iframe id="cnn-filtros-frame" src="cnn-anatomia-interactiva.html?vista=filtros"
-                            title="Laboratorio interactivo de filtros convolucionales: imagen y filtro editables, relleno, stride, ReLU y pooling"
+                        <iframe id="cnn-filtros-frame" src="cnn-anatomia-interactiva.html?vista=filtros&v=20261126"
+                            title="Laboratorio interactivo de filtros convolucionales: imagen y filtro editables, relleno, paso, ReLU y pooling"
                             className="w-full rounded-lg" style={{ display: 'block', width: '100%', height: 1500, border: 0 }} loading="lazy"></iframe>
                         <p className="text-xs text-gray-500 italic text-center mt-2 px-2">
                             Laboratorio de filtros: el mapa de características se recalcula al cambiar la imagen, el filtro, el relleno o el
-                            <em> stride</em>, y los experimentos sugeridos guían la exploración. Fuente: elaboración propia.
+                            paso, y los experimentos sugeridos guían la exploración. Fuente: elaboración propia.
                         </p>
                     </div>
                     <Reto titulo="Reto práctico 1 · Una celda a mano" solucion={<>
                         <p className="!my-1">La ventana pasa a las columnas 1 a 3 de las tres primeras filas: {String.raw`\(\begin{bmatrix}0&1&2\\5&8&9\\7&2&5\end{bmatrix}\)`}.</p>
-                        <p className="!my-1">Fila a fila, con el kernel {String.raw`\((1,\ 0,\ -1)\)`}: {String.raw`\((0-2)+(5-9)+(7-5) = -2-4+2 = -4\)`}.</p>
+                        <p className="!my-1">Fila a fila, con el filtro {String.raw`\((1,\ 0,\ -1)\)`}: {String.raw`\((0-2)+(5-9)+(7-5) = -2-4+2 = -4\)`}.</p>
                         <p className="!my-1">Así, {String.raw`\(S_{0,1} = -4\)`}: en esa región la intensidad también crece hacia la derecha. Tras la ReLU queda {String.raw`\(\max(0,-4) = 0\)`}: un borde en el sentido contrario al que busca el filtro no deja señal.</p>
                     </>}>
-                        En la Figura 2.1.2 la ventana se desplaza una columna a la derecha (<em>stride</em> 1). ¿Cuánto vale {String.raw`\(S_{0,1}\)`}?
+                        En la Figura 2.1.2 la ventana se desplaza una columna a la derecha (paso 1). ¿Cuánto vale {String.raw`\(S_{0,1}\)`}?
                         ¿Y después de aplicar la ReLU?
                     </Reto>
 
                     <h4>ReLU y <em>pooling</em>: quedarse con lo importante</h4>
                     <p>
                         Tras cada convolución se aplica la activación <strong>ReLU</strong> ({String.raw`\(\max(0,x)\)`}): anula los valores
-                        negativos —las regiones opuestas al patrón— y conserva los positivos. Así introduce la <strong>no linealidad</strong>{' '}
-                        sin la cual apilar convoluciones colapsaría en una única transformación lineal, incapaz de modelar patrones complejos.
+                        negativos —las regiones opuestas al patrón— y conserva los positivos. Es la <strong>no linealidad</strong> sin la
+                        cual, como se vio en el Módulo 1, apilar capas lineales equivale a una sola.
                     </p>
                     <p>
-                        Después, el <strong><em>pooling</em></strong> (submuestreo) resume cada región del mapa en un solo número. El{' '}
-                        <strong><em>max pooling</em></strong> toma el máximo de cada región (p. ej., 2 × 2): si un rasgo se detectó allí, lo
-                        conserva y descarta su ubicación exacta, lo que da <strong>invarianza a pequeñas traslaciones</strong>. El{' '}
-                        <strong><em>average pooling</em></strong> promedia; su variante <em>global average pooling</em> reduce todo el mapa a
-                        un vector antes de clasificar, eliminando capas densas masivas. Ninguno de los dos tiene parámetros que aprender.
-                        Resulta contraintuitivo que <em>descartar</em> información mejore el modelo: al recortar la resolución, el{' '}
-                        <em>pooling</em> reduce los parámetros de las capas siguientes y, con ello, el sobreajuste, y suele favorecer la
-                        generalización.
+                        Después viene el <strong><em>pooling</em></strong>, que sustituye la salida de la red en cada posición por un
+                        resumen estadístico de las salidas vecinas; el <strong><em>max pooling</em></strong>, por ejemplo, informa el máximo
+                        dentro de una vecindad rectangular <Cita k="goodfellow2016deep" p="§9.3, p. 335" />, y el <em>average pooling</em>,
+                        el promedio. Sirve a dos propósitos: mitigar la sensibilidad de las capas convolucionales a la posición y reducir
+                        la resolución espacial <Cita k="zhang2023dive" p="§7.5" />. A diferencia de la convolución, no tiene parámetros{' '}
+                        <Cita k="zhang2023dive" p="§7.5.1" />.
                     </p>
                     <p>
-                        Esa es la división del trabajo que explica el éxito en visión: la <strong>convolución</strong> aprende{' '}
-                        <em>qué</em> patrón aparece, y el <strong><em>pooling</em></strong>, más tolerante a la posición, difumina <em>dónde</em>{' '}
-                        aparece exactamente —esa tolerancia a la posición es justo lo que le faltaba al MLP—.
+                        El <em>pooling</em> ayuda a que la representación sea <strong>aproximadamente invariante a pequeñas
+                        traslaciones</strong> de la entrada: si esta se desplaza un poco, la mayoría de las salidas no cambia{' '}
+                        <Cita k="goodfellow2016deep" p="§9.3, p. 336" />. No es una invarianza a cualquier desplazamiento: un objeto que
+                        pasa de una esquina a la opuesta cambia el mapa. Puede verse, además, como un supuesto infinitamente fuerte sobre la función que
+                        aprende la capa —que debe ser invariante a pequeñas traslaciones—; cuando el supuesto es
+                        correcto, puede mejorar mucho la eficiencia estadística de la red <Cita k="goodfellow2016deep" p="§9.3, p. 337" />. Una variante, el <em>global average pooling</em>,
+                        reduce cada canal a un solo número antes de la capa de clasificación; así lo usa GoogLeNet{' '}
+                        <Cita k="zhang2023dive" p="§8.4.2" />.
+                    </p>
+                    <p>
+                        La división del trabajo es esta: la <strong>convolución</strong> detecta <em>qué</em> patrón aparece y conserva
+                        dónde (es equivariante: si la entrada se desplaza, el mapa se desplaza igual), y el{' '}
+                        <strong><em>pooling</em></strong> vuelve la respuesta más tolerante a la posición exacta.
                     </p>
 
                     {/* ============== Animación interactiva: pipeline CNN ============== */}
                     <h4>Anatomía en movimiento: el recorrido interactivo</h4>
                     <p>
                         Hasta aquí las piezas se presentaron por separado; la siguiente animación las pone en marcha de principio a fin sobre un
-                        ejemplo mínimo —clasificar una «X» o una «O» en una rejilla de 6×6—. Cada paso muestra lo que entra, la operación y lo
+                        ejemplo mínimo: clasificar una «X» o una «O» en una rejilla de 6 × 6. Cada paso muestra lo que entra, la operación y lo
                         que sale. Al final, el mapa reducido se <strong>aplana</strong> en un vector que alimenta una capa densa, y la capa{' '}
                         <strong>softmax</strong> convierte las puntuaciones sin escalar (los <em>logits</em>) en probabilidades de clase que{' '}
                         <strong>suman 1</strong>. El recorrido avanza paso a paso o en modo automático, y el modo práctica pide predecir
@@ -1633,7 +1671,7 @@
                     </p>
                     <AntesDeInteractuar>en la «X», tras la convolución con el filtro diagonal, la ReLU y el <em>pooling</em>, ¿se espera que la señal más alta del mapa reducido de 2 × 2 quede repartida por igual en las cuatro casillas, concentrada en dos esquinas opuestas o en el centro? ¿Y en la «O»?</AntesDeInteractuar>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-4 overflow-hidden">
-                        <iframe id="cnn-anatomia-frame" src="cnn-anatomia-interactiva.html"
+                        <iframe id="cnn-anatomia-frame" src="cnn-anatomia-interactiva.html?v=20261126"
                             title="Animación interactiva: anatomía de una red convolucional, recorrido paso a paso"
                             className="w-full rounded-lg" style={{ display: 'block', width: '100%', height: 1100, border: 0 }} loading="lazy"></iframe>
                         <p className="text-xs text-gray-500 italic text-center mt-2 px-2">
@@ -1643,65 +1681,68 @@
                         </p>
                     </div>
 
-                    <Box type="tip" label="Recurso externo · una CNN real para explorar">
-                        Para ver estos mismos pasos sobre una red entrenada de verdad, conviene explorar{' '}
-                        <a href="https://poloclub.github.io/cnn-explainer/" target="_blank" rel="noopener noreferrer" style={{ color: '#BE185D', fontWeight: 600, textDecoration: 'underline' }}>CNN Explainer</a>{' '}
-                        <Cita k="wang2021cnn" />: una CNN <em>Tiny VGG</em> que clasifica imágenes en 10 clases y permite pasar el cursor sobre las
-                        matrices para mover el kernel y ver el producto punto, además de variar en vivo el <em>padding</em>, el tamaño de
-                        kernel y el <em>stride</em>. Software libre (licencia MIT) del Polo Club of Data Science (Georgia Tech).
+                    <Box type="tip" label="Recurso externo · una CNN entrenada para explorar">
+                        Como complemento conviene explorar{' '}
+                        <a href="https://poloclub.github.io/cnn-explainer/" target="_blank" rel="noopener noreferrer" style={{ color: '#BE185D', fontWeight: 600, textDecoration: 'underline' }}>CNN Explainer</a>,
+                        una herramienta de visualización interactiva pensada para no expertos, que corre en el navegador y es de código
+                        abierto <Cita k="wang2021cnn" p="resumen y §1" />. Muestra una red <em>Tiny VGG</em> entrenada para clasificar
+                        imágenes de diez clases <Cita k="wang2021cnn" p="fig. 4" />.
                     </Box>
 
-                    <h4>Hiperparámetros que controlan la dimensión</h4>
+                    <h4>Relleno y paso: los hiperparámetros que controlan el tamaño</h4>
                     <p>
-                        Dos hiperparámetros deciden cómo se desliza el filtro y, con ello, el tamaño del mapa de salida. Ambos pueden probarse
-                        con los controles «Relleno P» y «<em>Stride</em> S» del laboratorio de filtros.
+                        Dos hiperparámetros deciden cómo se desliza el filtro y, con ello, el tamaño del mapa de salida: el{' '}
+                        <strong>relleno</strong> (<em>padding</em>), {String.raw`\(p\)`}, y el <strong>paso</strong> (<em>stride</em>),{' '}
+                        {String.raw`\(s\)`}. Ambos pueden probarse con los controles del laboratorio de filtros.
                     </p>
                     <Accordion items={[
                         {
-                            titulo: <><em>Stride</em> (zancada): cuánto se desplaza el filtro</>,
-                            contenido: <span>Con <em>stride</em> = 1 el filtro se mueve píxel a píxel y preserva resolución (mayor costo). Con <em>stride</em> ≥ 2 salta píxeles y reduce la dimensión espacial (<em>downsampling</em>), aprendiendo los parámetros de la reducción.</span>
+                            titulo: <>Relleno (<em>padding</em>): proteger los bordes</>,
+                            contenido: <span>Al aplicar convoluciones se pierden píxeles en el perímetro de la imagen, y los de las esquinas casi no se usan; una solución sencilla es añadir píxeles de relleno, de ordinario ceros, alrededor de la entrada <Cita k="zhang2023dive" p="§7.3.1" />. Sin relleno ({String.raw`\(p = 0\)`}), el mapa se encoge. Con filtro de lado impar, paso 1 y {String.raw`\(p = \lfloor k/2 \rfloor\)`}, la salida mide lo mismo que la entrada: es el relleno «mitad» o «igual» (<em>same</em>) <Cita k="dumoulin2016guide" p="§2.2.1, relación 3" />.</span>
                         },
                         {
-                            titulo: <><em>Padding</em> (relleno): proteger los bordes</>,
-                            contenido: <span>Aplicar convoluciones encoge la imagen y descuida los bordes. El <em>zero-padding</em> agrega ceros alrededor de la entrada. El <strong>valid padding</strong> no rellena ({String.raw`\(P=0\)`}); el <strong>same padding</strong> rellena para conservar el tamaño con {String.raw`\(P=\tfrac{k-1}{2}\)`}, clave en ResNet para mantener las dimensiones espaciales y permitir la suma residual {String.raw`\(F(x)+x\)`} dentro del bloque.</span>
+                            titulo: <>Paso (<em>stride</em>): cuánto se desplaza el filtro</>,
+                            contenido: <span>Con paso 1 el filtro se mueve de celda en celda. A veces, por eficiencia de cómputo o porque se quiere reducir la resolución, la ventana se mueve más de un elemento a la vez y se salta las posiciones intermedias <Cita k="zhang2023dive" p="§7.3.2" />. Es una reducción de resolución hecha por la propia convolución, con parámetros que se aprenden.</span>
                         },
                     ]} />
 
-                    <p>El tamaño de salida de una capa convolucional se obtiene con la fórmula general <Cita k="dumoulin2016guide" />:</p>
-                    <Eq>{String.raw`$$ O = \left\lfloor \frac{W - k + 2P}{S} \right\rfloor + 1 $$`}</Eq>
+                    <p>El tamaño de salida, en el caso general, es <Cita k="dumoulin2016guide" p="§2.4, relación 6" />:</p>
+                    <Eq>{String.raw`$$ O = \left\lfloor \frac{W + 2p - k}{s} \right\rfloor + 1 $$`}</Eq>
                     <p>
-                        donde {String.raw`\(W\)`} es el tamaño de entrada, {String.raw`\(k\)`} el lado del kernel, {String.raw`\(P\)`} el
-                        relleno y {String.raw`\(S\)`} el <em>stride</em>. Una imagen de 224 × 224 con un filtro 3 × 3, sin relleno y <em>stride</em> 1,
-                        produce un mapa de {String.raw`\(\lfloor(224-3)/1\rfloor + 1 = 222\)`} de lado.
+                        donde {String.raw`\(W\)`} es el tamaño de entrada, {String.raw`\(k\)`} el lado del filtro, {String.raw`\(p\)`} el
+                        relleno y {String.raw`\(s\)`} el paso (la fuente escribe {String.raw`\(i\)`} y {String.raw`\(o\)`} para la entrada y
+                        la salida). Una imagen de 224 × 224 con un filtro de 3 × 3, sin relleno y con paso 1, produce un mapa de{' '}
+                        {String.raw`\(\lfloor(224-3)/1\rfloor + 1 = 222\)`} de lado.
                     </p>
                     <Reto titulo="Reto práctico 2 · La primera capa de ResNet" solucion={<>
-                        <p className="!my-1">{String.raw`\(O = \left\lfloor \frac{224 - 7 + 2\cdot 3}{2} \right\rfloor + 1 = \left\lfloor \frac{223}{2} \right\rfloor + 1 = 111 + 1 = 112\)`}.</p>
-                        <p className="!my-1">El mapa mide 112 × 112: con <em>stride</em> 2, la red reduce la resolución a la mitad desde la primera capa, un submuestreo cuyos parámetros se aprenden.</p>
+                        <p className="!my-1"><strong>(a)</strong> Sin relleno: {String.raw`\(O = \left\lfloor \frac{224 - 7}{2} \right\rfloor + 1 = 108 + 1 = 109\)`}. No son los 112 de la tabla.</p>
+                        <p className="!my-1"><strong>(b)</strong> Con {String.raw`\(p = 3\)`}: {String.raw`\(O = \left\lfloor \frac{224 + 6 - 7}{2} \right\rfloor + 1 = \left\lfloor \frac{223}{2} \right\rfloor + 1 = 111 + 1 = 112\)`}. Con {String.raw`\(p = 2\)`} saldría 111, y con {String.raw`\(p = 4\)`}, 113: el relleno es 3.</p>
+                        <p className="!my-1"><strong>(c)</strong> El paso 2 es lo que reduce la resolución a cerca de la mitad; el relleno decide si queda en 109, 111 o 112.</p>
                     </>}>
-                        La primera capa convolucional de ResNet recibe imágenes de 224 × 224 y aplica filtros de 7 × 7 con relleno {String.raw`\(P = 3\)`} y{' '}
-                        <em>stride</em> 2 <Cita k="he2016deep" />. ¿De qué tamaño es su mapa de salida?
+                        La primera capa convolucional de ResNet aplica 64 filtros de 7 × 7 con paso 2 y entrega mapas de
+                        112 × 112 <Cita k="he2016deep" p="§3.3, tabla 1" />; la entrada es de 224 × 224. (a) ¿Qué tamaño tendría la salida sin
+                        relleno? (b) ¿Qué relleno {String.raw`\(p\)`} da exactamente 112? (c) ¿Qué papel cumple cada hiperparámetro?
                     </Reto>
 
                     <h4>Convolución multicanal: de un canal a la profundidad</h4>
                     <p>
-                        El ejemplo anterior usa un único canal, pero una imagen a color tiene <strong>tres</strong> (rojo, verde
-                        y azul). La convolución se adapta de forma natural: el filtro adquiere la misma profundidad que la entrada.
-                        Para una entrada de 3 canales, cada filtro es un volumen {String.raw`\(3\times 3\times 3\)`} que se desliza
-                        sobre el alto y el ancho, multiplica elemento a elemento <em>los tres canales a la vez</em> y suma todos los
-                        productos en un <strong>único</strong> número por posición. Así, un filtro —por muchos canales que tenga—
-                        produce siempre <strong>un</strong> mapa de características bidimensional.
+                        El ejemplo anterior usa un único canal, pero una imagen en color tiene <strong>tres</strong> (rojo, verde y azul).
+                        El filtro adquiere entonces la misma profundidad que la entrada: con {String.raw`\(C_{\text{ent}}\)`} canales de
+                        entrada, se hace la correlación cruzada canal por canal y se suman los {String.raw`\(C_{\text{ent}}\)`} resultados{' '}
+                        <Cita k="zhang2023dive" p="§7.4.1" />. Así, un filtro —por muchos canales que tenga— produce <strong>un</strong>{' '}
+                        mapa de características bidimensional (Figura 2.1.3).
                     </p>
                     <p>
-                        La profundidad de la salida no la fija la entrada, sino el <strong>número de filtros</strong>: aplicar
-                        {String.raw` \(N\)`} filtros independientes genera {String.raw`\(N\)`} mapas que se apilan en un volumen de
-                        profundidad {String.raw`\(N\)`}. Cada filtro aprende a detectar un patrón distinto (un borde diagonal, una
-                        mancha de color, una textura). El número de parámetros de la capa es, por tanto:
+                        La profundidad de la salida no la fija la entrada, sino el <strong>número de filtros</strong>,{' '}
+                        {String.raw`\(C_{\text{sal}}\)`}: cada filtro produce un canal de salida, y el filtro completo de la capa es un
+                        arreglo de {String.raw`\(C_{\text{sal}}\times C_{\text{ent}}\times k\times k\)`}{' '}
+                        <Cita k="zhang2023dive" p="§7.4.2" />. El número de parámetros de la capa es, por tanto:
                     </p>
-                    <Eq>{String.raw`$$ \text{parámetros} = \big(\underbrace{k \times k \times C_{\text{in}}}_{\text{un filtro}} + 1\big)\times N $$`}</Eq>
+                    <Eq>{String.raw`$$ \text{parámetros} = \big(\underbrace{k \times k \times C_{\text{ent}}}_{\text{un filtro}} + 1\big)\times C_{\text{sal}} $$`}</Eq>
                     <p>
-                        donde {String.raw`\(k\)`} es el lado del kernel, {String.raw`\(C_{\text{in}}\)`} los canales de entrada,
-                        el {String.raw`\(+1\)`} el sesgo y {String.raw`\(N\)`} el número de filtros. Una capa {String.raw`\(3\times 3\)`} con 3 canales de entrada y 16 filtros usa apenas
-                        {String.raw` \((3\cdot 3\cdot 3 + 1)\times 16 = 448\)`} parámetros, frente a los mil millones del MLP del inicio.
+                        donde el {String.raw`\(+1\)`} es el sesgo de cada filtro. Una capa de 3 × 3 con 3 canales de entrada y 16 filtros
+                        usa {String.raw`\((3\cdot 3\cdot 3 + 1)\times 16 = 448\)`} parámetros, frente a los mil millones de la capa densa del
+                        inicio. Y esa cuenta no depende del tamaño de la imagen.
                     </p>
 
                     <MultiChannelConvSVG />
@@ -1709,18 +1750,22 @@
                     <h4>La misma idea, en tres dimensiones</h4>
                     <p>
                         La animación siguiente recorre la capa paso a paso: el filtro atraviesa toda la profundidad de la entrada, escribe
-                        un número por posición y los mapas de los N filtros se apilan en el volumen de salida. El contador de parámetros
-                        y el botón «Caso del texto» reproducen la cuenta de 448; la segunda vista muestra cómo crece el campo receptivo
-                        al apilar capas 3 × 3.
+                        un número por posición y los mapas de los filtros se apilan en el volumen de salida. El contador de parámetros y el
+                        botón «Caso del texto» reproducen la cuenta de 448. La segunda vista muestra cómo crece el{' '}
+                        <strong>campo receptivo</strong> —todos los elementos de las capas anteriores que pueden afectar al cálculo de una unidad{' '}
+                        <Cita k="zhang2023dive" p="§7.2.6" />— al apilar capas de 3 × 3 sin <em>pooling</em> entre ellas: dos capas tienen un campo
+                        receptivo efectivo de 5 × 5 y tres, de 7 × 7{' '}
+                        <Cita k="simonyan2015very" p="§2.3" />.
                     </p>
-                    <AntesDeInteractuar>si la capa pasa de 4 a 16 filtros, ¿cambia el tamaño de cada mapa de salida o solo la profundidad del volumen? ¿Y si se cambia el <em>stride</em> de 1 a 2?</AntesDeInteractuar>
+                    <AntesDeInteractuar>si la capa pasa de 4 a 16 filtros, ¿cambia el tamaño de cada mapa de salida o solo la profundidad del volumen? ¿Y si se cambia el paso de 1 a 2?</AntesDeInteractuar>
                     <div className="my-4">
-                        <iframe id="convolucion-3d-frame" src="convolucion-volumetrica-3d.html" title="Animación 3D: convolución volumétrica y campo receptivo"
+                        <iframe id="convolucion-3d-frame" src="convolucion-volumetrica-3d.html?v=20261126" title="Animación 3D: convolución volumétrica y campo receptivo"
                             className="w-full rounded-lg" style={{ display: 'block', width: '100%', height: 1150, border: 0 }} loading="lazy"></iframe>
                     </div>
                     <PieFigura n="2.1.4" className="-mt-2 mb-4" fuente="elaboración propia (animación interactiva; valores enteros de juguete con semilla fija).">
-                        Convolución volumétrica: cada filtro k × k × C<sub>in</sub> produce un mapa; N filtros dan un volumen de salida de
-                        profundidad N. La convolución de la animación coincide con la de PyTorch (<code>torch.nn.functional.conv2d</code>).
+                        Convolución volumétrica: cada filtro de k × k × C<sub>ent</sub> produce un mapa; C<sub>sal</sub> filtros dan un
+                        volumen de salida de profundidad C<sub>sal</sub>. La convolución de la animación coincide con la de PyTorch
+                        (<code>torch.nn.functional.conv2d</code>).
                     </PieFigura>
 
                     <CodeBlock title="CNN: cómo cambian las dimensiones" lang="pytorch" code={`import torch
@@ -1730,13 +1775,13 @@ import torch.nn as nn
 x = torch.randn(1, 3, 224, 224)
 print(x.shape)  # torch.Size([1, 3, 224, 224])
 
-# Convolución 3->16 filtros, kernel 3x3, sin padding, stride 1
-# Fórmula: O = floor((W - k + 2P) / S) + 1
+# Convolución: 3 canales de entrada, 16 filtros de 3x3, sin relleno, paso 1
+# Tamaño de salida: O = floor((W + 2p - k) / s) + 1
 conv = nn.Conv2d(in_channels=3, out_channels=16, kernel_size=3)
 x = conv(x)
 print(x.shape)  # torch.Size([1, 16, 222, 222])  -> 222 = (224 - 3) / 1 + 1
 
-# Submuestreo (pooling): la mitad de la resolución espacial
+# Max pooling de 2x2: la mitad de la resolución espacial
 pool = nn.MaxPool2d(2)
 x = pool(x)
 print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
@@ -1751,21 +1796,21 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     </Reto>
 
                     <h4>Tipos de capa en una CNN</h4>
-                    <p>La tabla resume, en el orden del recorrido, las capas de este apartado; sirve como ficha de repaso.</p>
+                    <p>La tabla resume, en el orden del recorrido, las capas de este apartado. Elaboración propia a partir de lo anterior.</p>
                     <div className="overflow-x-auto my-4">
                         <table>
                             <thead>
                                 <tr>
-                                    <th>Tipo de capa</th><th>Función</th><th>Efecto en W×H</th><th>Profundidad</th><th>Parámetros</th>
+                                    <th>Tipo de capa</th><th>Función</th><th>Alto y ancho</th><th>Profundidad</th><th>Parámetros</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr><td><strong>Convolucional</strong></td><td>Extracción de características: cada filtro busca un patrón</td><td>Según <em>stride</em>/<em>padding</em></td><td>La fija el n.º de filtros</td><td>Kernel + sesgo: (k·k·C<sub>in</sub> + 1)·N</td></tr>
+                                <tr><td><strong>Convolucional</strong></td><td>Cada filtro busca un patrón</td><td>Según el paso y el relleno</td><td>La fija el n.º de filtros</td><td>(k·k·C<sub>ent</sub> + 1)·C<sub>sal</sub></td></tr>
                                 <tr><td><strong>ReLU</strong></td><td>No linealidad: anula los negativos</td><td>Igual</td><td>Igual</td><td>Ninguno</td></tr>
-                                <tr><td><strong><em>Pooling</em></strong></td><td>Reducción espacial, invarianza local</td><td>Reduce (≈ /2)</td><td>Igual</td><td>Ninguno</td></tr>
-                                <tr><td><strong>Aplanado (<em>flatten</em>)</strong></td><td>Convierte el volumen en un vector</td><td>N/A (vector de H·W·C valores)</td><td>N/A</td><td>Ninguno</td></tr>
-                                <tr><td><strong>Densa (totalmente conectada)</strong></td><td>Clasificación</td><td>N/A (entrada aplanada)</td><td>N/A</td><td>Matriz densa + sesgos</td></tr>
-                                <tr><td><strong>Softmax</strong></td><td>Probabilidades por clase que suman 1</td><td>N/A</td><td>N/A</td><td>Ninguno</td></tr>
+                                <tr><td><strong><em>Pooling</em></strong></td><td>Resume regiones; tolerancia a pequeñas traslaciones</td><td>Lo reduce (a la mitad con ventana de 2 × 2)</td><td>Igual</td><td>Ninguno</td></tr>
+                                <tr><td><strong>Aplanado (<em>flatten</em>)</strong></td><td>Convierte el volumen en un vector</td><td>Vector de H·W·C valores</td><td>—</td><td>Ninguno</td></tr>
+                                <tr><td><strong>Densa (totalmente conectada)</strong></td><td>Clasificación</td><td>—</td><td>—</td><td>Matriz de pesos y sesgos</td></tr>
+                                <tr><td><strong>Softmax</strong></td><td>Probabilidades por clase, que suman 1</td><td>—</td><td>—</td><td>Ninguno</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -1773,48 +1818,81 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     {/* ============== 3. Evolución histórica ============== */}
                     <h3>3. Evolución de las arquitecturas CNN</h3>
                     <p>
-                        Conocer esta evolución no es cultura general: explica por qué hoy se parte de ResNet o EfficientNet en proyectos
-                        de transferencia de aprendizaje.
+                        Cada arquitectura de esta cronología introdujo una idea que sigue en uso. El marco es el concurso ImageNet
+                        (ILSVRC): cerca de 1,2 millones de imágenes de entrenamiento en 1000 clases{' '}
+                        <Cita k="russakovsky2015imagenet" p="§3.1.4, pp. 7-8" />, en el que, desde su comienzo, el error de
+                        clasificación bajó de 28,2 % a 6,7 % (contando solo los equipos que usaron los datos de entrenamiento provistos) <Cita k="russakovsky2015imagenet" p="§6.1.1, p. 22" />. El error que se
+                        informa es el <em>top-5</em>: la respuesta cuenta como correcta si la clase verdadera está entre las cinco
+                        propuestas del modelo.
                     </p>
                     <Timeline eventos={[
-                        { year: '1998 · LeNet-5', text: <><Cita k="lecun1998gradient" n /> demuestran que una red aprende patrones visuales desde los píxeles. 7 capas, <em>average pooling</em>, tanh/sigmoide; se evaluó en MNIST y se desplegó para leer cheques bancarios. Limitada a imágenes pequeñas en gris (32×32).</> },
-                        { year: '2012 · AlexNet', text: <><Cita k="krizhevsky2012imagenet" n /> ganan ImageNet bajando el error top-5 de ~26 % a 15,3 % <Cita k="russakovsky2015imagenet" />. 8 capas, ReLU, dos GPU en paralelo y <em>dropout</em> para sus 60 millones de parámetros. El «Big Bang» del aprendizaje profundo.</> },
-                        { year: '2014 · VGGNet', text: <>Oxford apuesta por la uniformidad <Cita k="simonyan2015very" />: pilas de filtros 3×3. Dos capas 3×3 igualan el campo receptivo de una 5×5 con menos parámetros y más no linealidades. Desventaja: VGG-16 pesa ~138 millones de parámetros.</> },
-                        { year: '2014 · GoogLeNet', text: <>El módulo Inception aplica varios tamaños de filtro en paralelo y usa convoluciones 1×1 como cuello de botella: unos 5 millones de parámetros, 12 veces menos que los 60 millones de AlexNet <Cita k="szegedy2015going, szegedy2016rethinking" />.</> },
-                        { year: '2015 · ResNet', text: <><Cita k="he2016deep" n /> introducen conexiones de salto: la red aprende F(x) y entrega F(x)+x. Permite entrenar 152 capas y alcanza un error top-5 de 3,57 % (con un ensamble de modelos), por debajo del ~5 % humano de referencia <Cita k="russakovsky2015imagenet" />. Sigue siendo una de las redes troncales (<em>backbones</em>) de referencia; hoy compite con CNN modernizadas como ConvNeXt <Cita k="liu2022convnet" /> y con ViT preentrenados.</> },
+                        { year: '1998 · LeNet-5', text: <>Combina tres ideas de arquitectura: campos receptivos locales, pesos compartidos y submuestreo <Cita k="lecun1998gradient" p="p. 6" />. Tiene dos capas convolucionales y tres totalmente conectadas, con activaciones sigmoides y <em>average pooling</em> <Cita k="zhang2023dive" p="§7.6.1" />. Se desplegó comercialmente en un sistema de lectura de cheques bancarios <Cita k="lecun1998gradient" p="pp. 1-2" />.</> },
+                        { year: '2012 · AlexNet', text: <>Cinco capas convolucionales y tres totalmente conectadas, 60 millones de parámetros y <em>dropout</em> contra el sobreajuste <Cita k="krizhevsky2012imagenet" p="resumen" />; con ReLU, que entrena varias veces más rápido que tanh <Cita k="krizhevsky2012imagenet" p="§3.1" />. Ganó ILSVRC-2012 con 15,3 % de error <em>top-5</em>, frente al 26,2 % del segundo lugar. Esa cifra es de un promedio de siete redes, dos de ellas preentrenadas con más datos; una sola red obtuvo 18,2 % <Cita k="krizhevsky2012imagenet" p="§6, p. 7" />.</> },
+                        { year: '2014 · VGG', text: <>Apuesta por la uniformidad: pilas de filtros de 3 × 3. Sin <em>pooling</em> entre ellas, dos capas de 3 × 3 tienen el campo receptivo efectivo de una de 5 × 5, y tres, el de una de 7 × 7; frente a una sola capa de 7 × 7, y con el mismo número de canales a la entrada y a la salida, las tres de 3 × 3 tienen menos parámetros y más no linealidades <Cita k="simonyan2015very" p="§2.3" />. Su costo: 138 millones de parámetros en su configuración D <Cita k="simonyan2015very" p="§2.2, tabla 2" />.</> },
+                        { year: '2014 · GoogLeNet', text: <>Red de 22 capas <Cita k="szegedy2015going" p="resumen" /> cuyo bloque Inception tiene cuatro ramas paralelas, con convoluciones de 1 × 1, 3 × 3 y 5 × 5 <Cita k="zhang2023dive" p="§8.4.1" />. En esa arquitectura, las convoluciones de 1 × 1 sirven sobre todo para reducir la dimensión y quitar cuellos de botella de cómputo <Cita k="szegedy2015going" p="§2" />. Según sus autores, usa 12 veces menos parámetros que AlexNet <Cita k="szegedy2015going" p="§1" />. Ganó ILSVRC-2014 con 6,67 % de error <em>top-5</em>, con un ensamble de siete modelos <Cita k="szegedy2015going" p="§7" />.</> },
+                        { year: '2015 · ResNet', text: <>Introduce las conexiones de atajo que suman la identidad: la red aprende {String.raw`\(\mathcal{F}(x)\)`} y entrega {String.raw`\(\mathcal{F}(x)+x\)`}. Con ellas se evaluaron redes de hasta 152 capas, y un ensamble obtuvo 3,57 % de error en el conjunto de prueba de ImageNet y el primer lugar en la tarea de clasificación de ILSVRC-2015 <Cita k="he2016deep" p="resumen" />.</> },
                     ]} />
-                    <p className="text-xs text-gray-500 italic">
-                        Nota sobre las fechas: en la narración se indica el año de presentación de cada trabajo (el <em>preprint</em> o la
-                        competición ImageNet); las citas y las referencias usan el año de la versión publicada en actas o revista. Así, VGG
-                        —presentada en 2014— se cita como <Cita k="simonyan2015very" n />; ResNet —2015—, como <Cita k="he2016deep" n />, y el ViT
-                        —2020—, como <Cita k="dosovitskiy2021image" n />.
+                    <div className="overflow-x-auto my-4">
+                        <table>
+                            <thead><tr><th>Modelo (torchvision)</th><th>Parámetros</th><th>Exactitud <em>top-5</em></th></tr></thead>
+                            <tbody>
+                                <tr><td>AlexNet</td><td>61,1 M</td><td>79,1 %</td></tr>
+                                <tr><td>VGG-16</td><td>138,4 M</td><td>90,4 %</td></tr>
+                                <tr><td>GoogLeNet</td><td>6,6 M</td><td>89,5 %</td></tr>
+                                <tr><td>ResNet-50</td><td>25,6 M</td><td>92,9 %</td></tr>
+                                <tr><td>ResNet-152</td><td>60,2 M</td><td>94,0 %</td></tr>
+                            </tbody>
+                        </table>
+                        <p className="text-xs text-gray-500 mt-2">Exactitud (100 % menos el error) en ImageNet-1K de las implementaciones y los pesos de torchvision (<code>IMAGENET1K_V1</code>), con un solo modelo y un solo recorte por imagen <Cita k="torchvision_models" p="tabla de clasificación, v. 0.29" />. No son las redes ni el protocolo del concurso; por eso estas cifras no coinciden con las de la cronología.</p>
+                    </div>
+                    <p>
+                        La tabla deja ver algo que la cronología sola no muestra: ResNet-50 supera a VGG-16 con menos de la quinta parte
+                        de sus parámetros, y GoogLeNet queda a menos de un punto de VGG-16 con unas veinte veces menos parámetros. Más parámetros no
+                        es más exactitud; importa la arquitectura.
                     </p>
-                    <Box type="info" label="La intuición de ResNet">
-                        Las conexiones de salto permiten que la señal «brinque» capas. La red aprende una función residual
-                        {String.raw` \(\mathcal{F}(x)\)`} y la salida es {String.raw`\(\mathcal{F}(x)+x\)`}: si las capas extra no aportan,
-                        basta con que {String.raw`\(\mathcal{F}(x)=0\)`} y se propaga la identidad. Así se supera el <strong>problema de
-                        degradación</strong> que describieron <Cita k="he2016deep" n />: sin conexiones de salto, añadir capas a una red
-                        ya profunda <em>subía</em> el error de entrenamiento.
+                    <p className="text-xs text-gray-500 italic">
+                        Nota sobre las fechas: en la narración se indica el año de presentación de cada trabajo (el <em>preprint</em> o el
+                        concurso); las citas y las referencias usan el año de la versión publicada. Así, VGG —presentada en 2014— se cita
+                        con fecha de 2015; ResNet —2015—, con fecha de 2016, y el ViT —2020—, con fecha de 2021.
+                    </p>
+                    <Box type="info" label="La intuición de ResNet: el problema de degradación">
+                        Al aumentar la profundidad de una red sin atajos, la exactitud se satura y luego se degrada; esa degradación no se
+                        debe al sobreajuste, porque añadir capas a un modelo ya profundo <em>aumenta el error de entrenamiento</em>{' '}
+                        <Cita k="he2016deep" p="§1" />. Es contrario a lo esperable: existe una solución por construcción en la que las
+                        capas añadidas son la identidad, de modo que el modelo más profundo no debería tener más error de entrenamiento
+                        que el menos profundo <Cita k="he2016deep" p="§1" />. Las conexiones de atajo hacen fácil esa solución: basta con
+                        que {String.raw`\(\mathcal{F}(x)=0\)`}. Y no añaden parámetros ni costo de cómputo{' '}
+                        <Cita k="he2016deep" p="§1" />.
+                    </Box>
+                    <Box type="deep" label="Para profundizar · ¿mejor que un humano?">
+                        A veces se dice que estas redes «superaron al humano» en ImageNet. La comparación procede de{' '}
+                        <strong>un</strong> anotador (A1), que evaluó 1500 imágenes de prueba: su error se estimó en 5,1 %, frente a 6,8 %
+                        de GoogLeNet en esa misma muestra{' '}
+                        <Cita k="russakovsky2015imagenet" p="§6.4.1, p. 31" />. Es una comparación sobre una tarea y un conjunto de datos
+                        concretos, no una medida general de la visión. En cuanto a las redes convolucionales de hoy, ConvNeXt
+                        «moderniza» una ResNet con decisiones de diseño tomadas de los Transformers y, según sus autores, compite
+                        favorablemente con ellos en exactitud y escalabilidad <Cita k="liu2022convnet" p="resumen" />.
                     </Box>
 
                     {/* ============== 4. Vision Transformers ============== */}
                     <h3>4. Vision Transformers (ViT): la alternativa por atención</h3>
                     <p>
-                        De LeNet a ResNet se asume que la convolución, con su campo receptivo local, es el operador idóneo para imágenes.
-                        En 2020, <Cita k="dosovitskiy2021image" n /> cuestionaron ese supuesto en «An Image is Worth 16×16 Words», adaptando el{' '}
-<Termino def="Arquitectura de red basada por completo en atención, surgida en el procesamiento de lenguaje (2017); se detalla en el Capítulo 2.3 §6.">Transformer</Termino> del lenguaje al dominio visual. La idea: en vez de deslizar filtros, trocear la imagen en una
-                        cuadrícula de <em>parches</em> cuadrados de lado {String.raw`\(P\)`}. El número de parches es:
+                        De LeNet a ResNet se da por sentado que la convolución es el operador adecuado para las imágenes. En 2020, el{' '}
+                        <strong>Vision Transformer</strong> (ViT) adaptó al dominio visual el{' '}
+<Termino def="Arquitectura de red basada por completo en atención, surgida en el procesamiento de lenguaje (2017); se detalla en el Capítulo 2.3 §6.">Transformer</Termino> del lenguaje. En vez de deslizar filtros, la imagen se divide en una
+                        cuadrícula de <em>parches</em> cuadrados de lado {String.raw`\(P\)`}. Para una imagen de {String.raw`\(H \times W\)`},
+                        el número de parches, que es también la longitud de la secuencia que recibe el Transformer, es{' '}
+                        <Cita k="dosovitskiy2021image" p="§3.1" />:
                     </p>
                     <Eq>{String.raw`$$ N = \frac{H \cdot W}{P^2} $$`}</Eq>
                     <p>
-                        Por ejemplo, una imagen de 224 × 224 con parches de 16 × 16 produce
-                        {String.raw` \(N = (224 \cdot 224)/16^2 = 196\)`} parches. Cada parche se aplana, se proyecta linealmente
-                        (<em>patch embedding</em>) y la imagen pasa a tratarse como una «frase» de 196 «palabras visuales». Como al trocear
-                        se pierde la posición, a cada <em>embedding</em> se le suma una <strong>codificación posicional</strong>. Además, al
-                        inicio de la secuencia se antepone un <strong><em>token</em> de clasificación</strong> ([CLS]): tras pasar por el Transformer,
-                        su representación final resume la imagen completa y es la que alimenta la cabeza de clasificación.
+                        Una imagen de 224 × 224 con parches de 16 × 16 da {String.raw`\(N = (224 \cdot 224)/16^2 = 196\)`} parches. Cada
+                        parche se aplana y se proyecta linealmente (<em>patch embedding</em>). Para conservar la información de posición,
+                        a esos vectores se les suman vectores de posición, que se aprenden; y al comienzo de la secuencia se antepone un
+                        vector aprendible, el <strong><em>token</em> de clase</strong>, cuyo estado a la salida del codificador sirve como
+                        representación de la imagen <Cita k="dosovitskiy2021image" p="§3.1" />.
                     </p>
-                    <Box type="tip" label="Analogía local — la foto de fototrampa en baldosas">
+                    <Box type="tip" label="Analogía (ilustrativa) · la foto en baldosas">
                         En lugar de recorrer una foto de fototrampa con una lupa que solo ve un pequeño círculo a la vez (la convolución
                         local), se la divide en una cuadrícula de baldosas numeradas —y ese número <em>es</em> su posición (codificación
                         posicional)— y se comparan de inmediato <em>todas</em> las baldosas entre sí (autoatención) para captar la
@@ -1827,39 +1905,42 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                         como <strong>autoatención</strong> en el <strong>Capítulo 2.3 §6</strong> (Transformers), donde se introducen
                         los vectores <em>Query</em>, <em>Key</em> y <em>Value</em> (consulta, clave y valor) que aquí operan, implícitamente, entre parches.
                     </p>
-                    <Box type="warn" label="Sesgo inductivo y hambre de datos">
-                        La convolución trae «de fábrica» dos supuestos útiles —localidad y equivarianza a la traslación: si el objeto se
-                        desplaza, su mapa de características se desplaza igual; el <em>pooling</em> añade después una invarianza local—: su
-                        <strong> sesgo inductivo</strong> <Cita k="goodfellow2016deep" p="secs. 9.2–9.4" />. El ViT casi carece de él y debe aprenderlo todo desde los datos, por lo que
-                        exige conjuntos masivos (de 14 a 300 millones de imágenes, como JFT-300M) o preentrenamiento; con aumento de
-                        datos intenso y destilación, DeiT logra entrenarlo solo con ImageNet-1k <Cita k="touvron2021training" />. Con conjuntos de
-                        datos pequeños y sin preentrenamiento, una ResNet suele ganarle al ViT.
+                    <Box type="warn" label="Sesgo inductivo y necesidad de datos">
+                        Una capa convolucional puede verse como una capa a la que se impone una distribución a priori infinitamente fuerte
+                        sobre sus pesos: que la función por aprender solo contiene interacciones locales y es equivariante a la traslación <Cita k="goodfellow2016deep" p="§9.4, p. 341" />. Es su{' '}
+                        <strong>sesgo inductivo</strong>. El ViT tiene mucho menos: en una CNN, la localidad y la equivarianza a la
+                        traslación están incorporadas en cada capa; en el ViT, la autoatención es global{' '}
+                        <Cita k="dosovitskiy2021image" p="§3.1" />. La consecuencia se mide en datos. Entrenado con un conjunto mediano
+                        como ImageNet y sin regularización fuerte, el ViT queda unos puntos porcentuales por debajo de una ResNet de
+                        tamaño comparable <Cita k="dosovitskiy2021image" p="§1" />; en un ejemplo de costo comparable (ViT-B/32 frente a
+                        ResNet50), el ViT rinde mucho peor con un subconjunto de 9 millones de imágenes de JFT y mejor con 90 millones o más <Cita k="dosovitskiy2021image" p="§4.3" />. Con mejores
+                        técnicas de entrenamiento y un procedimiento de destilación, DeiT mostró que un Transformer de imágenes puede
+                        entrenarse sin conjuntos muy grandes <Cita k="touvron2021training" p="§7" />.
                     </Box>
 
-                    <h4>CNN vs. ViT: ¿cuál elegir?</h4>
+                    <h4>CNN o ViT: ¿cuál elegir?</h4>
                     <div className="overflow-x-auto my-4">
                         <table>
                             <thead>
                                 <tr><th>Criterio</th><th>CNN (p. ej., ResNet)</th><th>Vision Transformer (ViT)</th></tr>
                             </thead>
                             <tbody>
-                                <tr><td><strong>Sesgo inductivo</strong></td><td>Fuerte (localidad y equivarianza)</td><td>Débil (aprende la estructura)</td></tr>
-                                <tr><td><strong>Datos necesarios</strong></td><td>Moderados (miles de imágenes)</td><td>Muy altos (millones) o preentrenamiento</td></tr>
-                                <tr><td><strong>Campo receptivo</strong></td><td>Local, crece con la profundidad</td><td>Global desde la 1.ª capa (atención)</td></tr>
-                                <tr><td><strong>Costo de entrenamiento</strong></td><td>Menor en conjuntos de datos pequeños</td><td>Alto; escala con datos y cómputo</td></tr>
-                                <tr><td><strong>Latencia en inferencia</strong></td><td>Baja y predecible</td><td>Sensible al n.º de parches ({String.raw`\(N\)`})</td></tr>
-                                <tr><td><strong>Interpretabilidad</strong></td><td><Termino def={<>Técnica de interpretabilidad que resalta, como mapa de calor, las regiones de la imagen más influyentes en la predicción de una CNN <Cita k="selvaraju2017grad" />.</>}>Grad-CAM</Termino> / mapas de activación</td><td>Mapas de atención</td></tr>
+                                <tr><td><strong>Sesgo inductivo</strong></td><td>Fuerte: localidad y equivarianza a la traslación en cada capa</td><td>Débil: debe aprender las relaciones espaciales</td></tr>
+                                <tr><td><strong>Datos</strong></td><td>Rinde mejor con conjuntos pequeños o medianos</td><td>Rinde mejor con preentrenamiento a gran escala</td></tr>
+                                <tr><td><strong>Alcance de cada capa</strong></td><td>Local; el campo receptivo crece con la profundidad</td><td>Global desde la primera capa (autoatención)</td></tr>
+                                <tr><td><strong>Qué mirar para interpretarlo</strong></td><td><Termino def={<>Técnica que usa los gradientes hacia la última capa convolucional para producir un mapa de localización aproximado de las regiones importantes para una predicción <Cita k="selvaraju2017grad" p="resumen" />.</>}>Grad-CAM</Termino></td><td>Mapas de atención</td></tr>
                             </tbody>
                         </table>
-                        <p className="text-xs text-gray-500 italic">Elaboración propia basada en <Cita k="dosovitskiy2021image" n />.</p>
+                        <p className="text-xs text-gray-500 italic">Elaboración propia a partir de <Cita k="dosovitskiy2021image" p="§3.1 y §4.3" n />.</p>
                     </div>
-                    <Box type="tip" label="¿CNN o ViT para un proyecto de campo?">
-                        Para clasificar fauna con unos pocos miles de imágenes de cámaras trampa, conviene partir de una CNN
-                        preentrenada (ResNet, EfficientNet) por su eficiencia muestral. El ViT brilla con preentrenamiento a gran escala
-                        —monitoreo satelital de deforestación o colecciones de millones de fotos ciudadanas (iNaturalist), donde la escala
-                        juega a su favor— o en arquitecturas híbridas (convolución inicial + atención posterior), que combinan las
-                        virtudes de ambos enfoques. Hoy también es habitual reutilizar, sin reentrenarlas, las características de un
-                        modelo fundacional autosupervisado, como DINOv2 <Cita k="oquab2023dinov2" />.
+
+                    <Box type="tip" label="¿CNN o ViT para un proyecto de campo? (criterio del curso)">
+                        Para clasificar fauna con unos pocos miles de imágenes de cámaras trampa, en este curso se recomienda partir de
+                        una CNN preentrenada (ResNet, EfficientNet): es el caso de «conjunto pequeño» de la tabla. El ViT es la opción
+                        cuando se dispone de un modelo preentrenado a gran escala. Una tercera vía es reutilizar, sin reentrenarlas, las
+                        características de un modelo autosupervisado como DINOv2, cuyos autores las presentan como características
+                        visuales de propósito general que funcionan en distintas tareas sin ajuste fino{' '}
+                        <Cita k="oquab2023dinov2" p="resumen" />.
                     </Box>
 
                     {/* ============== Herramienta interactiva: ViT vs CNN ============== */}
@@ -1872,43 +1953,47 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     </p>
                     <AntesDeInteractuar>en la vista del campo receptivo, al elegir un parche de una esquina, ¿se espera que la CNN lo relacione ya en la primera capa con el parche de la esquina opuesta? ¿Y el ViT? Conviene anotar la respuesta antes de comparar las dos rejillas.</AntesDeInteractuar>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-4 overflow-hidden">
-                        <iframe id="vit-anatomia-frame" src="vit-anatomia-interactiva.html"
+                        <iframe id="vit-anatomia-frame" src="vit-anatomia-interactiva.html?v=20261126"
                             title="Explorador interactivo: Vision Transformer frente a CNN (anatomía, campo receptivo, codificador)"
                             className="w-full rounded-lg" style={{ display: 'block', width: '100%', height: 1600, border: 0 }} loading="lazy"></iframe>
                         <p className="text-xs text-gray-500 italic text-center mt-2 px-2">
-                            Explorador interactivo ViT vs CNN: animación comparativa, anatomía del ViT, campo receptivo (local/global)
+                            Explorador interactivo de ViT y CNN: animación comparativa, anatomía del ViT, campo receptivo (local y global)
                             y bloque codificador. Fuente: elaboración propia.
                         </p>
                     </div>
 
                     <Box type="deep" label="Para profundizar · un tercer camino: el MLP-Mixer (2021)">
-                        Si la convolución aporta localidad y el ViT aporta atención, ¿hace falta alguna de las dos? <Cita k="tolstikhin2021mlp" n />{' '}
-                        mostraron que <strong>no</strong>: el <strong>MLP-Mixer</strong> prescinde de ambas y solo usa perceptrones
-                        multicapa. La clave es que <em>no</em> es el MLP «aplanado» que fracasó al inicio del capítulo: primero trocea la
-                        imagen en parches (como el ViT) y luego alterna dos MLP con pesos compartidos —uno que <strong>mezcla entre
-                        parches</strong> (<em>token-mixing</em>) y otro que <strong>mezcla entre canales</strong> (<em>channel-mixing</em>)—,
-                        esquivando así la explosión de parámetros. La lección de fondo: lo decisivo no fue el operador (convolución,
-                        atención o MLP), sino el <strong>troceo en parches y el sesgo inductivo</strong>. El precio es coherente con lo ya
-                        visto: con un sesgo inductivo aún más débil que el del ViT, el Mixer solo iguala a CNN y Transformers cuando se
-                        preentrena a escala masiva (JFT-300M), por lo que rara vez es la opción para los datos escasos del trabajo de campo.
+                        ¿Hace falta alguna de las dos, la convolución o la atención? Los autores del <strong>MLP-Mixer</strong> sostienen
+                        que ambas son suficientes para un buen desempeño, pero que ninguna es necesaria: su arquitectura se basa solo en
+                        perceptrones multicapa <Cita k="tolstikhin2021mlp" p="resumen" />. Usa dos tipos de capas: unas comunican los
+                        canales, operando sobre cada <em>token</em> por separado (<em>channel-mixing</em>), y otras comunican los{' '}
+                        <em>tokens</em> entre sí (<em>token-mixing</em>) <Cita k="tolstikhin2021mlp" p="§1" />. Como en el ViT, los{' '}
+                        <em>tokens</em> son parches de la imagen: no es la capa densa que se descartó al inicio del capítulo. El precio es coherente con lo anterior: alcanza resultados competitivos
+                        cuando se entrena con conjuntos grandes o con esquemas modernos de regularización{' '}
+                        <Cita k="tolstikhin2021mlp" p="resumen" />, y con el subconjunto más pequeño de sus datos de preentrenamiento
+                        todos sus modelos sobreajustan con fuerza <Cita k="tolstikhin2021mlp" p="§3.3" />. No es la opción para los datos
+                        escasos del trabajo de campo.
                     </Box>
 
                     {/* ============== 5. Transfer learning ============== */}
                     <h3>5. Transferencia de aprendizaje y ajuste fino</h3>
                     <p>
-                        En Colombia, el acceso a grandes clústeres y a millones de imágenes etiquetadas (p. ej., orquídeas del Chocó) es
-                        limitado. La solución estándar es la <strong>transferencia de aprendizaje</strong> (<em>transfer learning</em>):
-                        reutilizar el «conocimiento» de una red entrenada en un conjunto de datos masivo, como ImageNet <Cita k="deng2009imagenet" />, con 1,2 millones de imágenes. Las capas iniciales aprenden bordes, colores
-                        y texturas <em>universales</em> <Cita k="yosinski2014transferable" />: un borde en la foto de un perro es igual a un borde en una radiografía.
+                        Reunir millones de imágenes etiquetadas rara vez es posible en un proyecto aplicado. Para eso sirve la{' '}
+                        <strong>transferencia de aprendizaje</strong> (<em>transfer learning</em>): aprovechar lo aprendido en una
+                        situación para mejorar la generalización en otra <Cita k="goodfellow2016deep" p="§15.2, p. 534" />. En visión, lo
+                        aprendido es una red entrenada con un conjunto grande, como ImageNet. La transferencia puede lograrse, mediante el aprendizaje de
+                        representaciones, cuando existen características útiles para las distintas tareas <Cita k="goodfellow2016deep" p="§15.2, p. 534" />. Un estudio de la transferibilidad lo ilustra: en la
+                        primera capa se aprenden características parecidas a los filtros de Gabor y manchas de color, que no parecen
+                        específicas de un conjunto de datos o de una tarea, y las características pasan de generales a específicas hacia la última capa <Cita k="yosinski2014transferable" p="resumen" />. Hay dos formas principales de hacerlo{' '}
+                        <Cita k="pytorch_transfer_tutorial" p="introducción, v. 2.15" />:
                     </p>
                     <Tabs tabs={[
                         {
                             label: 'Extracción de características',
                             content: (
                                 <div>
-                                    <p className="!mt-0"><strong>Cuándo:</strong> conjunto de datos pequeño y similar al original.</p>
-                                    <p><strong>Técnica:</strong> se <em>congelan</em> todos los pesos de la red preentrenada (p. ej., ResNet50), se quita la última capa de 1.000 clases y se reemplaza por una nueva adaptada al problema (p. ej., enfermo/sano). Solo se entrena esa capa final.</p>
-                                    <p className="!mb-0"><strong>Por qué:</strong> con pocos datos, reentrenar todo causaría sobreajuste inmediato; la red actúa como extractor fijo de características.</p>
+                                    <p className="!mt-0"><strong>Técnica:</strong> se <em>congelan</em> los pesos de toda la red, salvo la última capa totalmente conectada, que se sustituye por una nueva con pesos aleatorios; solo esa capa se entrena <Cita k="pytorch_transfer_tutorial" p="introducción, v. 2.15" />. La red actúa como un extractor fijo de características.</p>
+                                    <p className="!mb-0"><strong>Cuándo (criterio del curso):</strong> con pocos datos, y parecidos a los del preentrenamiento. Es lo más barato y lo primero que conviene probar.</p>
                                 </div>
                             )
                         },
@@ -1916,87 +2001,100 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                             label: <>Ajuste fino (<em>fine-tuning</em>)</>,
                             content: (
                                 <div>
-                                    <p className="!mt-0"><strong>Cuándo:</strong> conjunto de datos grande o muy distinto (imágenes médicas, satelitales, espectrales).</p>
-                                    <p><strong>Técnica:</strong> se parte de los pesos preentrenados y se <em>descongelan</em> algunas (o todas) las últimas capas convolucionales, entrenando con una tasa de aprendizaje muy baja.</p>
-                                    <p className="!mb-0"><strong>Por qué:</strong> los rasgos de alto nivel de ImageNet (ojos de perro, llantas) no sirven para tumores en rayos X; la red debe reajustar sus filtros superiores al nuevo dominio.</p>
+                                    <p className="!mt-0"><strong>Técnica:</strong> se copian los parámetros del modelo preentrenado, salvo la capa de salida, que se añade nueva y se entrena desde cero; los demás se ajustan a partir de sus valores preentrenados <Cita k="zhang2023dive" p="§14.2.1" />.</p>
+                                    <p className="!mb-0"><strong>Cuándo:</strong> ayuda a generalizar cuando el conjunto de destino es mucho más pequeño que el de origen <Cita k="zhang2023dive" p="§14.2.1" />. En este curso se recomienda cuando la extracción de características no alcanza o cuando las imágenes difieren mucho de las de ImageNet (médicas, satelitales).</p>
                                 </div>
                             )
                         },
                     ]} />
                     <Box type="warn" label="Precaución con la tasa de aprendizaje">
-                        Las capas descongeladas requieren una tasa de aprendizaje <strong>menor</strong> que la nueva capa de
-                        clasificación, para no destruir con gradientes grandes los pesos preentrenados útiles al inicio del ajuste.
+                        En el ajuste fino, por lo general, los parámetros preentrenados se actualizan con una tasa de aprendizaje{' '}
+                        <strong>menor</strong>, mientras que la capa de salida, que se entrena desde cero, puede usar una mayor{' '}
+                        <Cita k="zhang2023dive" p="§14.2.3" />. Una tasa grande deshace en pocos pasos lo que el preentrenamiento aportó.
                     </Box>
 
                     {/* ============== 6. Biodiversidad ============== */}
-                    <h3>6. Biodiversidad: ojos digitales en la selva</h3>
+                    <h3>6. Biodiversidad: cámaras trampa y redes convolucionales</h3>
                     <p>
-                        Colombia es uno de los países con mayor biodiversidad del planeta y ocupa el primer lugar mundial en especies de
-                        aves, orquídeas y mariposas <Cita k="sibcolombia2026cifras" />. Las cámaras trampa generan miles de imágenes, muchas de ellas disparos en vacío
-                        (fotos sin animales, por ramas o viento). En la estrategia de ciencia participativa «Días de Cámara Trampa»,
-                        que organizaron en 2023 el Instituto Humboldt, la Red Colombiana de Fototrampeo y Neotropical Innovation{' '}
-                        <Cita k="elcolombiano2023dias" />, la ciudadanía instaló cámaras en todo el país; clasificar a mano esos volúmenes es inviable.
+                        Según el SiB Colombia, con cifras a corte del 31 de diciembre de 2025, Colombia es el primer país en diversidad de
+                        aves, orquídeas y mariposas, y el cuarto con más biodiversidad —después de Brasil, Indonesia y China— en el índice
+                        de Butler (2025) que el SiB recoge{' '}
+                        <Cita k="sibcolombia2026cifras" p="p. 1" />. Las cámaras trampa producen miles de imágenes por estudio. Un ejemplo
+                        de ciencia participativa es «Días de Cámara Trampa», campaña que organizan el Instituto Humboldt, la Red Colombiana
+                        de Fototrampeo y Neotropical Innovation: en su edición de octubre de 2023 se instalaron 57 cámaras, que reunieron
+                        13.396 imágenes de 77 especies <Cita k="humboldt2024camaras" p="párrs. 3 y 5" />.
                     </p>
-                    <CalloutPro tema="info" titulo="Wildlife Insights y la reidentificación de individuos" subtitulo="CNN al servicio de la conservación" icon="fa-paw">
-                        La plataforma <strong>Wildlife Insights</strong>, una alianza de Conservation International, Google y otras
-                        organizaciones de conservación <Cita k="ahumada2020wildlife" />, usa CNN entrenadas con
-                        millones de imágenes globales para filtrar fotos vacías y clasificar especies elusivas como el oso andino,
-                        la danta, el jaguar y el tigrillo en la Orinoquía y los Andes. Más allá de la especie, los patrones únicos de
-                        pelaje permiten la <strong>reidentificación de individuos</strong> («Jaguar #04»), clave para estimar densidades
-                        poblacionales reales y verificar corredores biológicos Andes–Amazonía.
+                    <CalloutPro tema="info" titulo="Wildlife Insights" subtitulo="CNN al servicio de la conservación" icon="fa-paw">
+                        Procesar los miles de imágenes de un estudio con cámaras trampa puede tomar semanas o meses{' '}
+                        <Cita k="ahumada2020wildlife" p="«Barriers faced by collectors and users of camera trap data»" />. La plataforma{' '}
+                        <strong>Wildlife Insights</strong>, una alianza de ocho organizaciones —entre ellas Conservation International,
+                        Wildlife Conservation Society, WWF, el Instituto Smithsonian y Google—{' '}
+                        <Cita k="ahumada2020wildlife" p="«Wildlife Insights organizational structure»" />, propone resolverlo con un
+                        modelo que identifica la especie de cada imagen. En su versión inicial es una red convolucional de clasificación
+                        que parte de un modelo preentrenado (Inception) y se ajusta con las imágenes etiquetadas de los socios{' '}
+                        <Cita k="ahumada2020wildlife" p="«Artificial intelligence and analysis component»" />: transferencia de aprendizaje,
+                        como en la sección anterior. El artículo no informa cifras de exactitud.
                     </CalloutPro>
+                    <p>
+                        Más allá de la especie, algunos animales pueden reconocerse como individuos. En un estudio con cámaras trampa, por ejemplo, los
+                        jaguares se identificaron uno a uno por sus patrones de manchas{' '}
+                        <Cita k="gutierrez2015jaguar" p="«Methods», «Data analysis»" />. Esa identificación se hizo a mano; automatizarla es un problema abierto para las técnicas de este capítulo.
+                    </p>
 
                     {/* ============== 7. Optimización para Edge ============== */}
                     <h3>7. Cómputo en el borde: llevar el modelo al campo</h3>
                     <p>
-                        Una cámara trampa en la Orinoquía o un sensor de hojas de café en el Quindío imponen restricciones severas: sin
-                        internet, energía de paneles o baterías y procesadores diminutos. Desplegar el modelo en el propio dispositivo,
-                        sin depender de la nube, es el <strong>cómputo en el borde</strong> (<em>edge computing</em>), que exige técnicas
-                        de optimización.
+                        Una cámara trampa o un sensor en un cultivo imponen restricciones severas: sin conexión, con energía de paneles o
+                        baterías y con procesadores pequeños. Desplegar el modelo en el propio dispositivo, sin depender de la nube, es el{' '}
+                        <strong>cómputo en el borde</strong> (<em>edge computing</em>), y exige modelos más pequeños.
                     </p>
-                    <h4>Cuantización (FP32 → INT8)</h4>
+                    <h4>Cuantización (de 32 a 8 bits)</h4>
                     <p>
-                        Por defecto los pesos se guardan como flotantes de 32 bits. La <strong>cuantización</strong> baja la precisión,
-                        típicamente a enteros de 8 bits, mapeando el rango continuo a 256 niveles. El modelo queda ≈ 4 veces más pequeño
-                        y, en hardware con aritmética entera de 8 bits, más rápido <Cita k="jacob2018quantization" />. Para 25 millones de parámetros:
+                        Por defecto, cada peso se guarda como un número de coma flotante de 32 bits. La <strong>cuantización</strong>{' '}
+                        los representa con menos bits. En el esquema de Jacob et al., los pesos y las activaciones se guardan como enteros
+                        de 8 bits y la inferencia se hace solo con aritmética entera <Cita k="jacob2018quantization" p="resumen y §1" />. La
+                        cuenta del tamaño es directa: de 4 bytes a 1 byte por peso. Para 25 millones de parámetros:
                     </p>
-                    <Eq>{String.raw`$$ 25\,000\,000 \times 4\,\text{bytes} \approx 100\,\text{MB (FP32)} \;\longrightarrow\; 25\,000\,000 \times 1\,\text{byte} \approx 25\,\text{MB (INT8)} $$`}</Eq>
+                    <Eq>{String.raw`$$ 25\,000\,000 \times 4\,\text{bytes} \approx 100\,\text{MB} \;\longrightarrow\; 25\,000\,000 \times 1\,\text{byte} \approx 25\,\text{MB} $$`}</Eq>
                     <p>
-                        Esa reducción es la diferencia entre que el modelo quepa o no en un dispositivo de borde modesto —una placa tipo
-                        Raspberry Pi o Jetson en una cámara trampa con batería, en pleno dosel—. En un microcontrolador, cuya memoria es dos
-                        o tres órdenes de magnitud menor que la de un teléfono, solo caben redes diseñadas para ese presupuesto <Cita k="lin2020mcunet" />.
+                        Que además sea más rápido depende del hardware: de la velocidad relativa de la aritmética entera y la de coma
+                        flotante <Cita k="jacob2018quantization" p="§4.2.1" />. Y no es gratis: cuantizar un modelo ya entrenado funciona
+                        suficientemente bien con modelos grandes, pero produce caídas notables de exactitud en los pequeños; por eso se
+                        propone simular la cuantización durante el entrenamiento <Cita k="jacob2018quantization" p="§3" />. En un
+                        microcontrolador, cuya memoria es dos o tres órdenes de magnitud menor que la de un teléfono{' '}
+                        <Cita k="lin2020mcunet" p="resumen" />, la arquitectura misma tiene que diseñarse para ese presupuesto.
                     </p>
                     <Accordion items={[
                         {
-                            titulo: <>Poda (<em>pruning</em>): eliminar conexiones inútiles</>,
-                            contenido: <span>Elimina pesos o neuronas con contribución cercana a cero, generando una red dispersa (<em>sparse</em>). Comparte el espíritu de la regularización L1 —favorecer modelos dispersos—, aunque difiere en el modo: L1 induce la dispersión <em>durante</em> el entrenamiento penalizando los pesos, mientras la poda retira pesos ya entrenados según su magnitud <Cita k="han2015learning" />. Si una conexión apenas aporta, retirarla aligera sin sacrificar exactitud. <em>Analogía local:</em> como el guardaparques que despeja una trocha —retira la maleza improductiva para que el sendero, la información útil, quede transitable—.</span>
+                            titulo: <>Poda (<em>pruning</em>): quitar conexiones</>,
+                            contenido: <span>Un método en tres pasos: se entrena la red para saber qué conexiones importan, se eliminan las de peso menor que un umbral y se reentrena para ajustar las restantes <Cita k="han2015learning" p="resumen y §1" />. Sus autores informan reducciones de 9 a 13 veces en el número de parámetros de sus redes de prueba sin caída de desempeño <Cita k="han2015learning" p="§4, tabla 1" />. Se parece a la regularización L1 en que busca redes dispersas, pero actúa sobre pesos ya entrenados. <em>Analogía (ilustrativa):</em> despejar una trocha, retirando la maleza para que el sendero quede transitable.</span>
                         },
                         {
                             titulo: <>Destilación del conocimiento (<em>knowledge distillation</em>)</>,
-                            contenido: <span>Entrena un modelo pequeño («estudiante») para imitar las salidas de uno grande y preciso («maestro»). En vez de aprender solo de etiquetas duras, absorbe las probabilidades suaves del maestro, capturando matices <Cita k="hinton2015distilling" />. <em>Analogía local:</em> es el guardaparques novato («estudiante») que, observando al rastreador veterano («maestro»), aprende a reconocer un jaguar por su huella sin revisar millones de fotos de fototrampa.</span>
+                            contenido: <span>Se transfiere el conocimiento de un modelo grande a uno pequeño, más apto para el despliegue <Cita k="hinton2015distilling" p="§1" />. El modelo pequeño no aprende solo de las etiquetas: aprende de las probabilidades que el grande asigna a todas las clases, «suavizadas» con una temperatura alta en la softmax <Cita k="hinton2015distilling" p="§2" />. <em>Analogía (ilustrativa):</em> el guardaparques novato que aprende mirando decidir al rastreador veterano.</span>
                         },
                         {
                             titulo: 'Arquitecturas eficientes por diseño',
-                            contenido: <span><strong>MobileNet</strong> <Cita k="howard2017mobilenets" /> sustituye la convolución estándar por convoluciones separables en profundidad (<em>depthwise separable</em>), reduciendo operaciones. <strong>EfficientNet</strong> <Cita k="tan2019efficientnet" /> aplica un escalado compuesto que equilibra profundidad, anchura y resolución. Ambas son puntos de partida naturales para la transferencia de aprendizaje en el borde.</span>
+                            contenido: <span><strong>MobileNet</strong> se construye con convoluciones separables en profundidad: una convolución que aplica un solo filtro a cada canal de entrada, seguida de una convolución de 1 × 1 que combina los canales <Cita k="howard2017mobilenets" p="§3.1" />. <strong>EfficientNet</strong> escala a la vez la profundidad, la anchura y la resolución con un solo coeficiente <Cita k="tan2019efficientnet" p="resumen" />. En la implementación de torchvision, EfficientNet-B0 tiene 5,3 millones de parámetros y MobileNetV2, 3,5 millones, frente a los 25,6 millones de ResNet-50 <Cita k="torchvision_models" p="tabla de clasificación, v. 0.29" />.</span>
                         },
                     ]} />
-                    <CalloutPro tema="warn" titulo="El compromiso exactitud ↔ tamaño" subtitulo="Comprimir nunca es gratis" icon="fa-triangle-exclamation">
-                        Cada técnica de compresión recorta recursos a cambio de cierta pérdida de exactitud. Una cuantización demasiado
-                        agresiva o una poda excesiva pueden degradar el modelo hasta confundir un jaguar con un ocelote, el par manchado del
-                        caso del Módulo 1. En un escenario crítico —alertar a tiempo de la presencia de un jaguar cerca de un poblado para
-                        prevenir conflictos con el ganado— conviene medir el desempeño del modelo
-                        comprimido sobre el conjunto de prueba y verificar que la caída de sensibilidad permanezca dentro de un margen
-                        tolerable antes de desplegarlo en campo.
+                    <CalloutPro tema="warn" titulo="El compromiso entre exactitud y tamaño" subtitulo="Comprimir se comprueba, no se supone" icon="fa-triangle-exclamation">
+                        Las cifras anteriores son de los experimentos de cada artículo; en otro modelo y con otros datos, la compresión
+                        puede costar exactitud. Y el costo puede concentrarse en una clase: un modelo comprimido que confunde el jaguar
+                        con el ocelote —el par manchado del caso del Módulo 1— puede conservar casi intacta su exactitud global. Por eso, en
+                        este curso, la regla es medir el modelo comprimido sobre el conjunto de prueba, clase por clase, y verificar que
+                        la caída de sensibilidad de las clases que importan quede dentro de un margen aceptado de antemano.
                     </CalloutPro>
 
                     <Box type="tip" label="Puntos clave del Capítulo 2.1">
                         <ul>
-                            <li>La <strong>convolución</strong> sustituye la conexión total por conectividad local y pesos compartidos: conserva la estructura espacial con pocos parámetros.</li>
-                            <li>Cada <strong>filtro</strong> es un detector de patrón: N filtros producen N mapas; la <strong>ReLU</strong> anula los valores negativos y el <em>pooling</em> resume cada región.</li>
-                            <li>Al apilar capas surge la jerarquía <strong>bordes → texturas → partes → objeto</strong>, y el <em>pooling</em> aporta tolerancia a la posición.</li>
-                            <li><strong>ResNet</strong> permite entrenar redes muy profundas gracias a las conexiones de salto.</li>
-                            <li>El <strong>ViT</strong> cambia el sesgo inductivo de la convolución por atención global y exige preentrenamiento masivo.</li>
-                            <li>Con pocos miles de fotos de cámaras trampa conviene partir de una <strong>CNN preentrenada</strong>; para llevarla al campo se comprime y se mide sobre el conjunto de prueba.</li>
+                            <li>La <strong>convolución</strong> se apoya en conectividad local y parámetros compartidos: muchos menos parámetros que una capa densa, y una cuenta que no depende del tamaño de la imagen.</li>
+                            <li>Tamaño de salida: {String.raw`\(O = \lfloor (W + 2p - k)/s \rfloor + 1\)`}. Parámetros: {String.raw`\((k\cdot k\cdot C_{\text{ent}} + 1)\cdot C_{\text{sal}}\)`}.</li>
+                            <li>La convolución es <strong>equivariante</strong> a la traslación; el <em>pooling</em> añade una invarianza <strong>aproximada</strong> a traslaciones pequeñas.</li>
+                            <li>Cada arquitectura aportó una idea: LeNet, la receta; AlexNet, la escala; VGG, las pilas de 3 × 3; GoogLeNet, el 1 × 1 que reduce la dimensión; ResNet, los atajos contra la degradación.</li>
+                            <li>El <strong>ViT</strong> trata la imagen como una secuencia de parches. Tiene menos sesgo inductivo que una CNN y, por eso, necesita más datos o preentrenamiento.</li>
+                            <li>Con pocos datos se parte de un modelo <strong>preentrenado</strong>: primero como extractor fijo y, si no basta, con ajuste fino y tasa pequeña.</li>
+                            <li>La <strong>compresión</strong> (cuantización, poda, destilación) se comprueba sobre el conjunto de prueba, clase por clase.</li>
                         </ul>
                         El Capítulo 2.2 pasa de la rejilla espacial a los datos ordenados en el tiempo.
                     </Box>
@@ -2005,79 +2103,125 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <h3>Comprobación de la comprensión</h3>
                     <Quiz titulo="Minicuestionario · Capítulo 2.1" preguntas={[
                         {
-                            pregunta: 'El motivo principal por el que un MLP totalmente conectado fracasa con imágenes es…',
+                            pregunta: '¿Por qué una capa densa no es adecuada como primera capa para una fotografía de un megapíxel?',
                             opciones: [
-                                { texto: 'que exige imágenes en escala de grises, porque no puede combinar los tres canales de color.', correcta: false },
-                                { texto: 'que su función de pérdida deja de ser diferenciable cuando la imagen se aplana en un vector.', correcta: false },
-                                { texto: 'la explosión de parámetros y la pérdida de la vecindad entre píxeles (estructura espacial).', correcta: true },
+                                { texto: 'Porque no puede recibir los tres canales de color a la vez.', correcta: false, nota: 'los tres canales se pueden aplanar juntos; el problema es otro.' },
+                                { texto: 'Porque exige 10⁹ parámetros e ignora la vecindad entre píxeles.', correcta: true },
+                                { texto: 'Porque su pérdida deja de ser derivable al aplanar la imagen.', correcta: false, nota: 'aplanar no afecta la derivabilidad de la pérdida.' },
                             ],
-                            justificacion: 'Aplanar la imagen destruye la vecindad de los píxeles y conectar todo con todo dispara los parámetros y el sobreajuste; el MLP tampoco reconoce un objeto desplazado. Los canales se pueden aplanar juntos y la pérdida sigue siendo diferenciable.'
+                            justificacion: 'Con mil unidades ocultas, la capa tendría 10⁶ × 10³ = 10⁹ parámetros, y al aplanar la imagen cada píxel se trata como una entrada sin vecinos: no hay localidad ni tolerancia a la traslación.'
                         },
                         {
-                            pregunta: 'En el recorrido «X / O», el filtro «\\» se desliza sobre la «X». El mapa de características alcanza su valor máximo donde…',
+                            pregunta: 'En el recorrido «X / O», el filtro «\\» se desliza sobre la «X». ¿Dónde alcanza su máximo el mapa de características?',
                             opciones: [
-                                { texto: 'la ventana cae sobre el fondo, porque allí no hay píxeles que resten.', correcta: false },
-                                { texto: 'la ventana coincide con un trazo diagonal «\\»: píxeles encendidos donde el filtro vale +1 y apagados donde vale −1.', correcta: true },
-                                { texto: 'la ventana cubre más píxeles encendidos, sin importar cómo estén dispuestos.', correcta: false },
+                                { texto: 'Donde la ventana coincide con un trazo diagonal «\\».', correcta: true },
+                                { texto: 'Donde la ventana cae sobre el fondo, sin trazos.', correcta: false, nota: 'sobre el fondo no hay coincidencia con el patrón del filtro.' },
+                                { texto: 'Donde la ventana cubre más píxeles encendidos.', correcta: false, nota: 'no basta con acumular píxeles encendidos: los que caen donde el filtro vale −1 restan.' },
                             ],
-                            justificacion: 'El filtro funciona como una plantilla: suma los píxeles encendidos que coinciden con sus pesos +1 y resta los que caen en sus −1. Sobre el fondo el resultado es 0, y acumular píxeles encendidos no basta, porque los de la antidiagonal restan. Por eso el valor 3 aparece justo en las cuatro posiciones de la diagonal principal del mapa.'
+                            justificacion: 'El filtro funciona como una plantilla: suma los píxeles encendidos que coinciden con sus pesos +1 y resta los que caen en sus −1. El valor máximo aparece donde la región tiene la misma diagonal que el filtro.'
                         },
                         {
-                            pregunta: <>Una entrada de 224 con kernel 3×3, sin relleno y <em>stride</em> 1 produce un mapa de lado…</>,
+                            pregunta: 'Una entrada de 64 × 64 pasa por una convolución con filtro de 5 × 5, relleno 1 y paso 2. ¿De qué lado es el mapa de salida?',
                             opciones: [
-                                { texto: '222', correcta: true },
-                                { texto: '224', correcta: false },
-                                { texto: '112', correcta: false },
+                                { texto: '32', correcta: false, nota: 'es 64 entre 2, sin usar la fórmula: el paso 2 reduce a cerca de la mitad, no exactamente.' },
+                                { texto: '30', correcta: false, nota: 'es el resultado sin relleno: ⌊(64 − 5)/2⌋ + 1 = 30.' },
+                                { texto: '31', correcta: true },
                             ],
-                            justificacion: <>Con la fórmula O = ⌊(W − k + 2P)/S⌋ + 1 = ⌊(224 − 3 + 0)/1⌋ + 1 = 222. El valor 224 exigiría relleno P = 1, y 112, <em>stride</em> 2.</>
+                            justificacion: 'O = ⌊(W + 2p − k)/s⌋ + 1 = ⌊(64 + 2 − 5)/2⌋ + 1 = ⌊61/2⌋ + 1 = 30 + 1 = 31. Con relleno 2 habría dado 32; con este relleno, no.'
                         },
                         {
-                            pregunta: <>Tras la ReLU, un mapa de 4 × 4 pasa por <em>max pooling</em> 2 × 2 sin solapamiento. El resultado…</>,
+                            pregunta: 'Un mapa de 4 × 4 pasa por un max pooling de 2 × 2 sin solapamiento. ¿Qué resulta?',
                             opciones: [
-                                { texto: 'es un mapa de 2 × 2 con el máximo de cada región, y la capa no añade parámetros que aprender.', correcta: true },
-                                { texto: 'es un mapa de 2 × 2 con el promedio de cada región, ponderado por pesos que se aprenden.', correcta: false },
-                                { texto: 'conserva el tamaño de 4 × 4, pero pone a cero los valores que no son máximos.', correcta: false },
+                                { texto: 'Un mapa de 2 × 2 con promedios ponderados por pesos aprendidos.', correcta: false, nota: 'promediar es average pooling, y ninguno de los dos tiene pesos.' },
+                                { texto: 'Un mapa de 2 × 2 con los máximos; la capa no tiene parámetros.', correcta: true },
+                                { texto: 'Un mapa de 4 × 4 en el que los valores no máximos valen cero.', correcta: false, nota: 'el pooling resume cada región en un número: el mapa se reduce.' },
                             ],
-                            justificacion: <>Cada región de 2 × 2 se resume en su máximo, así que 4 × 4 → 2 × 2, y el <em>max pooling</em> no tiene pesos. Promediar corresponde al <em>average pooling</em> (que tampoco aprende pesos), y anular los no máximos sin reducir el tamaño no es <em>pooling</em>.</>
+                            justificacion: 'Cada región de 2 × 2 se resume en su máximo: 4 × 4 → 2 × 2. La capa de pooling no tiene parámetros.'
                         },
                         {
                             pregunta: 'Una capa convolucional recibe una imagen RGB (3 canales) y aplica 8 filtros de 5 × 5. ¿Cuántos parámetros tiene?',
                             opciones: [
-                                { texto: '600', correcta: false },
-                                { texto: '208', correcta: false },
+                                { texto: '600', correcta: false, nota: 'faltan los 8 sesgos.' },
+                                { texto: '208', correcta: false, nota: '(5 · 5 + 1) × 8 olvida que cada filtro abarca los 3 canales.' },
                                 { texto: '608', correcta: true },
                             ],
-                            justificacion: 'Cada filtro abarca los 3 canales: 5 · 5 · 3 = 75 pesos más 1 sesgo, es decir, 76; por 8 filtros, (5 · 5 · 3 + 1) × 8 = 608. Con 600 se olvidan los sesgos, y con 208 = (5 · 5 + 1) × 8, la profundidad de los filtros.'
+                            justificacion: 'Cada filtro abarca los 3 canales: 5 · 5 · 3 = 75 pesos más 1 sesgo, 76; por 8 filtros, (5 · 5 · 3 + 1) × 8 = 608.'
                         },
                         {
-                            pregunta: '¿Qué aporta la conexión de salto de ResNet?',
+                            pregunta: 'Se apilan cuatro capas convolucionales de 3 × 3 con paso 1 y sin pooling entre ellas. ¿Qué región de la entrada puede afectar a una unidad de la cuarta capa?',
                             opciones: [
-                                { texto: 'Duplica la tasa de aprendizaje de las capas profundas para que su gradiente no se diluya.', correcta: false },
-                                { texto: 'Supera el problema de degradación: cada bloque aprende F(x) y entrega F(x)+x.', correcta: true },
-                                { texto: 'Sustituye las convoluciones por atención global entre todos los parches de la imagen.', correcta: false },
+                                { texto: '9 × 9', correcta: true },
+                                { texto: '12 × 12', correcta: false, nota: 'cada capa de 3 × 3 añade 2 al lado del campo receptivo, no 3.' },
+                                { texto: '7 × 7', correcta: false, nota: 'ese es el campo receptivo de la tercera capa.' },
                             ],
-                            justificacion: <>Si las capas extra no aportan, basta con F(x)=0 y se propaga la identidad: añadir capas ya no sube el error de entrenamiento —el problema de degradación descrito por <Cita k="he2016deep" n />—, y la señal cruza redes de cientos de capas.</>
+                            justificacion: <>El campo receptivo crece 2 por cada capa de 3 × 3: 3, 5, 7 y 9. Los dos primeros casos son el punto de partida del argumento de Simonyan y Zisserman: sin pooling entre ellas, dos capas de 3 × 3 equivalen en campo receptivo a una de 5 × 5 y tres, a una de 7 × 7 <Cita k="simonyan2015very" p="§2.3" />.</>
                         },
                         {
-                            pregunta: 'Con unos pocos miles de imágenes de cámaras trampa y sin grandes recursos, lo más sensato es…',
+                            pregunta: 'Una red sin conexiones de atajo de 56 capas tiene mayor error de entrenamiento que otra igual de 20 capas. ¿Qué indica?',
                             opciones: [
-                                { texto: 'entrenar un ViT desde cero, porque su campo receptivo global capta la escena completa.', correcta: false },
-                                { texto: 'entrenar desde cero una CNN pequeña con aumento de datos intenso, sin preentrenamiento.', correcta: false },
-                                { texto: 'partir de una CNN preentrenada (ResNet o EfficientNet) y ajustarla por transferencia.', correcta: true },
+                                { texto: 'Sobreajuste: la red profunda memoriza los datos.', correcta: false, nota: 'con sobreajuste el error de entrenamiento sería menor, no mayor.' },
+                                { texto: 'Degradación: la red profunda falla ya al entrenar.', correcta: true },
+                                { texto: 'Pocos datos: con más imágenes se corrige solo.', correcta: false, nota: 'más datos no reducen el error de entrenamiento de un modelo que no logra ajustarlos.' },
                             ],
-                            justificacion: 'El ViT necesita datos masivos o preentrenamiento, y una CNN desde cero desaprovecha lo aprendido en ImageNet; con conjuntos de datos pequeños, la CNN preentrenada es la más eficiente en muestras.'
+                            justificacion: <>Es el problema de degradación: añadir capas a un modelo ya profundo aumenta el error de entrenamiento, y no se debe al sobreajuste <Cita k="he2016deep" p="§1" />. Las conexiones de atajo de ResNet lo atacan.</>
+                        },
+                        {
+                            pregunta: 'Se dispone de 2000 fotos de cámaras trampa, con animales parecidos a los de ImageNet, y de una ResNet-50 preentrenada con ese conjunto. ¿Por dónde conviene empezar?',
+                            opciones: [
+                                { texto: 'Por entrenar un ViT desde cero con esas fotos.', correcta: false, nota: 'el ViT necesita más datos que una CNN, o preentrenamiento.' },
+                                { texto: 'Por descongelar toda la red con una tasa alta.', correcta: false, nota: 'una tasa alta deshace lo que el preentrenamiento aportó.' },
+                                { texto: 'Por congelar la red y entrenar la capa final.', correcta: true },
+                            ],
+                            justificacion: 'Con pocos datos, parecidos a los del preentrenamiento, lo primero es usar la red como extractor fijo de características y entrenar solo la capa nueva. Si no alcanza, o si las imágenes fueran muy distintas (médicas, satelitales), se pasa al ajuste fino, con una tasa de aprendizaje pequeña para los pesos preentrenados.'
+                        },
+                        {
+                            pregunta: 'El margen aceptado de antemano era de 3 puntos de sensibilidad por clase. Tras cuantizar el modelo a 8 bits, su exactitud global baja 0,5 puntos y la sensibilidad para la clase «jaguar» baja 9 puntos. ¿Qué corresponde?',
+                            opciones: [
+                                { texto: 'Desplegarlo: la exactitud global casi no cambió.', correcta: false, nota: 'la exactitud global esconde lo que pasa en una clase poco frecuente.' },
+                                { texto: 'No desplegarlo aún: falla la clase que más importa.', correcta: true },
+                                { texto: 'Descartar la cuantización: siempre degrada así.', correcta: false, nota: 'la degradación depende del modelo y del método; hay alternativas, como simular la cuantización al entrenar.' },
+                            ],
+                            justificacion: 'La compresión se comprueba clase por clase. Una caída pequeña de la exactitud global puede concentrarse en la clase que el sistema existe para detectar; antes de desplegar hay que corregirlo (otro esquema de cuantización, o entrenamiento con cuantización simulada).'
+                        },
+                        {
+                            pregunta: 'Un ViT recibe imágenes de 384 × 384 y usa parches de 16 × 16. ¿Cuántos parches forman la secuencia, sin contar el token de clase?',
+                            opciones: [
+                                { texto: '24', correcta: false, nota: 'es el número de parches por lado; la secuencia tiene 24 × 24.' },
+                                { texto: '577', correcta: false, nota: 'ese número ya incluye el token de clase.' },
+                                { texto: '576', correcta: true },
+                            ],
+                            justificacion: 'N = H · W / P² = (384 · 384) / 16² = 24 · 24 = 576. Al subir la resolución con el mismo tamaño de parche, la secuencia se alarga (con 224 × 224 eran 196).'
+                        },
+                        {
+                            pregunta: 'En la tabla de torchvision, VGG-16 tiene 138,4 millones de parámetros y GoogLeNet, 6,6 millones, con una exactitud parecida. ¿Qué decisiones de diseño explican mejor la diferencia?',
+                            opciones: [
+                                { texto: 'El 1 × 1 que reduce canales y el pooling global al final.', correcta: true },
+                                { texto: 'Las pilas de filtros de 3 × 3 en lugar de filtros grandes.', correcta: false, nota: 'esa es la idea de VGG, no la de GoogLeNet.' },
+                                { texto: 'Las conexiones de atajo que suman la identidad.', correcta: false, nota: 'esa es la idea de ResNet, y los atajos no añaden ni quitan parámetros.' },
+                            ],
+                            justificacion: 'GoogLeNet usa convoluciones de 1 × 1 para reducir la dimensión antes de las convoluciones costosas, y un global average pooling antes de la capa de clasificación, en lugar de capas densas grandes. Cada arquitectura de la cronología se reconoce por la idea que introdujo.'
+                        },
+                        {
+                            pregunta: 'En la destilación del conocimiento, ¿de qué aprende el modelo pequeño?',
+                            opciones: [
+                                { texto: 'Solo de las etiquetas correctas del conjunto de entrenamiento.', correcta: false, nota: 'eso es el entrenamiento corriente; la destilación añade la información del modelo grande.' },
+                                { texto: 'De las probabilidades que el modelo grande da a todas las clases.', correcta: true },
+                                { texto: 'De los pesos que quedan en el modelo grande tras podarlo.', correcta: false, nota: 'eso mezcla la destilación con la poda, que es otra técnica.' },
+                            ],
+                            justificacion: 'El modelo pequeño se entrena con las probabilidades «suavizadas» del grande, que informan también de qué clases incorrectas se parecen a la correcta. La poda, en cambio, quita conexiones de un modelo ya entrenado.'
                         },
                     ]} />
 
                     <Referencias claves={[
-                        'hubel1962receptive', 'fukushima1980neocognitron', 'lecun1989backpropagation', 'olah2017feature',
-                        'szegedy2013intriguing', 'goodfellow2016deep', 'dumoulin2016guide', 'wang2021cnn', 'lecun1998gradient',
-                        'krizhevsky2012imagenet', 'russakovsky2015imagenet', 'simonyan2015very', 'szegedy2015going',
-                        'szegedy2016rethinking', 'he2016deep', 'liu2022convnet', 'dosovitskiy2021image', 'touvron2021training',
-                        'selvaraju2017grad', 'oquab2023dinov2', 'tolstikhin2021mlp', 'deng2009imagenet', 'yosinski2014transferable',
-                        'sibcolombia2026cifras', 'elcolombiano2023dias', 'ahumada2020wildlife', 'jacob2018quantization',
-                        'lin2020mcunet', 'han2015learning', 'hinton2015distilling', 'howard2017mobilenets', 'tan2019efficientnet',
+                        'goodfellow2016deep', 'zhang2023dive', 'pytorch_nn', 'torchvision_models', 'pytorch_transfer_tutorial', 'nobel1981',
+                        'olah2017feature', 'szegedy2013intriguing', 'dumoulin2016guide', 'wang2021cnn', 'lecun1998gradient',
+                        'krizhevsky2012imagenet', 'russakovsky2015imagenet', 'simonyan2015very', 'szegedy2015going', 'he2016deep',
+                        'liu2022convnet', 'dosovitskiy2021image', 'touvron2021training', 'selvaraju2017grad', 'oquab2023dinov2',
+                        'tolstikhin2021mlp', 'yosinski2014transferable', 'sibcolombia2026cifras', 'humboldt2024camaras',
+                        'ahumada2020wildlife', 'gutierrez2015jaguar', 'jacob2018quantization', 'lin2020mcunet', 'han2015learning',
+                        'hinton2015distilling', 'howard2017mobilenets', 'tan2019efficientnet',
                     ]} />
+                    <Referencias titulo="Para profundizar" claves={['hubel1962receptive', 'fukushima1980neocognitron', 'lecun1989backpropagation', 'szegedy2016rethinking', 'deng2009imagenet']} />
                 </div>
             );
         };
@@ -4603,12 +4747,12 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                     {
                         pregunta: 'Si se barajan los parches de una imagen antes de un ViT sin codificación posicional, ¿qué ocurre con las salidas de la autoatención?',
                         opciones: [
-                            { texto: 'Se barajan igual: sin posición, la autoatención es equivariante a permutaciones.', correcta: true },
+                            { texto: 'Se barajan igual: sin posición, el orden de los parches no cuenta.', correcta: true },
                             { texto: 'La red detecta el desorden, porque el producto QKᵀ depende de la posición de cada parche.', correcta: false },
                             { texto: 'No cambian, porque la proyección lineal de los parches restaura el orden original de la imagen.', correcta: false },
                             { texto: 'El entrenamiento diverge, porque la softmax exige que sus entradas lleguen ordenadas.', correcta: false },
                         ],
-                        justificacion: 'Sin codificación posicional, la autoatención trata los parches como un conjunto: reordenarlos solo reordena sus salidas (equivarianza a permutaciones). Por eso el ViT suma una codificación posicional a cada parche, como numerar las baldosas de la foto de fototrampa (Capítulos 2.1 y 2.3).'
+                        justificacion: 'Sin codificación posicional, la autoatención trata los parches como un conjunto: reordenarlos solo reordena sus salidas (a esa propiedad se le llama equivarianza a permutaciones). Por eso el ViT suma una codificación posicional a cada parche, como numerar las baldosas de la foto de fototrampa (Capítulos 2.1 y 2.3).'
                     },
                     {
                         pregunta: 'Una GAN cuyo discriminador gana muy pronto y una RNN simple con secuencias largas comparten un síntoma. ¿Cuál?',
@@ -4692,14 +4836,14 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         justificacion: 'La atención funciona como una búsqueda: la consulta de cada palabra se confronta con las claves de todas y, según la afinidad (softmax), transfiere sus valores para construir el significado contextual. Q, K y V son tres proyecciones aprendidas distintas, y la posición la aporta la codificación posicional.'
                     },
                     {
-                        pregunta: 'La cuantización de FP32 a INT8 en cómputo de borde busca, sobre todo…',
+                        pregunta: 'La cuantización de 32 a 8 bits en el cómputo de borde busca, sobre todo…',
                         opciones: [
-                            { texto: 'reducir ≈ 4 veces el tamaño y, con aritmética entera, acelerar la inferencia, a costa de algo de exactitud.', correcta: true },
-                            { texto: 'aumentar la precisión numérica de los pesos para que el modelo generalice mejor en campo.', correcta: false },
-                            { texto: 'mejorar la exactitud del modelo al eliminar el ruido que acumulan los pesos durante el entrenamiento.', correcta: false },
-                            { texto: 'acelerar el entrenamiento en la nube, porque los gradientes se calculan con enteros de 8 bits.', correcta: false },
+                            { texto: 'reducir a la cuarta parte el tamaño del modelo, a costa de algo de exactitud.', correcta: true },
+                            { texto: 'aumentar la precisión numérica de los pesos para generalizar mejor en campo.', correcta: false },
+                            { texto: 'mejorar la exactitud al eliminar el ruido que acumulan los pesos al entrenar.', correcta: false },
+                            { texto: 'acelerar el entrenamiento en la nube con gradientes de enteros de 8 bits.', correcta: false },
                         ],
-                        justificacion: <>Mapear los pesos a 256 niveles enteros hace el modelo unas 4 veces más pequeño y, en hardware con aritmética entera de 8 bits, más rápido <Cita k="jacob2018quantization" />; es la diferencia entre que quepa o no en un dispositivo de borde en campo, con una pérdida de exactitud que conviene vigilar. La cuantización actúa sobre el modelo ya entrenado, no sobre el entrenamiento.</>
+                        justificacion: <>Guardar cada peso en 1 byte en lugar de 4 hace el modelo unas cuatro veces más pequeño; que además sea más rápido depende de la aritmética entera del hardware <Cita k="jacob2018quantization" p="§4.2.1" />. Puede costar exactitud, sobre todo en modelos pequeños, y por eso también se simula la cuantización durante el entrenamiento <Cita k="jacob2018quantization" p="§3" />.</>
                     },
                 ]} />
 
@@ -4736,13 +4880,13 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
         const GLOSARIO_M2 = [
             ['Convolución', 'Operación que desliza un filtro (kernel) sobre la imagen para detectar patrones locales (bordes, texturas) y producir un mapa de características.'],
             ['Filtro (kernel)', 'Pequeña matriz de pesos aprendibles que se desliza sobre la entrada; la red ajusta sus valores para detectar características visuales específicas.'],
-            ['*Stride* (zancada)', 'Número de píxeles que el filtro salta en cada paso. Un *stride* mayor que 1 reduce la dimensión espacial de la salida (submuestreo).'],
+            ['Paso (*stride*)', 'Número de celdas que el filtro avanza en cada desplazamiento. Un paso mayor que 1 reduce el alto y el ancho de la salida.'],
             ['*Padding* (relleno)', 'Píxeles (usualmente ceros) añadidos alrededor de la entrada para conservar las dimensiones tras la convolución y no perder información del borde.'],
             ['*Pooling* (agrupación)', 'Submuestreo que reduce el tamaño espacial. El *max pooling* toma el máximo de cada región y aporta, sin parámetros, una invarianza aproximada a pequeñas traslaciones.'],
             ['Mapa de características', 'Salida de una convolución; indica dónde y con qué intensidad aparece una característica detectada por el filtro en la entrada.'],
             ['Invarianza a la traslación', 'Capacidad de reconocer un objeto sin importar su posición en la imagen. Los pesos compartidos hacen la detección equivariante (el mapa se desplaza con el objeto) y el *pooling* la vuelve aproximadamente invariante a desplazamientos pequeños.'],
             ['Campo receptivo', 'Región de la entrada que influye en una neurona. Local en las CNN (crece con la profundidad) y global desde la primera capa en los ViT.'],
-            ['ResNet', 'Red residual con conexiones de salto (*skip connections*) que permiten entrenar redes muy profundas sin degradación; una de las redes troncales (*backbones*) de referencia.'],
+            ['ResNet', 'Red residual con conexiones de atajo (*skip connections*) que permiten entrenar redes muy profundas sin degradación; una de las redes troncales (*backbones*) de referencia.'],
             ['Vision Transformer (ViT)', 'Arquitectura que trocea la imagen en parches, los proyecta a *embeddings* y aplica autoatención global; necesita datos masivos o preentrenamiento por su débil sesgo inductivo.'],
             ['Sesgo inductivo', 'Supuestos incorporados de fábrica en una arquitectura (localidad y equivarianza en la CNN); el ViT casi carece de él y debe aprenderlo de los datos.'],
             ['Aprendizaje por transferencia (*transfer learning*)', 'Reutilizar el conocimiento de un modelo preentrenado en un conjunto de datos masivo (ImageNet) para una tarea nueva con menos datos.'],

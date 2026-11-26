@@ -616,11 +616,12 @@
                 badgeColor: 'primary',
                 duracion: '~ 45 min lectura',
                 ra: [
-                    'Explicar por qué un MLP fracasa en visión (explosión de parámetros, pérdida de estructura espacial, falta de invarianza a la traslación) y cómo la CNN lo resuelve con conexiones locales y pesos compartidos.',
-                    <>Operar la convolución y sus hiperparámetros (kernel, <em>stride</em>, <em>padding</em>) y calcular el tamaño de salida con la fórmula {'\\(O = \\lfloor (W - K + 2P)/S \\rfloor + 1\\)'}.</>,
-                    'Reconocer la evolución de arquitecturas (LeNet-5, AlexNet, VGG, GoogLeNet/Inception, ResNet) y el rol de las conexiones de salto frente al problema de degradación (más capas → mayor error de entrenamiento).',
-                    'Contrastar CNN y Vision Transformer (sesgo inductivo, hambre de datos, campo receptivo) y decidir cuál conviene según datos y cómputo.',
-                    'Aplicar el aprendizaje por transferencia: distinguir la extracción de características (congelar la base) del ajuste fino (descongelar capas con una tasa de aprendizaje baja) y las técnicas de IA en el borde (cuantización, poda y destilación).',
+                    'Calcular a mano una convolución, el tamaño de salida de una capa (\\(O = \\lfloor (W + 2p - k)/s \\rfloor + 1\\)) y su número de parámetros.',
+                    <>Explicar qué aportan la conectividad local, los parámetros compartidos y el <em>pooling</em>.</>,
+                    'Comparar las arquitecturas de LeNet a ResNet por la idea que introdujo cada una.',
+                    'Explicar cómo forma su secuencia un Vision Transformer y por qué necesita más datos que una CNN.',
+                    'Elegir entre extracción de características y ajuste fino según los datos disponibles.',
+                    'Justificar una técnica de compresión (cuantización, poda, destilación) y cómo se comprueba lo que cuesta.',
                 ],
                 analogia: {
                     titulo: 'Analogía local: la red de cámaras trampa y la foto de fototrampa en baldosas',
@@ -659,16 +660,16 @@
                         ],
                     },
                     {
-                        pregunta: 'Para una entrada de 224 × 224 píxeles, filtro \\(K=3\\), relleno \\(P=1\\) y paso \\(S=2\\), ¿cuál es el lado \\(O\\) del mapa de salida?',
+                        pregunta: 'Para una entrada de 224 × 224 píxeles, filtro de lado \\(k=3\\), sin relleno (\\(p=0\\)) y con paso \\(s=2\\), ¿cuál es el lado \\(O\\) del mapa de salida?',
                         opciones: [
-                            { texto: '\\(O = 112\\), porque el paso 2 reduce a la mitad.', correcta: true,
-                              justificacion: '\\(O = \\lfloor (224 - 3 + 2\\cdot 1)/2 \\rfloor + 1 = \\lfloor 111.5 \\rfloor + 1 = 112\\). El relleno compensa el borde y el paso 2 submuestrea.' },
-                            { texto: '\\(O = 111\\): se divide \\(224 - 3 + 2\\) entre 2 y se trunca.', correcta: false,
-                              justificacion: 'El truncamiento está bien (\\(\\lfloor 111.5 \\rfloor = 111\\)), pero falta sumar 1: la primera posición del filtro también produce una salida.' },
-                            { texto: '\\(O = 224\\), porque el relleno \\(P=1\\) conserva la dimensión.', correcta: false,
-                              justificacion: 'El relleno \\(P=(K-1)/2\\) conserva la dimensión solo con paso 1 (relleno «same»). Con paso 2 el mapa se reduce.' },
-                            { texto: '\\(O = 222\\), porque se pierde un píxel por cada borde.', correcta: false,
-                              justificacion: 'Sería el resultado sin relleno y con paso 1, \\((224 - 3)/1 + 1\\). Aquí hay relleno y el paso es 2.' },
+                            { texto: '\\(O = 112\\)', correcta: false,
+                              justificacion: 'Es 224 entre 2, sin usar la fórmula. El paso 2 reduce a cerca de la mitad, pero sin relleno el filtro no llega al borde: \\(\\lfloor 221/2 \\rfloor + 1 = 111\\).' },
+                            { texto: '\\(O = 111\\)', correcta: true,
+                              justificacion: '\\(O = \\lfloor (224 + 2\\cdot 0 - 3)/2 \\rfloor + 1 = \\lfloor 110{,}5 \\rfloor + 1 = 111\\).' },
+                            { texto: '\\(O = 110\\)', correcta: false,
+                              justificacion: 'Falta sumar 1 después de la división entera: la primera posición del filtro también produce una salida.' },
+                            { texto: '\\(O = 222\\)', correcta: false,
+                              justificacion: 'Sería el resultado con paso 1, \\((224 - 3)/1 + 1\\). Aquí el paso es 2.' },
                         ],
                     },
                     {
@@ -1255,7 +1256,7 @@
         const resources = {
             bibliografia: [
                 { ref: 'Goodfellow, I., Bengio, Y. y Courville, A. (2016). Deep learning. MIT Press. (Caps. 9 y 10: redes convolucionales y modelado de secuencias).', url: 'https://www.deeplearningbook.org' },
-                { ref: 'Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. (2023). Dive into deep learning. Cambridge University Press.', url: 'https://d2l.ai/' },
+                { ref: 'Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. (2023). Dive into deep learning (1.ª ed.). Cambridge University Press.', url: 'https://github.com/d2l-ai/d2l-en/tree/v1.0.3' },
                 { ref: 'Chollet, F. y Watson, M. (2025). Deep learning with Python (3.ª ed.). Manning.', url: 'https://deeplearningwithpython.io/' },
                 { ref: 'Krizhevsky, A., Sutskever, I. y Hinton, G. E. (2012). ImageNet classification with deep convolutional neural networks. En Advances in Neural Information Processing Systems (Vol. 25, pp. 1097–1105). Curran Associates.', url: 'https://proceedings.neurips.cc/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf' },
                 { ref: 'He, K., Zhang, X., Ren, S. y Sun, J. (2016). Deep residual learning for image recognition. En Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR) (pp. 770–778). IEEE.', url: 'https://doi.org/10.1109/CVPR.2016.90' },

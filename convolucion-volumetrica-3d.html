@@ -71,7 +71,7 @@
 <body>
 <div class="envoltura">
   <h1>Convolución volumétrica</h1>
-  <p class="bajada">Un filtro convolucional atraviesa <strong>toda la profundidad</strong> de la entrada y se desliza sobre el alto y el ancho; cada filtro produce un mapa, y los <em>N</em> mapas se apilan en el volumen de salida. La segunda vista muestra cómo crece el campo receptivo al apilar capas.</p>
+  <p class="bajada">Un filtro convolucional atraviesa <strong>toda la profundidad</strong> de la entrada y se desliza sobre el alto y el ancho; cada filtro produce un mapa, y los C<sub>sal</sub> mapas se apilan en el volumen de salida. La segunda vista muestra cómo crece el campo receptivo al apilar capas.</p>
   <p class="antes"><strong>Antes de interactuar:</strong> si la entrada tiene 3 canales y la capa usa 16 filtros 3×3, ¿cuántos mapas produce y cuántos parámetros tiene? ¿Cambiaría el número de parámetros si la imagen pasara de 6×6 a 224×224?</p>
 
   <div class="pestanas" role="group" aria-label="Vista">
@@ -85,8 +85,8 @@
       <div class="lienzo" id="lienzo" role="img" aria-label=""></div>
       <div class="leyenda" id="leyenda-capa" aria-hidden="true">
         <span><span class="muestra" style="background:#DC2626"></span><span class="muestra" style="background:#16A34A"></span><span class="muestra" style="background:#2563EB"></span>Canales de entrada (más intenso = valor mayor)</span>
-        <span><span class="muestra" style="background:#FDB913;opacity:.7"></span>Filtro k×k×C<sub>in</sub></span>
-        <span><span class="muestra" style="background:#3D008D"></span><span class="muestra" style="background:#ED1E79"></span>Salida positiva / negativa</span>
+        <span><span class="muestra" style="background:#FDB913;opacity:.7"></span>Filtro k×k×C<sub>ent</sub></span>
+        <span><span class="muestra" style="background:#ED1E79"></span><span class="muestra" style="background:#3B82F6"></span>Salida positiva / negativa</span>
       </div>
       <div class="leyenda" id="leyenda-campo" aria-hidden="true" hidden>
         <span><span class="muestra" style="background:#ED1E79"></span>Neurona elegida (capa superior)</span>
@@ -100,11 +100,11 @@
       <div id="panel-capa">
         <div class="grupo">
           <h2>Capa</h2>
-          <div class="fila"><span>Canales C<sub>in</sub></span><span class="botones" role="group" aria-label="Canales de entrada"><button type="button" data-c="1">1</button><button type="button" data-c="3">3 (RGB)</button></span></div>
+          <div class="fila"><span>Canales C<sub>ent</sub></span><span class="botones" role="group" aria-label="Canales de entrada"><button type="button" data-c="1">1</button><button type="button" data-c="3">3 (RGB)</button></span></div>
           <div class="fila"><span>Kernel k</span><span class="botones" role="group" aria-label="Tamaño del kernel"><button type="button" data-k="1">1</button><button type="button" data-k="3">3</button><button type="button" data-k="5">5</button></span></div>
-          <div class="fila"><span>Relleno P</span><span class="botones" role="group" aria-label="Relleno"><button type="button" data-p="0">0</button><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button></span></div>
-          <div class="fila"><span><em>Stride</em> S</span><span class="botones" role="group" aria-label="Stride"><button type="button" data-s="1">1</button><button type="button" data-s="2">2</button></span></div>
-          <div class="fila"><label for="n-filtros" style="min-width:92px;font-size:.85rem">Filtros N = <b id="n-valor">4</b></label><input type="range" id="n-filtros" min="1" max="16" value="4"></div>
+          <div class="fila"><span>Relleno <i>p</i></span><span class="botones" role="group" aria-label="Relleno"><button type="button" data-p="0">0</button><button type="button" data-p="1">1</button><button type="button" data-p="2">2</button></span></div>
+          <div class="fila"><span>Paso <i>s</i> (<em>stride</em>)</span><span class="botones" role="group" aria-label="Stride"><button type="button" data-s="1">1</button><button type="button" data-s="2">2</button></span></div>
+          <div class="fila"><label for="n-filtros" style="min-width:92px;font-size:.85rem">Filtros C<sub>sal</sub> = <b id="n-valor">4</b></label><input type="range" id="n-filtros" min="1" max="16" value="4"></div>
           <button type="button" id="btn-texto" style="margin-top:4px">Caso del texto: 3×3, 3 canales, 16 filtros</button>
         </div>
         <div class="grupo">
@@ -123,7 +123,7 @@
         <div class="grupo">
           <h2>Pila de capas 3×3</h2>
           <div class="fila"><label for="n-capas" style="min-width:92px;font-size:.85rem">Capas L = <b id="l-valor">3</b></label><input type="range" id="n-capas" min="1" max="6" value="3"></div>
-          <div class="fila"><span><em>Stride</em> S</span><span class="botones" role="group" aria-label="Stride de cada capa"><button type="button" data-rs="1">1</button><button type="button" data-rs="2">2</button></span></div>
+          <div class="fila"><span>Paso <i>s</i> (<em>stride</em>)</span><span class="botones" role="group" aria-label="Stride de cada capa"><button type="button" data-rs="1">1</button><button type="button" data-rs="2">2</button></span></div>
         </div>
         <div class="lectura" id="lectura-campo" aria-live="polite"></div>
       </div>
@@ -137,7 +137,7 @@
   <div class="explica">
     <p id="descripcion" aria-live="polite"></p>
     <div id="explica-capa">
-      <p><strong>Qué conviene observar.</strong> El filtro siempre tiene la misma profundidad que la entrada: multiplica los C<sub>in</sub> canales a la vez y suma todo en <em>un solo</em> número por posición, por eso cada filtro produce un mapa bidimensional. La profundidad de la salida no la fija la entrada, sino el número de filtros N. El tamaño del mapa sigue O = ⌊(W − K + 2P)/S⌋ + 1.</p>
+      <p><strong>Qué conviene observar.</strong> El filtro siempre tiene la misma profundidad que la entrada: multiplica los C<sub>ent</sub> canales a la vez y suma todo en <em>un solo</em> número por posición, por eso cada filtro produce un mapa bidimensional. La profundidad de la salida no la fija la entrada, sino el número de filtros C<sub>sal</sub>. El tamaño del mapa sigue O = ⌊(W + 2p − k)/s⌋ + 1.</p>
       <p><strong>Para pensar.</strong> El contador de parámetros no depende de W: el mismo filtro se reutiliza en todas las posiciones (parámetros compartidos). Por eso la capa del texto usa 448 parámetros tanto para una imagen de 6×6 como para una de 224×224.</p>
     </div>
     <div id="explica-campo" hidden>
@@ -299,7 +299,7 @@ function hayWebGL() { try { const c = document.createElement('canvas'); return !
 const TINTES = [[0xDC, 0x26, 0x26], [0x16, 0xA3, 0x4A], [0x25, 0x63, 0xEB]];
 const mezcla = (rgb, t) => [255 + (rgb[0] - 255) * t, 255 + (rgb[1] - 255) * t, 255 + (rgb[2] - 255) * t].map((x) => x / 255);
 const colorEntrada = (C, c, v) => mezcla(C === 1 ? [0x3D, 0x00, 0x8D] : TINTES[c], [0.16, 0.5, 0.92][v]);
-const colorSalida = (v, vmax) => v === 0 ? [0.93, 0.94, 0.95] : mezcla(v > 0 ? [0x3D, 0x00, 0x8D] : [0xED, 0x1E, 0x79], 0.2 + 0.8 * Math.abs(v) / vmax);
+const colorSalida = (v, vmax) => v === 0 ? [0.93, 0.94, 0.95] : mezcla(v > 0 ? [0xED, 0x1E, 0x79] : [0x3B, 0x82, 0xF6], 0.2 + 0.8 * Math.abs(v) / vmax);
 
 const Vista = (() => {
   if (!window.THREE || !hayWebGL()) return null;
@@ -476,7 +476,7 @@ function lecturaCapa(D) {
   const nombres = C === 1 ? ['canal'] : ['R', 'G', 'B'];
   $('lectura-capa').innerHTML =
     `Salida: <b>${D.O} × ${D.O} × ${N}</b><br>` +
-    `O = ⌊(${W} − ${K} + 2·${P}) / ${S}⌋ + 1 = <b>${D.O}</b><br>` +
+    `O = ⌊(${W} + 2·${P} − ${K}) / ${S}⌋ + 1 = <b>${D.O}</b><br>` +
     `Parámetros: (${K}·${K}·${C} + 1)·${N} = <b>${Modelo.nParametros(K, C, N)}</b><br>` +
     `<span class="op">Mapa ${n + 1}, posición (${oi + 1}, ${oj + 1})</span>: ` + d.porCanal.map((v, c) => `${nombres[c]} ${fmt(v)}`).join(' + ') + ` + sesgo ${d.sesgo} = <b>${fmt(d.total)}</b><br>` +
     `Calculadas: ${estado.paso + 1} de ${D.total} salidas`;
