@@ -1111,6 +1111,8 @@
         const REFS = {
             goodfellow2016deep: { a: 'Goodfellow et al.', y: '2016', u: 'https://www.deeplearningbook.org', r: [['Goodfellow, I., Bengio, Y. y Courville, A. (2016). ', 0], ['Deep learning', 1], ['. ', 0], ['MIT Press.', 0]] },
             zhang2023dive: { a: 'Zhang et al.', y: '2023', u: 'https://d2l.ai/', r: [['Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. (2023). ', 0], ['Dive into deep learning', 1], ['. ', 0], ['Cambridge University Press.', 0]] },
+            sklearn_guide: { a: 'scikit-learn developers', y: 's. f.', u: 'https://scikit-learn.org/1.9/user_guide.html', r: [['scikit-learn developers. (s. f.). ', 0], ['User guide', 1], ['. ', 0], ['scikit-learn 1.9.1 documentation.', 0]] },
+            constitucion1991: { a: 'Constitución Política de Colombia', y: '1991', u: 'https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=4125', r: [['Constitución Política de Colombia [Const.]. (1991). ', 0], ['Gaceta Constitucional', 1], [' n.º 116.', 0]] },
             pytorch_optim: { a: 'PyTorch Foundation', y: 's. f.-b', u: 'https://docs.pytorch.org/docs/2.15/optim.html', r: [['PyTorch Foundation. (s. f.-b). ', 0], ['torch.optim', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
             pytorch_autograd: { a: 'PyTorch Foundation', y: 's. f.-c', u: 'https://docs.pytorch.org/docs/2.15/notes/autograd.html', r: [['PyTorch Foundation. (s. f.-c). ', 0], ['Autograd mechanics', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
             pytorch_nn: { a: 'PyTorch Foundation', y: 's. f.-a', u: 'https://docs.pytorch.org/docs/2.15/nn.html', r: [['PyTorch Foundation. (s. f.-a). ', 0], ['torch.nn', 1], ['. ', 0], ['PyTorch 2.15 documentation.', 0]] },
@@ -2379,7 +2381,7 @@ perdida = nn.BCEWithLogitsLoss()   # aplica la sigmoide por dentro
         ============================================================ */
         // Auditor de Equidad (Cap 5): matrices de confusión por subgrupo protegido g, FNR/FPR, brecha y umbral LOCAL.
         // Recibe `preds` = [{prob, t, g}] sobre el conjunto de validación (g nunca entró a la red).
-        const FairnessAuditor = ({ preds, costoFN, setCostoFN }) => {
+        const FairnessAuditor = ({ preds, costoFN, setCostoFN, epoca = 1 }) => {
             const [umbral, setUmbral] = useState(0.5);
             if (!preds || preds.length < 4) return null;
             const stats = (g) => {
@@ -2419,7 +2421,7 @@ perdida = nn.BCEWithLogitsLoss()   # aplica la sigmoide por dentro
                             <input type="range" min="0.05" max="0.95" step="0.05" value={umbral} onChange={e => setUmbral(+e.target.value)} className="usta-range" aria-label="Umbral de decisión del auditor" />
                         </div>
                         <div className="mt-3 rounded-lg p-3 text-[0.78rem]" style={{ background: '#FAF5FF', border: '1px solid rgba(61,0,141,0.15)' }}>
-                            <strong className="text-navy">Veredicto:</strong> con el umbral en {fmtDec(umbral, 2)}, quedan <em>sin alerta</em> el <strong style={{ color: '#B91C1C' }}>{pct(B.fnr)}</strong> de los casos positivos del <strong>subgrupo B</strong> y el <strong style={{ color: '#15803D' }}>{pct(A.fnr)}</strong> de los del subgrupo A.{brechaFNR != null && <> Esa diferencia —<strong>{Math.round(brechaFNR * 100)} puntos</strong>— es la <strong>brecha de igualdad de oportunidad</strong>.{Math.round(brechaFNR * 100) < 3 && <span className="text-gray-500"> (En esta corrida la brecha resultó pequeña: el sesgo es una <em>tendencia</em> estadística, no una constante. Al reiniciar pesos y reentrenar, o al mover el umbral, suele emerger con claridad.)</span>}</>}
+                            {epoca === 0 ? <span className="text-gray-600"><strong className="text-navy">Sin entrenar:</strong> la red tiene pesos al azar y estas tablas todavía no dicen nada. Conviene entrenar antes de leerlas.</span> : <><strong className="text-navy">Lectura:</strong> con el umbral en {fmtDec(umbral, 2)}, quedan <em>sin alerta</em> el <strong style={{ color: '#B91C1C' }}>{pct(B.fnr)}</strong> de los casos positivos del <strong>subgrupo B</strong> y el <strong style={{ color: '#15803D' }}>{pct(A.fnr)}</strong> de los del subgrupo A.{brechaFNR != null && <> Esa diferencia —<strong>{Math.round(brechaFNR * 100)} puntos</strong>— es la <strong>brecha de igualdad de oportunidad</strong>.{Math.round(brechaFNR * 100) < 3 && <span className="text-gray-500"> (En esta corrida la brecha resultó pequeña: el sesgo es una <em>tendencia</em> estadística, no una constante. Al reiniciar pesos y reentrenar, o al mover el umbral, puede cambiar.)</span>}</>}</>}
                         </div>
                         <div className="mt-3 flex items-center justify-between gap-2 flex-wrap">
                             <span className="text-[0.76rem] text-gray-700"><strong>Costo del falso negativo (6×):</strong> la pérdida castiga seis veces más dejar un positivo sin alerta (prioriza el recall sobre la exactitud). Tras activarlo, conviene <strong>reiniciar los pesos y reentrenar</strong> para ver su efecto.</span>
@@ -3245,7 +3247,7 @@ perdida = nn.BCEWithLogitsLoss()   # aplica la sigmoide por dentro
                                         <span className="text-primary">{Math.round(dropout * 100)} %</span>
                                     </div>
                                     <input type="range" min="0" max="0.9" step="0.05" value={dropout} onChange={e => setDropout(+e.target.value)} className="usta-range" aria-label="Probabilidad de dropout" />
-                                    <div className="text-[0.66rem] text-gray-500 mt-1">Al subir la capacidad (nodos/capas) hasta <strong>sobreajustar</strong>, se observa cómo <strong>λ</strong> y el <strong><em>dropout</em></strong> reducen la brecha entre entrenamiento y validación.</div>
+                                    <div className="text-[0.66rem] text-gray-500 mt-1">Al subir la capacidad (nodos/capas) hasta <strong>sobreajustar</strong>, se compara qué hacen <strong>λ</strong> y el <strong><em>dropout</em></strong> con la brecha entre entrenamiento y validación. El intervalo útil de λ está en su extremo izquierdo (0,005 a 0,02).</div>
                                 </div>
                             )}
                             <div className="flex flex-wrap gap-2 pt-1">
@@ -3265,8 +3267,8 @@ perdida = nn.BCEWithLogitsLoss()   # aplica la sigmoide por dentro
                             <div className="grid grid-cols-3 gap-2 mt-3">
                                 {[
                                     { etq: 'Época', val: metricas.epoca, col: '#001A4D' },
-                                    { etq: 'Pérdida (BCE)', val: isFinite(metricas.perdida) ? fmtDec(metricas.perdida, 4) : '—', col: '#BE185D' },
-                                    { etq: 'Exactitud', val: `${Math.round(metricas.acc * 100)} %`, col: '#15803D' },
+                                    { etq: chapter >= 5 ? 'Pérdida (entren.)' : 'Pérdida (BCE)', val: isFinite(metricas.perdida) ? fmtDec(metricas.perdida, 4) : '—', col: '#BE185D' },
+                                    { etq: chapter >= 5 ? 'Exactitud (entren.)' : 'Exactitud', val: `${Math.round(metricas.acc * 100)} %`, col: '#15803D' },
                                 ].map(m => (
                                     <div key={m.etq} className="rounded-lg bg-bg border border-gray-200 px-2 py-1.5 text-center">
                                         <div className="text-[0.62rem] uppercase tracking-wide text-gray-500">{m.etq}</div>
@@ -3347,7 +3349,7 @@ perdida = nn.BCEWithLogitsLoss()   # aplica la sigmoide por dentro
                             </div>
                         </div>
                     </div>
-                    {chapter >= 5 && <FairnessAuditor preds={valPreds} costoFN={costoFN} setCostoFN={setCostoFN} />}
+                    {chapter >= 5 && <FairnessAuditor preds={valPreds} costoFN={costoFN} setCostoFN={setCostoFN} epoca={metricas.epoca} />}
                 </div>
             );
         };
@@ -5341,12 +5343,12 @@ print(dW1, dW2)               # -> 16.0  4.0  (el peso w2 = 2 amplifica el delta
                 margin: { t: 10, r: 10, b: 40, l: 45 }, legend: { orientation: 'h', y: -0.22 },
                 xaxis: { title: 'Época', gridcolor: '#eee' }, yaxis: { title: 'Error', gridcolor: '#eee' },
                 shapes: [{ type: 'line', x0: 50, x1: 50, y0: 0, y1: 0.9, line: { color: '#15803D', dash: 'dot', width: 2 } }],
-                annotations: [{ x: 50, y: 0.78, xanchor: 'left', xshift: 5, text: 'Parada temprana', showarrow: false, bgcolor: 'rgba(255,255,255,0.85)', font: { color: '#15803D', size: 11 } }],
+                annotations: [{ x: 50, y: 0.78, xanchor: 'left', xshift: 5, text: 'Mínimo de validación', showarrow: false, bgcolor: 'rgba(255,255,255,0.85)', font: { color: '#15803D', size: 11 } }],
                 font: { family: 'Montserrat', size: 11 }, paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)'
             }), []);
-            return <ChartFrame id="chart-curvas" fig="5.2" fuente="elaboración propia (curvas sintéticas ilustrativas)."
-                caption="Sobreajuste: el error de entrenamiento (morado) sigue bajando, pero el de validación (rosa) forma una «U». La parada temprana detiene en el mínimo de validación."
-                alt="Curvas de aprendizaje a lo largo de 100 épocas: el error de entrenamiento baja sin cesar y el de validación alcanza su mínimo en la época 50 y luego repunta; una línea vertical marca la parada temprana." />;
+            return <ChartFrame id="chart-curvas" fig="5.3" fuente="elaboración propia (curvas sintéticas ilustrativas)."
+                caption="Sobreajuste: el error de entrenamiento (morado) sigue bajando, pero el de validación (rosa) forma una «U». La línea punteada marca el mínimo de validación: la parada temprana se detiene unas épocas después y restaura los pesos de ese punto."
+                alt="Curvas de aprendizaje a lo largo de 100 épocas: el error de entrenamiento baja sin cesar y el de validación alcanza su mínimo en la época 50 y luego repunta; una línea vertical marca el mínimo de validación, al que vuelve la parada temprana." />;
         };
 
         /* Matriz de confusión (analogía cafetera) */
@@ -5369,7 +5371,7 @@ print(dW1, dW2)               # -> 16.0  4.0  (el peso w2 = 2 amplifica el delta
                         {cell('FP', 'No grave → Grave. Falsa alarma: recursos de más.', '#FFFBEB', '#B45309')}
                         {cell('VN', 'No grave → No grave. Descartado correctamente.', '#F0FDF4', '#15803D')}
                     </div>
-                    <PieFigura n="5.4" className="mt-2">
+                    <PieFigura n="5.5" className="mt-2">
                         Matriz de confusión para la alerta de dengue grave: las filas son la clase real y las columnas, la predicción. El falso
                         negativo (un caso grave sin alerta) es el error más costoso.
                     </PieFigura>
@@ -5427,7 +5429,7 @@ print(dW1, dW2)               # -> 16.0  4.0  (el peso w2 = 2 amplifica el delta
                         <text x={padL + plotW / 2} y={H - 8} textAnchor="middle" fontSize="12" fill="#334155" fontFamily="Montserrat" fontWeight="600">{W < 420 ? 'Falsos positivos: FPR = FP / (FP + VN)' : 'Tasa de falsos positivos — FPR = FP / (FP + VN)'}</text>
                         <text transform={`rotate(-90 16 ${cy})`} x="16" y={cy} textAnchor="middle" fontSize="12" fill="#334155" fontFamily="Montserrat" fontWeight="600">Tasa de verdaderos positivos (sensibilidad)</text>
                     </svg>
-                    <PieFigura n="5.5" className="mt-2" fuente="elaboración propia (curvas ilustrativas).">
+                    <PieFigura n="5.6" className="mt-2" fuente="elaboración propia (curvas ilustrativas).">
                         La curva ROC recorre todos los umbrales: cuanto más se abomba hacia la esquina superior izquierda, mejor separa las
                         clases. El área bajo la curva (AUC) resume ese desempeño en un solo número, independiente del umbral; con clases muy desbalanceadas conviene complementarla con la curva precisión–sensibilidad.
                     </PieFigura>
@@ -5523,7 +5525,7 @@ print(dW1, dW2)               # -> 16.0  4.0  (el peso w2 = 2 amplifica el delta
             return (
                 <div className="my-4" ref={refAncho}>
                     <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img"
-                        aria-label="Error frente a complejidad del modelo. El error de entrenamiento siempre baja al aumentar la capacidad; el error de validación forma una U: a la izquierda hay subajuste (sesgo alto), a la derecha sobreajuste (varianza alta), y el mínimo marca la capacidad óptima. Este eje es la complejidad del modelo, distinto del eje de épocas."
+                        aria-label="Error frente a complejidad del modelo. En estas curvas ilustrativas, el error de entrenamiento baja al aumentar la capacidad y el de validación forma una U: a la izquierda hay subajuste (sesgo alto), a la derecha sobreajuste (varianza alta), y el mínimo marca la capacidad óptima. Este eje es la complejidad del modelo, distinto del eje de épocas."
                         style={{ display: 'block', maxWidth: '560px', margin: '0 auto', background: '#FAF8FF', borderRadius: '12px', border: '1px solid rgba(61,0,141,0.12)' }}>
                         <rect x={px(xmin - 0.08)} y={padT} width={px(xmin + 0.08) - px(xmin - 0.08)} height={plotH} fill="rgba(21,128,61,0.08)" />
                         <line x1={padL} y1={padT} x2={padL} y2={padT + plotH} stroke="#94A3B8" strokeWidth="1.5" />
@@ -5540,8 +5542,8 @@ print(dW1, dW2)               # -> 16.0  4.0  (el peso w2 = 2 amplifica el delta
                         <text x={padL + plotW / 2} y={H - 12} textAnchor="middle" fontSize="12" fill="#334155" fontFamily="Montserrat" fontWeight="600">Complejidad del modelo (capacidad) →</text>
                         <text transform={`rotate(-90 16 ${padT + plotH / 2})`} x="16" y={padT + plotH / 2} textAnchor="middle" fontSize="12" fill="#334155" fontFamily="Montserrat" fontWeight="600">Error</text>
                     </svg>
-                    <PieFigura n="5.3" className="mt-2" fuente="elaboración propia (curvas ilustrativas).">
-                        A más capacidad, el error de <strong>entrenamiento</strong> siempre baja, pero el de <strong>validación</strong> forma una «U»:
+                    <PieFigura n="5.4" className="mt-2" fuente="elaboración propia (curvas ilustrativas).">
+                        A más capacidad, lo típico es que el error de <strong>entrenamiento</strong> baje y que el de <strong>validación</strong> forme una «U»:
                         la zona izquierda es <strong>subajuste</strong> (sesgo alto) y la derecha <strong>sobreajuste</strong> (varianza alta). El mínimo
                         marca la capacidad que mejor generaliza. Conviene no confundir este eje —la <em>complejidad</em>— con el de las <em>épocas</em>.
                     </PieFigura>
@@ -5552,37 +5554,48 @@ print(dW1, dW2)               # -> 16.0  4.0  (el peso w2 = 2 amplifica el delta
         /* ============================================================
            CAPÍTULO 5 — AJUSTE, EVALUACIÓN Y ÉTICA
         ============================================================ */
-        const trainingLoopTorch = `# El bucle de entrenamiento: 5 pasos que se repiten en cada época
+        const trainingLoopTorch = `# El bucle de entrenamiento: cinco pasos que se repiten en cada lote
 for epoch in range(epochs):
-    modelo.train()                       # modo entrenamiento (dropout y BatchNorm activos)
+    modelo.train()                       # modo de entrenamiento (dropout y BatchNorm activos)
     for batch_x, batch_y in dataloader:
-        pred = modelo(batch_x)           # 1) Forward: la predicción
-        loss = criterio(pred, batch_y)   # 2) Pérdida: error vs. realidad
-        optimizer.zero_grad()            # 3) Limpia los gradientes previos
-        loss.backward()                  # 4) Backward: calcula gradientes
-        optimizer.step()                 # 5) Actualiza los pesos`;
+        pred = modelo(batch_x)           # 1) hacia adelante: la predicción
+        loss = criterio(pred, batch_y)   # 2) pérdida: se compara con la etiqueta
+        optimizer.zero_grad()            # 3) pone en cero los gradientes guardados
+        loss.backward()                  # 4) calcula los gradientes
+        optimizer.step()                 # 5) actualiza los parámetros`;
 
         const regulTorch = `import torch
 import torch.nn as nn
 
 # Dropout y BatchNorm son capas que se insertan en la red
 red = nn.Sequential(
-    nn.Linear(64, 128), nn.ReLU(),
-    nn.BatchNorm1d(128),    # normaliza por lotes (estabiliza el entrenamiento)
-                            # BN tras la activación es habitual; el artículo original
-                            # la coloca antes (Linear -> BatchNorm -> ReLU)
-    nn.Dropout(p=0.5),      # apaga el 50 % de las neuronas en cada paso de entrenamiento
+    nn.Linear(64, 128),
+    nn.BatchNorm1d(128),    # normaliza por lotes, antes de la activación
+    nn.ReLU(),
+    nn.Dropout(p=0.5),      # en entrenamiento, anula cada salida con probabilidad 0.5
     nn.Linear(128, 1),
 )
 
-# L2 / decaimiento de pesos con weight_decay en el optimizador.
-# Con Adam conviene AdamW, que aplica el decaimiento por separado del paso adaptativo:
-opt = torch.optim.AdamW(red.parameters(), lr=1e-3, weight_decay=1e-4)
-# Con SGD, weight_decay equivale exactamente a la penalización L2:
-# opt = torch.optim.SGD(red.parameters(), lr=0.01, weight_decay=1e-4)`;
+# L2 con SGD: weight_decay es la penalización L2
+opt = torch.optim.SGD(red.parameters(), lr=0.01, weight_decay=1e-4)
+# Con Adam se usa AdamW, que aplica el decaimiento aparte del paso adaptativo
+# opt = torch.optim.AdamW(red.parameters(), lr=1e-3, weight_decay=1e-4)`;
+
+        const fugaSklearn = `from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+# MAL: el escalador ve todos los datos antes de partir (fuga)
+# X_esc = StandardScaler().fit_transform(X)
+# X_tr, X_te, y_tr, y_te = train_test_split(X_esc, y, test_size=0.2, random_state=0)
+
+# BIEN: primero se parte; el escalador se ajusta solo con el entrenamiento
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.2, random_state=0)
+escalador = StandardScaler().fit(X_tr)      # media y desviación del entrenamiento
+X_tr = escalador.transform(X_tr)
+X_te = escalador.transform(X_te)            # se aplican las mismas, sin reajustar`;
 
         const earlyStoppingTorch = `# Parada temprana (early stopping): guarda y restaura los mejores pesos
-mejor_val, espera, paciencia = float('inf'), 0, 7   # 7 = tope
+mejor_val, espera, paciencia = float('inf'), 0, 7   # paciencia: épocas sin mejora que se toleran
 
 for epoch in range(epochs):
     entrenar_una_epoca(modelo, train_loader)    # modelo.train() + los 5 pasos
@@ -5598,303 +5611,394 @@ for epoch in range(epochs):
 
 modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
 
+        /* Figura 5.2: regiones que permiten L2 (círculo) y L1 (rombo) en dos dimensiones, con las curvas de nivel de una
+           pérdida de ejemplo, circular, centrada en (0,4; 1,6). El punto de contacto es la solución regularizada. */
+        const RegionesL1L2SVG = () => {
+            const [ref, angosto] = useDiagramaAngosto(560);
+            const U = 58, C = [0.4, 1.6];
+            const panel = (ox, oy, tipo) => {
+                const X = v => ox + v * U, Y = v => oy - v * U;
+                const cont = tipo === 'L2' ? [0.243, 0.970] : [0, 1];
+                const r0 = Math.hypot(C[0] - cont[0], C[1] - cont[1]);
+                return (
+                    <g>
+                        <line x1={X(-1.5)} y1={Y(0)} x2={X(1.9)} y2={Y(0)} stroke="#94A3B8" strokeWidth="1.2" />
+                        <line x1={X(0)} y1={Y(-1.35)} x2={X(0)} y2={Y(2.55)} stroke="#94A3B8" strokeWidth="1.2" />
+                        <text x={X(1.9)} y={Y(0) + 16} textAnchor="end" fontSize="13" fill="#475569" fontStyle="italic">w₁</text>
+                        <text x={X(0) - 8} y={Y(2.55) + 12} textAnchor="end" fontSize="13" fill="#475569" fontStyle="italic">w₂</text>
+                        {[0.45, 1].map(k => <circle key={k} cx={X(C[0])} cy={Y(C[1])} r={r0 * k * U} fill="none" stroke="#BE185D" strokeWidth={k === 1 ? 2 : 1.3} strokeDasharray={k === 1 ? undefined : '4,3'} />)}
+                        <circle cx={X(C[0])} cy={Y(C[1])} r="3.5" fill="#BE185D" />
+                        {tipo === 'L2'
+                            ? <circle cx={X(0)} cy={Y(0)} r={U} fill="rgba(61,0,141,0.10)" stroke="#3D008D" strokeWidth="2" />
+                            : <polygon points={`${X(1)},${Y(0)} ${X(0)},${Y(1)} ${X(-1)},${Y(0)} ${X(0)},${Y(-1)}`} fill="rgba(61,0,141,0.10)" stroke="#3D008D" strokeWidth="2" />}
+                        <circle cx={X(cont[0])} cy={Y(cont[1])} r="5" fill="#0F172A" stroke="#fff" strokeWidth="1.5" />
+                        <text x={X(-1.5)} y={oy - 168} fontSize="13.5" fill="#3D008D" fontWeight="bold">{tipo === 'L2' ? 'L2: un círculo' : 'L1: un rombo'}</text>
+                        <text x={X(C[0]) + r0 * U + 7} y={Y(C[1]) - 4} fontSize="12.5" fill="#BE185D">mínimo sin</text>
+                        <text x={X(C[0]) + r0 * U + 7} y={Y(C[1]) + 11} fontSize="12.5" fill="#BE185D">penalizar</text>
+                        <text x={X(-1.5)} y={Y(-1.35) + 22} fontSize="12.5" fill="#0F172A">{tipo === 'L2' ? 'contacto: (0,24; 0,97)' : 'contacto: (0; 1) → w₁ = 0'}</text>
+                    </g>
+                );
+            };
+            const alt = 'Dos planos con ejes w1 y w2. A la izquierda, la región que permite L2 es un círculo de radio 1; a la derecha, la que permite L1 es un rombo con esquinas en los ejes. En ambos, las curvas de nivel de una pérdida de ejemplo son círculos centrados en (0,4; 1,6). La curva de nivel más pequeña que toca el círculo lo hace en (0,24; 0,97), con las dos coordenadas distintas de cero; la que toca el rombo lo hace en la esquina (0; 1), donde w1 vale cero.';
+            return (
+                <div ref={ref} className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4 overflow-x-auto">
+                    <svg viewBox={angosto ? '0 0 320 596' : '0 0 640 292'} className={angosto ? 'w-full block mx-auto' : 'w-full'} style={angosto ? SVG_MOVIL : { minWidth: 540 }} role="img" aria-label={alt}>
+                        <title>Regiones de L2 y de L1 y punto de contacto con las curvas de nivel de la pérdida</title>
+                        {angosto ? <>{panel(112, 186, 'L2')}{panel(112, 492, 'L1')}</> : <>{panel(112, 186, 'L2')}{panel(432, 186, 'L1')}</>}
+                    </svg>
+                    <PieFigura n="5.2" className="mt-2" fuente="elaboración propia (pérdida de ejemplo).">
+                        Lectura geométrica de L2 y L1 con dos pesos. En morado, la región de pesos que permite la penalización; en rosa, las
+                        curvas de nivel de una pérdida de ejemplo. La solución es el punto de la región que toca la curva de nivel más baja
+                        (punto negro). En el círculo, ese punto tiene los dos pesos distintos de cero; en el rombo, cae en una esquina,
+                        donde uno de los pesos vale cero. Es un ejemplo: con otra pérdida, el contacto con el rombo puede no caer en una esquina.
+                    </PieFigura>
+                </div>
+            );
+        };
+
         const Cap5Section = () => (
             <div className="prose-usta">
                 <p>
-                    Este capítulo cierra el ciclo del aprendizaje: una vez que la red puede predecir y calcular gradientes, queda
-                    ponerla a <strong>entrenar</strong> de forma estable, evitar que <strong>memorice</strong> en lugar de aprender,
-                    <strong> evaluarla</strong> con honestidad y considerar las <strong>implicaciones éticas</strong> de su despliegue
-                    en contextos colombianos.
+                    Este capítulo cierra el ciclo del aprendizaje. La red ya puede predecir (Capítulo 2), medir su error (Capítulo 3) y
+                    calcular gradientes (Capítulo 4); queda entrenarla de forma estable, evitar que memorice en lugar de aprender,
+                    evaluarla sin engañarse y examinar a quién le falla.
                 </p>
-                <h3>El bucle de entrenamiento (<em>training loop</em>)</h3>
+                <Box type="info" label="Resultados de aprendizaje del capítulo">
+                    <p>Al terminar el capítulo se espera poder:</p>
+                    <ul>
+                        <li><strong>Escribir</strong> el bucle de entrenamiento en PyTorch y <strong>explicar</strong> cada paso y los modos <code>train()</code> y <code>eval()</code>.</li>
+                        <li><strong>Diagnosticar</strong> subajuste y sobreajuste con las curvas de aprendizaje y <strong>elegir</strong> el remedio (L2, <em>dropout</em>, parada temprana).</li>
+                        <li><strong>Calcular</strong> lo que hace la normalización por lotes sobre un lote pequeño y <strong>explicar</strong> en qué cambia al predecir.</li>
+                        <li><strong>Diseñar</strong> una partición de los datos sin fuga y <strong>distinguir</strong> la fuga del cambio de distribución.</li>
+                        <li><strong>Calcular e interpretar</strong> las métricas de una matriz de confusión y <strong>elegir</strong> el umbral según el costo de cada error.</li>
+                        <li><strong>Auditar</strong> un modelo por subgrupo y <strong>argumentar</strong> el compromiso entre criterios de equidad.</li>
+                    </ul>
+                </Box>
+
+                <h3>El bucle de entrenamiento</h3>
                 <p>
-                    Ya están los tres ingredientes de los capítulos previos: la <strong>arquitectura</strong> (el cuerpo de la red), la
-                    <strong> función de pérdida</strong> —el «altímetro» que mide cuán lejos del valle está el modelo— y el <strong>optimizador</strong>,
-                    que desciende esa pendiente. El entrenamiento en PyTorch no es magia: es un ciclo explícito de cinco pasos que se repite
-                    durante muchas épocas.
+                    Ya están los tres ingredientes de los capítulos previos: la <strong>arquitectura</strong>, la <strong>función de
+                    pérdida</strong> y el <strong>optimizador</strong>. El entrenamiento en PyTorch es un ciclo explícito de cinco pasos
+                    que se repite, lote a lote, durante muchas épocas.
                 </p>
                 <Pipeline steps={[
-                    { num: 1, title: 'Hacia adelante', desc: 'La red predice (p. ej., «roya: 80 %»).' },
-                    { num: 2, title: 'Pérdida', desc: 'Se compara con la etiqueta real.' },
-                    { num: 3, title: 'zero_grad', desc: 'Limpia gradientes anteriores.' },
+                    { num: 1, title: 'Hacia adelante', desc: 'La red calcula su predicción.' },
+                    { num: 2, title: 'Pérdida', desc: 'Se compara con la etiqueta.' },
+                    { num: 3, title: 'zero_grad', desc: 'Pone en cero los gradientes guardados.' },
                     { num: 4, title: 'backward', desc: 'Calcula los gradientes.' },
-                    { num: 5, title: 'step', desc: 'Actualiza los pesos.' },
+                    { num: 5, title: 'step', desc: 'Actualiza los parámetros.' },
                 ]} />
                 <p>
-                    Conviene notar que el bucle no inventa nada nuevo: solo <strong>ensambla</strong> lo aprendido en los capítulos
-                    previos. El paso 1 (<em>forward</em>) es la propagación hacia adelante del Capítulo 2; el 2 (<em>loss</em>), la función
-                    de pérdida del Capítulo 3; el 4 (<em>backward</em>), la retropropagación del Capítulo 4; y el 5 (<em>step</em>), el
-                    descenso del gradiente que actualiza los pesos. El único paso realmente <strong>nuevo</strong> —de mantenimiento— es el 3.
+                    El bucle no trae nada nuevo: <strong>ensambla</strong> lo aprendido. El paso 1 es la propagación hacia adelante del
+                    Capítulo 2; el 2, la función de pérdida del Capítulo 3; el 4, la retropropagación del Capítulo 4; y el 5, el paso del
+                    optimizador: todos los optimizadores de PyTorch tienen un método <code>step()</code> que actualiza los parámetros una
+                    vez calculados los gradientes <Cita k="pytorch_optim" p="«Taking an optimization step», v. 2.15" />. El paso 3 es de
+                    mantenimiento, y su razón se vio en el Capítulo 4.
                 </p>
                 <CodeBlock title="El bucle de entrenamiento en PyTorch" code={trainingLoopTorch} lang="pytorch" />
                 <Box type="warn" label="¿Por qué zero_grad()?">
-                    PyTorch <strong>acumula</strong> gradientes por defecto <Cita k="paszke2019pytorch" />. Si no se limpian antes de cada paso, se sumarían los de
-                    iteraciones previas y se corrompería la dirección de descenso, como una brújula que no se reinicia y mezcla la
-                    lectura actual con las de todos los tramos anteriores.
+                    PyTorch no reinicia por su cuenta el gradiente guardado: cada llamada a <code>backward()</code> suma el gradiente
+                    nuevo al que ya estaba <Cita k="zhang2023dive" p="§2.5.1" />. Si no se ponen en cero, el paso siguiente usaría la
+                    suma de los gradientes de varios lotes. El orden entre los pasos 1 a 3 admite variantes (hay quien llama a{' '}
+                    <code>zero_grad()</code> al comienzo de la iteración); lo que no puede cambiar es que ocurra antes de{' '}
+                    <code>backward()</code>.
                 </Box>
 
-                <h3>Sobreajuste frente a generalización (la analogía del ICFES)</h3>
+                <h3>Sobreajuste frente a generalización</h3>
                 <p>
-                    Ya se sabe entrenar la red; ahora hay que entrenar <em>bien</em>. Y entrenar bien no es entrenar <em>mucho</em>: un error
-                    de entrenamiento casi nulo no garantiza nada, porque el objetivo real no es acertar en los datos ya vistos,
-                    sino <strong>generalizar</strong> a datos <em>nuevos</em>. Una red con demasiada capacidad para pocos datos
-                    puede <strong>memorizar</strong> en lugar de aprender —la misma diferencia que separa a dos estudiantes que
-                    preparan el ICFES con un cuadernillo del año pasado:
+                    Entrenar bien no es entrenar mucho. Un error de entrenamiento casi nulo no garantiza nada, porque el objetivo no es
+                    acertar en los datos ya vistos, sino <strong>generalizar</strong> a datos nuevos. El desempeño de un algoritmo depende
+                    de dos cosas: que logre un error de entrenamiento pequeño y que la brecha entre el error de entrenamiento y el de
+                    prueba sea pequeña <Cita k="goodfellow2016deep" p="§5.2, pp. 109-110" />. Una analogía, solo ilustrativa, con dos
+                    estudiantes que preparan el examen Saber 11 (el «ICFES») con el cuadernillo del año anterior:
                 </p>
                 <div className="grid md:grid-cols-2 gap-4">
                     <div className="usta-card p-5">
                         <h4 style={{ marginTop: 0 }}>Estudiante A · memoriza</h4>
-                        <p className="text-sm">«La respuesta a la pregunta de Bolívar es la C». Saca 100 en el simulacro (entrenamiento), pero falla en el examen real: solo memorizó patrones idiosincrásicos.</p>
+                        <p className="text-sm">«La respuesta a la pregunta de Bolívar es la C». Saca 100 en el simulacro (entrenamiento) y falla en el examen real.</p>
                     </div>
                     <div className="usta-card p-5">
                         <h4 style={{ marginTop: 0 }}>Estudiante B · comprende</h4>
-                        <p className="text-sm">Estudia los conceptos. Quizá falle algo en el simulacro, pero generaliza y le va bien en el examen real.</p>
+                        <p className="text-sm">Estudia los conceptos. Quizá falle algo en el simulacro, pero le va bien en el examen real.</p>
                     </div>
                 </div>
                 <p>
-                    El <strong>sobreajuste</strong> (<em>overfitting</em>) es ser el Estudiante A: la red <strong>memoriza el ruido</strong> de los datos
-                    de entrenamiento —sombras de nubes, un insecto en la foto de una hoja— en vez de los patrones reales de la enfermedad.
+                    Hay <strong>sobreajuste</strong> (<em>overfitting</em>) cuando la brecha entre el error de entrenamiento y el de prueba
+                    es demasiado grande, y <strong>subajuste</strong> (<em>underfitting</em>) cuando el modelo ni siquiera logra un error
+                    de entrenamiento suficientemente bajo <Cita k="goodfellow2016deep" p="§5.2, pp. 109-110" />. Hacia cuál de los dos se inclina un modelo se puede controlar alterando su <strong>capacidad</strong>: los modelos de alta capacidad pueden sobreajustar memorizando
+                    propiedades del conjunto de entrenamiento que no les sirven en el de prueba <Cita k="goodfellow2016deep" p="§5.2, p. 110" />.
+                    En la práctica se reconocen así: si los errores de entrenamiento y de validación son ambos altos y la brecha entre
+                    ellos es pequeña, el modelo puede ser demasiado simple; si el de entrenamiento es mucho menor que el de validación, hay
+                    sobreajuste <Cita k="zhang2023dive" p="§3.6.2" />.
                 </p>
                 <p>
-                    El extremo opuesto es igual de dañino. El <strong>subajuste</strong> (<em>underfitting</em>) aparece cuando el modelo es
-                    <em> demasiado simple</em> para la estructura de los datos: ni siquiera logra ajustar bien el entrenamiento y, por tanto,
-                    también falla con datos nuevos. Ambos fallos tienen nombre propio en la teoría del aprendizaje <Cita k="geman1992neural" />: el subajuste es exceso de
-                    <strong> sesgo</strong> —el modelo impone una forma demasiado rígida— y el sobreajuste es exceso de <strong>varianza</strong>
-                    —el modelo cambia demasiado con cada peculiaridad de los datos—. Entrenar bien es hallar el punto intermedio, ni rígido ni
-                    caprichoso, que mejor <strong>generaliza</strong>:
+                    Los dos fallos se describen también con dos fuentes de error de un estimador. Cuando el error se mide con el error cuadrático medio, al aumentar la capacidad el{' '}
+                    <strong>sesgo</strong> tiende a disminuir y la <strong>varianza</strong> tiende a aumentar{' '}{' '}
+                    <Cita k="goodfellow2016deep" p="§5.4.4, pp. 127-128" />: el subajuste es un problema de sesgo —el modelo impone una
+                    forma demasiado rígida— y el sobreajuste, de varianza —el modelo cambia demasiado con las peculiaridades de la
+                    muestra—. La Figura 5.1 muestra los tres casos sobre los mismos datos: una recta que no sigue su curvatura (subajuste), una curva que pasa por todos los puntos, ruido incluido (sobreajuste), y el caso intermedio.
                 </p>
                 <AjusteTresPanelesSVG />
 
-                <h3>Regularización: la navaja de Ockham</h3>
+                <h3>Regularización</h3>
                 <p>
-                    Hasta aquí el entrenamiento perseguía una sola meta: minimizar la <strong>pérdida</strong> {String.raw`\(L(\hat{\mathbf{y}},\mathbf{y})\)`},
-                    es decir, encajar los datos de entrenamiento lo mejor posible. Pero esa meta única premia a la red que
-                    <em> memoriza</em>: una función muy retorcida que pasa por todos los puntos —ruido incluido— logra una pérdida casi nula
-                    y, aun así, generaliza mal. La regularización añade un <strong>segundo término</strong> que cobra un «peaje» por la
-                    complejidad, de modo que el entrenamiento debe equilibrar <strong>dos objetivos a la vez</strong>:
+                    Se llama <strong>regularización</strong> a cualquier modificación de un algoritmo de aprendizaje que busca reducir su
+                    error de generalización, pero no su error de entrenamiento <Cita k="goodfellow2016deep" p="§5.2.2, p. 117" />. Muchos enfoques limitan la capacidad del modelo sumando a la función objetivo una penalización sobre la norma de los
+                    parámetros <Cita k="goodfellow2016deep" p="§7.1, p. 226" />:
                 </p>
-                <Eq>{String.raw`$$ \text{Costo total} \;=\; \underbrace{L(\hat{\mathbf{y}}, \mathbf{y})}_{\substack{\text{ajuste a} \\ \text{los datos}}} \;+\; \underbrace{\lambda\,\Omega(\mathbf{w})}_{\substack{\text{penalización por} \\ \text{complejidad}}} $$`}</Eq>
-                <ul>
-                    <li><strong>Ajuste a los datos</strong> — {String.raw`\(L(\hat{\mathbf{y}},\mathbf{y})\)`}: la pérdida de siempre (MSE, BCE…); baja cuando la red acierta en el entrenamiento.</li>
-                    <li><strong>Penalización por complejidad</strong> — {String.raw`\(\lambda\,\Omega(\mathbf{w})\)`}: {String.raw`\(\Omega(\mathbf{w})\)`} crece con los <strong>pesos grandes</strong> —los que producen fronteras abruptas y retorcidas—; reducirla empuja los pesos hacia cero y <strong>suaviza</strong> el modelo.</li>
-                </ul>
+                <Eq>{String.raw`$$ \text{Costo total} \;=\; \underbrace{\mathcal{L}(\hat{\mathbf{y}}, \mathbf{y})}_{\substack{\text{ajuste a} \\ \text{los datos}}} \;+\; \underbrace{\lambda\,\Omega(\mathbf{w})}_{\substack{\text{penalización por} \\ \text{complejidad}}} $$`}</Eq>
                 <p>
-                    El coeficiente {String.raw`\(\lambda \ge 0\)`} es la <strong>perilla</strong> que gradúa ese equilibrio. Con {String.raw`\(\lambda = 0\)`}{' '}
-                    se recupera el costo de antes (sin freno alguno → riesgo de <strong>sobreajuste</strong>); con un {String.raw`\(\lambda\)`} demasiado
-                    grande la simplicidad manda y la red ni siquiera llega a ajustar los datos (<strong>subajuste</strong>). El valor que mejor
-                    equilibra ambos extremos es un <strong>hiperparámetro</strong> que se busca en validación —y es justo el control
-                    {String.raw` \(\lambda\)`} del laboratorio integrador que cierra el capítulo—.
+                    El coeficiente {String.raw`\(\lambda \ge 0\)`} gradúa el equilibrio (en la fuente se llama {String.raw`\(\alpha\)`}): con{' '}
+                    {String.raw`\(\lambda = 0\)`} no hay regularización, y valores mayores regularizan más{' '}{' '}
+                    <Cita k="goodfellow2016deep" p="§7.1, p. 226" />. Si es demasiado grande, el modelo deja de ajustar los datos:
+                    subajuste. Es un <strong>hiperparámetro</strong>, y se elige con el conjunto de validación. En las redes se penalizan
+                    de ordinario solo los pesos, no los sesgos <Cita k="goodfellow2016deep" p="§7.1, p. 226" />.
                 </p>
-                <Box type="tip" label="¿Por qué «navaja de Ockham»?">
-                    El principio de Ockham aconseja, entre dos explicaciones igual de buenas, quedarse con la <strong>más simple</strong>. El
-                    término {String.raw`\(\lambda\,\Omega(\mathbf{w})\)`} traduce esa idea a número: a igualdad de ajuste, gana el modelo de
-                    <strong> pesos más pequeños</strong>. En el descenso del gradiente, L2 suma {String.raw`\(\lambda\,\mathbf{w}\)`}{' '}
-                    al gradiente de cada peso, de manera que cada paso <strong>descuenta una fracción del propio peso</strong> <Cita k="krogh1992simple" /> —de ahí su otro
-                    nombre, <em>decaimiento de pesos</em> (<span className="inline-code">weight_decay</span>)—.
+                <Box type="tip" label="La navaja de Ockham">
+                    El principio de parsimonia que hoy se conoce como navaja de Ockham dice que, entre hipótesis que explican igual de
+                    bien lo observado, conviene elegir la más simple <Cita k="goodfellow2016deep" p="§5.2, p. 112" />. La penalización
+                    lo traduce a un número: a igual ajuste, se prefiere el modelo de pesos más pequeños.
                 </Box>
                 <Tabs tabs={[
                     {
-                        label: 'L2 (Ridge)', content: <div>
-                            <p>{String.raw`\(\Omega(\mathbf{w})=\tfrac{1}{2}\sum_j w_j^2\)`} — penaliza el <strong>cuadrado</strong> de cada peso. Su efecto es <strong>repartir la importancia</strong> entre muchas variables en lugar de concentrarla en unas pocas.</p>
-                            <p>Como la penalización crece con el cuadrado, el «tirón» hacia cero es <strong>proporcional a la magnitud</strong> del peso: los grandes se reducen mucho y los pequeños casi nada. Por eso L2 <strong>encoge todos los pesos de forma suave, pero ninguno llega a cero exacto</strong>: los encoge sin eliminarlos.</p>
-                            <p className="!mb-0"><strong>Cuándo conviene:</strong> es la opción por defecto. Brilla cuando se cree que <em>muchas</em> variables aportan un poco y cuando hay variables <strong>correlacionadas</strong> (las promedia en vez de quedarse con una al azar). En PyTorch se activa con <span className="inline-code">weight_decay</span> en el optimizador. Con <strong>SGD</strong> equivale al {String.raw`\(\lambda\)`} de la fórmula; con <strong>Adam</strong>, en cambio, <span className="inline-code">weight_decay</span> suma {String.raw`\(\lambda\mathbf{w}\)`} al gradiente <em>antes</em> del reescalado adaptativo y deja de equivaler a descontar una fracción fija del peso. Por eso, con Adam conviene <span className="inline-code">torch.optim.AdamW</span>, que aplica el decaimiento por separado <Cita k="loshchilov2019decoupled" />.</p>
+                        label: 'L2 (decaimiento de pesos)', content: <div>
+                            <p>{String.raw`\(\Omega(\mathbf{w})=\tfrac{1}{2}\sum_j w_j^2\)`}. Su gradiente es {String.raw`\(\lambda\,\mathbf{w}\)`}, de modo que cada paso del descenso <strong>encoge</strong> el vector de pesos por un factor constante antes de aplicar la actualización de siempre <Cita k="goodfellow2016deep" p="§7.1.1, p. 227" />; de ahí su otro nombre, <strong>decaimiento de pesos</strong> (<em>weight decay</em>).</p>
+                            <p>La norma L2 castiga de forma desproporcionada los componentes grandes del vector de pesos, y eso inclina al modelo a repartir el peso entre muchas variables <Cita k="zhang2023dive" p="§3.7.1" />. Eso sí: L2 no vuelve cero los pesos <Cita k="goodfellow2016deep" p="§7.1.2, p. 232" />.</p>
+                            <p><strong>En PyTorch</strong> se indica con <code>weight_decay</code> en el optimizador, que la documentación de <code>SGD</code> describe como una penalización L2 <Cita k="pytorch_optim" p="SGD, v. 2.15" />. Por defecto, PyTorch aplica ese decaimiento a los pesos y también a los sesgos, aunque el optimizador puede configurarse para tratarlos distinto <Cita k="zhang2023dive" p="§3.7.4" />. Con el descenso del gradiente estocástico estándar, la regularización L2 y el decaimiento de pesos son equivalentes (reescalando por la tasa de aprendizaje); con métodos adaptativos como Adam no lo son <Cita k="loshchilov2019decoupled" p="resumen" />. PyTorch ofrece <code>AdamW</code>, en el que el decaimiento no se acumula en los promedios de Adam <Cita k="pytorch_optim" p="AdamW, v. 2.15" />.</p>
                         </div>
                     },
                     {
-                        label: 'L1 (Lasso)', content: <div>
-                            <p>{String.raw`\(\Omega(\mathbf{w})=\sum_j |w_j|\)`} — penaliza el <strong>valor absoluto</strong> de cada peso <Cita k="tibshirani1996regression" />. Su efecto es una <strong>selección tajante</strong>: en el óptimo, muchos pesos valen <strong>exactamente cero</strong> (con SGD en una red quedan muy cerca de cero).</p>
-                            <p>La clave está en que su «tirón» hacia cero es <strong>constante</strong>, no depende de la magnitud del peso: ese empuje fijo puede llevar un peso pequeño hasta cero y <strong>mantenerlo ahí</strong>. Geométricamente, la región que L1 permite es un <strong>rombo con esquinas sobre los ejes</strong>, y el óptimo tiende a caer en una de esas esquinas —donde algún peso vale cero—.</p>
-                            <p className="!mb-0">El resultado es un modelo <strong>disperso</strong> (<em>sparse</em>): equivale a una <strong>selección automática de variables</strong> (descarta, p. ej., «color del vehículo») y por eso resulta más <strong>interpretable</strong>. <strong>Cuándo conviene:</strong> cuando se sospecha que solo <em>unas pocas</em> variables importan o cuando la interpretabilidad es prioritaria. Usar L1 y L2 a la vez se llama <em>Elastic Net</em> <Cita k="zou2005regularization" />.</p>
+                        label: 'L1', content: <div>
+                            <p>{String.raw`\(\Omega(\mathbf{w})=\sum_j |w_j|\)`}: la suma de los valores absolutos <Cita k="goodfellow2016deep" p="§7.1.2, pp. 230-231" />. Su aporte al gradiente no crece con el peso: es una constante con el signo de {String.raw`\(w_j\)`} <Cita k="goodfellow2016deep" p="§7.1.2, p. 231" />. Ese empuje fijo puede llevar un peso pequeño hasta cero.</p>
+                            <p>El resultado es una solución más <strong>dispersa</strong> (<em>sparse</em>) que la de L2: con una penalización suficientemente grande, algunos pesos pueden tener valor óptimo cero <Cita k="goodfellow2016deep" p="§7.1.2, p. 232" />. Por eso se ha usado para seleccionar variables: las de peso cero pueden descartarse <Cita k="goodfellow2016deep" p="§7.1.2, pp. 232-233" />.</p>
+                            
                         </div>
                     },
                     {
                         label: <em>Dropout</em>, content: <div>
-                            <p>En cada iteración de entrenamiento <strong>apaga al azar</strong> una fracción {String.raw`\(p\)`} de las neuronas (típicamente entre el 20 % y el 50 %). Es como ir rotando, en cada sesión, a quién se le pide <strong>ausentarse del grupo de estudio</strong> —incluida la «estrella»—: nadie puede depender de una sola neurona, así que todos aprenden a resolver. Eso <strong>rompe la coadaptación</strong> <Cita k="hinton2012improving, srivastava2014dropout" />.</p>
-                            <p>Visto de otro modo: como cada paso entrena una <strong>subred distinta</strong> (con diferentes neuronas activas), es casi como entrenar y promediar un <strong>enorme conjunto de redes</strong> que comparten pesos. De ahí surgen representaciones <strong>redundantes y distribuidas</strong>, que generalizan mejor.</p>
-                            <p className="!mb-0">En <strong>inferencia</strong> el <em>dropout</em> se <strong>apaga</strong>: participan todas las neuronas y la predicción es <strong>determinista</strong>. Para que la magnitud esperada de las activaciones coincida en ambas fases, PyTorch (<span className="inline-code">nn.Dropout</span>) y el laboratorio de este módulo usan el <strong><em>dropout</em> invertido</strong>: <em>durante el entrenamiento</em> dividen por {String.raw`\(1-p\)`} las activaciones de las neuronas que siguen activas, de modo que al predecir no hay que reescalar nada. (El artículo original hacía lo contrario: multiplicaba por la probabilidad de retención {String.raw`\(1-p\)`} al predecir.)</p>
+                            <p>En cada presentación de cada ejemplo de entrenamiento se omite al azar cada unidad oculta con cierta probabilidad {String.raw`\(p\)`} (0,5 en el artículo original), de modo que una unidad no puede contar con que las demás estén presentes; así se evitan <strong>coadaptaciones</strong> complejas <Cita k="hinton2012improving" p="párr. 3" />. Una analogía, solo ilustrativa: un grupo de estudio en el que cada sesión falta alguien al azar, de modo que nadie puede depender de un solo compañero. Lo habitual es conservar las unidades ocultas con probabilidad 0,5 y las de entrada con 0,8 <Cita k="goodfellow2016deep" p="§7.12, p. 257" />.</p>
+                            <p>Visto de otro modo, el <em>dropout</em> entrena el conjunto de todas las subredes que se forman al quitar unidades que no son de salida de una red base <Cita k="goodfellow2016deep" p="§7.12, p. 255" />; esas subredes comparten parámetros.</p>
+                            <p><strong>Al predecir</strong> se usan todas las unidades. Para que la entrada esperada de cada unidad sea aproximadamente la misma en las dos fases hay que compensar, y se puede hacer en cualquiera de ellas <Cita k="goodfellow2016deep" p="§7.12, p. 260" />. El artículo original lo hacía al predecir (con {String.raw`\(p = 0{,}5\)`}, dividía por dos los pesos de salida) <Cita k="hinton2012improving" p="párr. 5" />. <code>nn.Dropout</code> lo hace al entrenar: multiplica las salidas por {String.raw`\(1/(1-p)\)`}, y al evaluar es la función identidad <Cita k="pytorch_nn" p="Dropout, v. 2.15" />. El laboratorio de este módulo sigue la segunda forma.</p>
                         </div>
                     },
                 ]} />
+                <p>
+                    La Figura 5.2 da una lectura geométrica de la diferencia entre las dos penalizaciones, con solo dos pesos.
+                    Penalizar equivale, para un radio que depende de {String.raw`\(\lambda\)`}, a exigir que los pesos se queden dentro de
+                    una región alrededor del origen: un círculo con L2 y un rombo con L1. Lo que hay que mirar es dónde toca esa región
+                    a la curva de nivel más baja de la pérdida.
+                </p>
+                <RegionesL1L2SVG />
                 <CodeBlock title="Regularización en PyTorch" code={regulTorch} lang="pytorch" />
                 <p>
-                    Conviene notar una diferencia de naturaleza: <strong>L1 y L2 son penalizaciones</strong> que se suman al costo,
-                    mientras que el <strong><em>dropout</em> y la normalización por lotes son capas</strong> que se insertan en la arquitectura de la red.
+                    Una diferencia de naturaleza: L1 y L2 son <strong>penalizaciones</strong> que se suman al costo, mientras que el{' '}
+                    <em>dropout</em> y la normalización por lotes son <strong>capas</strong> que se insertan en la red.
                 </p>
-                <Box type="info" label="Caso aplicado · jaguar frente a ocelote (cámaras trampa, Orinoquía)">
-                    Con solo 500 imágenes por especie (muchas nocturnas), el modelo podría quedarse con el atajo «si tiene manchas, es
-                    jaguar» y confundirlo con el ocelote, que también es manchado. El <strong><em>dropout</em></strong> reduce la dependencia
-                    de un único rasgo y favorece que la red combine varios —forma de la cabeza, proporción del cuerpo, patrón de las
-                    rosetas—; <strong>L2</strong> frena los pesos extremos que suelen acompañar a esos atajos. Ninguna de las dos elimina por
-                    sí sola un atajo como el fondo (vegetación recurrente): para eso hacen falta fotos de varias cámaras y fondos, y validar
-                    con cámaras que no se usaron en el entrenamiento.
+                <Box type="info" label="Caso ilustrativo · jaguar frente a ocelote (cámaras trampa)">
+                    Un caso inventado para fijar ideas: con pocas fotos por especie, un modelo podría quedarse con el atajo «si tiene
+                    manchas, es jaguar» y confundirlo con el ocelote, que también es manchado. La regularización hace más difícil que la
+                    red dependa de un único rasgo, pero ninguna técnica de esta sección elimina por sí sola un atajo que está en los
+                    datos (por ejemplo, un fondo que se repite): para eso hacen falta fotos de varias cámaras y validar con cámaras que
+                    no se usaron al entrenar. La idea vuelve más adelante, con la partición por grupos.
                 </Box>
 
-                <h3>Normalización por lotes (<em>Batch Normalization</em>)</h3>
+                <h3>Normalización por lotes</h3>
                 <p>
-                    Las técnicas anteriores —L1, L2 y <em>dropout</em>— actúan sobre <em>qué</em> aprende la red, para que generalice en vez de
-                    memorizar. La normalización por lotes ataca un problema distinto: no <em>qué</em> aprende, sino <strong>qué tan estable y
-                    rápido</strong> entrena. Incluso una red bien regularizada puede aprender con dificultad si, a medida que avanza el
-                    entrenamiento, los datos que circulan entre sus capas cambian de escala sin control. El remedio adapta un truco que ya se
-                    usa <em>antes</em> de entrenar, sobre los datos de entrada:
-                </p>
-                <p>
-                    Imagínese una tabla que mezcla columnas en <strong>escalas muy distintas</strong> —estatura en metros ({String.raw`\(\approx 1.7\)`}),
-                    peso en kilos ({String.raw`\(\approx 70\)`}) e ingresos en miles—: las columnas de números grandes dominan y la comparación se
-                    vuelve injusta. La solución habitual es <strong>estandarizar</strong> cada columna: restarle su media y dividirla por su
-                    desviación, de modo que todas queden <strong>centradas en cero y con la misma escala</strong>. BatchNorm hace exactamente
-                    eso, pero <strong>entre capas</strong> y lote a lote: recentra y reescala las activaciones para que cada neurona reciba una
-                    distribución estable, lo que permite usar tasas de aprendizaje más altas sin que el entrenamiento se desestabilice. Sus
-                    autores lo atribuyeron a que reduce el <strong>desplazamiento de covariables interno</strong> (<em>internal covariate
-                    shift</em>): la distribución de las entradas de cada capa cambia conforme se actualizan los pesos de las capas previas{' '}
-                    <Cita k="ioffe2015batch" />. Estudios posteriores matizan esa explicación y relacionan su beneficio sobre todo con un
-                    paisaje de pérdida más suave, que tolera tasas de aprendizaje mayores <Cita k="santurkar2018how" />.
+                    Las técnicas anteriores buscan que la red generalice. La <strong>normalización por lotes</strong> (<em>batch
+                    normalization</em>, BatchNorm) aborda otro problema: que el entrenamiento sea estable. Adapta algo que ya se hace
+                    con los datos de entrada. Una tabla con columnas en escalas muy distintas —estatura en metros, peso en kilos,
+                    ingresos en miles— se suele <strong>estandarizar</strong>: a cada columna se le resta su media y se divide por su
+                    desviación, y los datos quedan con media cero y varianza uno <Cita k="sklearn_guide" p="§8.3.1, v. 1.9.1" />.
+                    BatchNorm hace lo mismo <strong>entre capas</strong> y <strong>lote a lote</strong>, en tres pasos{' '}
+                    <Cita k="ioffe2015batch" p="§3, algoritmo 1" />:
                 </p>
                 <Accordion items={[
-                    { titulo: '1. Centrado (restar la media del lote)', contenido: <span>{String.raw`\(\mu_{\mathcal{B}}=\frac{1}{m}\sum_i x_i\)`}. Se le resta a cada valor la media de su lote: el conjunto queda <strong>centrado en cero</strong>.</span> },
-                    { titulo: '2. Escalado (dividir por la desviación estándar)', contenido: <span>{String.raw`\(\hat{x}_i=\frac{x_i-\mu_{\mathcal{B}}}{\sqrt{\sigma_{\mathcal{B}}^2+\epsilon}}\)`}. Aquí, {String.raw`\(\sigma_{\mathcal{B}}^2=\frac{1}{m}\sum_i (x_i-\mu_{\mathcal{B}})^2\)`} es la varianza del lote y {String.raw`\(\epsilon\)`} una constante diminuta que evita dividir por cero. Dividir por la desviación lleva todo a la <strong>misma escala</strong> (varianza {String.raw`\(\approx 1\)`}): ninguna característica domina ya por su magnitud.</span> },
-                    { titulo: '3. Transformación aprendible (γ y β)', contenido: <span>{String.raw`\(y_i=\gamma\,\hat{x}_i+\beta\)`}. {String.raw`\(\gamma\)`} reescala y {String.raw`\(\beta\)`} desplaza: la red decide cuánto conviene <em>deshacer</em> la estandarización, por si el rango original sí era útil.</span> },
+                    { titulo: '1. Centrar (restar la media del lote)', contenido: <span>{String.raw`\(\mu_{\mathcal{B}}=\frac{1}{|\mathcal{B}|}\sum_i x_i\)`}. A cada valor se le resta la media de su lote, {String.raw`\(\mathcal{B}\)`}.</span> },
+                    { titulo: '2. Escalar (dividir por la desviación estándar)', contenido: <span>{String.raw`\(\hat{x}_i=\frac{x_i-\mu_{\mathcal{B}}}{\sqrt{\sigma_{\mathcal{B}}^2+\epsilon}}\)`}, con {String.raw`\(\sigma_{\mathcal{B}}^2=\frac{1}{|\mathcal{B}|}\sum_i (x_i-\mu_{\mathcal{B}})^2\)`} la varianza del lote y {String.raw`\(\epsilon\)`} una constante pequeña que da estabilidad numérica.</span> },
+                    { titulo: '3. Reescalar y desplazar con parámetros aprendidos (γ y β)', contenido: <span>{String.raw`\(y_i=\gamma\,\hat{x}_i+\beta\)`}. {String.raw`\(\gamma\)`} y {String.raw`\(\beta\)`} se aprenden con los demás parámetros y permiten que la nueva variable tenga cualquier media y desviación.</span> },
                 ]} />
-                <Box type="info" label="Detalle clave: entrenamiento frente a inferencia">
-                    Durante el entrenamiento, BatchNorm usa la media y la varianza <strong>del lote actual</strong>; en inferencia
-                    emplea <strong>estadísticas acumuladas</strong> durante el entrenamiento, de modo que la predicción de una muestra
-                    no dependa del lote en que llegue. En cuanto a su ubicación, el artículo original coloca la capa entre la
-                    transformación lineal y la activación (Linear → BN → ReLU); en la práctica también se usa después de la activación
-                    (Linear → ReLU → BN), como en el código anterior. Ambas variantes funcionan; conviene declarar cuál se usa.
+                <p>
+                    El papel de {String.raw`\(\gamma\)`} y {String.raw`\(\beta\)`} es conservar el poder expresivo de la red, que la normalización sola puede reducir <Cita k="goodfellow2016deep" p="§8.7.1, p. 316" />. Sus autores colocaron la capa justo
+                    antes de la no linealidad (Linear → BatchNorm → ReLU), y por eso el sesgo de la capa lineal sobra: lo absorbe{' '}
+                    {String.raw`\(\beta\)`} <Cita k="ioffe2015batch" p="§3.2" />. Es el orden del código anterior.
+                </p>
+                <Box type="info" label="¿Por qué funciona? La explicación sigue abierta">
+                    Los autores la propusieron para atacar el <strong>desplazamiento interno de covariables</strong> (<em>internal
+                    covariate shift</em>), que definen como el cambio en la distribución de las activaciones de la red debido al cambio
+                    de sus parámetros durante el entrenamiento <Cita k="ioffe2015batch" p="resumen y §2" />, y afirmaron que permite tasas de
+                    aprendizaje mucho más altas <Cita k="ioffe2015batch" p="resumen" />. Un estudio posterior sostiene que esa
+                    estabilidad tiene poco que ver con su éxito, y que el efecto de fondo es que vuelve más suave el paisaje de
+                    optimización <Cita k="santurkar2018how" p="resumen" />. Conviene distinguir las intuiciones especulativas de las
+                    explicaciones verdaderas <Cita k="zhang2023dive" p="§8.5.6" />: la técnica se usa porque funciona.
                 </Box>
-                <Box type="warn" label="En PyTorch: model.train() y model.eval()">
-                    Tanto el <em>dropout</em> como BatchNorm se comportan distinto al entrenar y al predecir, y PyTorch no adivina la fase:
-                    hay que indicarla. <span className="inline-code">modelo.train()</span> activa el modo de entrenamiento (<em>dropout</em>{' '}
-                    encendido; BN con las estadísticas del lote, que además actualiza sus promedios acumulados), y{' '}
-                    <span className="inline-code">modelo.eval()</span> activa el de inferencia (<em>dropout</em> apagado; BN con las
-                    estadísticas acumuladas). <strong>Olvidar <span className="inline-code">modelo.eval()</span> antes de validar o predecir es
-                    uno de los errores prácticos más frecuentes</strong>: las predicciones salen aleatorias (por el <em>dropout</em>) o
-                    dependen del lote (por BN). Al evaluar conviene, además, envolver el cálculo en{' '}
-                    <span className="inline-code">with torch.no_grad():</span>, que evita registrar el grafo y ahorra memoria, y volver a{' '}
-                    <span className="inline-code">modelo.train()</span> antes de la siguiente época.
+                <Box type="info" label="Detalle clave: entrenamiento frente a predicción">
+                    Al entrenar, BatchNorm usa la media y la varianza del <strong>lote actual</strong>. Al predecir, esa dependencia del
+                    lote no es necesaria ni deseable: la salida debe depender solo de la entrada, de forma determinista{' '}
+                    <Cita k="ioffe2015batch" p="§3.1" />. En PyTorch, por defecto, la capa guarda durante el entrenamiento estimaciones móviles de
+                    la media y la varianza, y con ellas normaliza al evaluar <Cita k="pytorch_nn" p="BatchNorm1d, v. 2.15" />; así el
+                    modelo puede evaluarse con un solo ejemplo <Cita k="goodfellow2016deep" p="§8.7.1, p. 315" />.
                 </Box>
+                <Box type="warn" label="En PyTorch: modelo.train() y modelo.eval()">
+                    El <em>dropout</em> y BatchNorm se comportan distinto al entrenar y al predecir, y hay que indicar la fase.{' '}
+                    <code>modelo.train()</code> pone el módulo en modo de entrenamiento y <code>modelo.eval()</code>, en modo de
+                    evaluación; ambos tienen efecto solo sobre ciertos módulos, como <code>Dropout</code> y <code>BatchNorm</code>{' '}
+                    <Cita k="pytorch_nn" p="Module.train y Module.eval, v. 2.15" />. Si se olvida <code>modelo.eval()</code> antes de
+                    validar o predecir, las predicciones cambian de una llamada a otra (por el <em>dropout</em>) o dependen del lote
+                    (por BatchNorm). Al evaluar conviene, además, envolver el cálculo en <code>with torch.no_grad():</code>, porque al evaluar no hacen falta gradientes.
+                </Box>
+                <Reto titulo="Reto · Normalizar un lote a mano"
+                    solucion={
+                        <div className="space-y-2 text-[0.95rem]">
+                            <p><strong>(a)</strong> {String.raw`\(\mu_{\mathcal{B}} = (2+4+6+8)/4 = 5\)`}; {String.raw`\(\sigma_{\mathcal{B}}^2 = (9+1+1+9)/4 = 5\)`}; {String.raw`\(\sigma_{\mathcal{B}} \approx 2{,}236\)`}.</p>
+                            <p><strong>(b)</strong> {String.raw`\(\hat{x} \approx (-1{,}34;\ -0{,}45;\ 0{,}45;\ 1{,}34)\)`}: media 0 y varianza 1. Con {String.raw`\(\gamma = 1\)`} y {String.raw`\(\beta = 0\)`}, esa es la salida.</p>
+                            <p><strong>(c)</strong> Con {String.raw`\(\gamma = 2\)`} y {String.raw`\(\beta = 1\)`}: {String.raw`\(y = 2\hat{x} + 1 \approx (-1{,}68;\ 0{,}11;\ 1{,}89;\ 3{,}68)\)`}: media 1 y desviación 2. La red puede deshacer la normalización si le conviene.</p>
+                            <p><strong>(d)</strong> En modo de evaluación no se usa el lote: {String.raw`\(\hat{x} = (6 - 5{,}2)/\sqrt{4{,}8} \approx 0{,}37\)`}. La respuesta es la misma llegue el ejemplo solo o acompañado; con las estadísticas del lote, el mismo 6 habría dado 0,45.</p>
+                        </div>
+                    }>
+                    Una unidad recibe, para un lote de cuatro ejemplos, los valores {String.raw`\(x = (2,\ 4,\ 6,\ 8)\)`}. Se pide: (a) la
+                    media y la varianza del lote; (b) los valores normalizados (se puede tomar {String.raw`\(\epsilon = 0\)`}); (c) la
+                    salida si {String.raw`\(\gamma = 2\)`} y {String.raw`\(\beta = 1\)`}; (d) la salida normalizada del valor 6 en modo de
+                    evaluación, si las estimaciones móviles guardadas son media 5,2 y varianza 4,8.
+                </Reto>
 
                 <h3>Curvas de aprendizaje y parada temprana</h3>
                 <p>
-                    Definido el <strong>sobreajuste</strong> (la red que memoriza) y vistas las técnicas que actúan
-                    <em> durante</em> el entrenamiento —<strong>regularización</strong> y <strong><em>dropout</em></strong> para frenarlo,
-                    <strong> normalización por lotes</strong> para estabilizarlo—, queda una pregunta práctica común a todas: ¿cómo saber si
-                    están funcionando —si el modelo realmente <strong>generaliza</strong>— y, sobre todo, <strong>cuándo conviene detener</strong> el
-                    entrenamiento? El instrumento para responderla son las <strong>curvas de aprendizaje</strong>.
-                </p>
-                <p>
-                    Consisten en graficar, a lo largo de las épocas, dos errores. El de <strong>entrenamiento</strong> es el que la red comete
-                    sobre los mismos datos con los que aprende; el de <strong>validación</strong>, el que comete sobre un conjunto de datos{' '}
-                    <em>apartado</em> que <em>no</em> usa para entrenar y que anticipa cómo se comportará ante datos nuevos (esa <strong>partición
-                    honesta</strong> de los datos se detalla más adelante). Su forma diagnostica la salud del modelo: si el de entrenamiento baja
-                    pero el de validación sube (la <strong>«U»</strong>),
-                    hay <strong>sobreajuste</strong>; si ambos quedan altos, hay <strong>subajuste</strong>. La <Termino def="Detener el entrenamiento en la época donde el error de validación toca su mínimo, conservando esos pesos, antes de que el modelo empiece a memorizar ruido.">parada temprana</Termino> (<em>early stopping</em>) aprovecha esa «U»: detiene el entrenamiento en el mínimo del error de validación y conserva esos pesos <Cita k="prechelt1998early" /> —un remedio que <em>depende</em> directamente de este diagnóstico—.
+                    ¿Cómo saber si el modelo generaliza y cuándo conviene detener el entrenamiento? Con las <strong>curvas de
+                    aprendizaje</strong>: a lo largo de las épocas se grafican el error de <strong>entrenamiento</strong> y el de{' '}
+                    <strong>validación</strong>, que se mide sobre datos apartados que la red no usa para entrenar. Al entrenar modelos
+                    con capacidad suficiente para sobreajustar, es frecuente que el error de entrenamiento baje de forma sostenida
+                    mientras el de validación empieza a subir de nuevo <Cita k="goodfellow2016deep" p="§7.8, pp. 241 y 243" />: la
+                    «U» de la Figura 5.3.
                 </p>
                 <CurvaAprendizajeChart />
                 <p>
-                    Conviene no confundir dos diagnósticos que comparten la misma forma de «U». El de arriba recorre el eje de las
-                    <strong> épocas</strong> y responde <em>cuándo</em> detener un modelo dado. Existe un segundo, complementario, que recorre el eje
-                    de la <strong>complejidad del modelo</strong> (su capacidad) y responde <em>qué</em> tamaño de red conviene elegir:
+                    Hay una segunda «U», que no recorre las épocas sino la <strong>capacidad</strong> del modelo: al aumentarla, lo típico es que el error de entrenamiento baje, pero que la brecha con el de generalización crezca, y que a partir de cierto punto pese más que la mejora <Cita k="goodfellow2016deep" p="§5.2, p. 113, fig. 5.3" />. La primera «U» responde <em>cuándo
+                    detener</em> un modelo dado; la segunda, <em>qué tamaño</em> de modelo conviene (Figura 5.4).
                 </p>
                 <ComplejidadUCurvaSVG />
                 <p>
-                    Es el mismo equilibrio sesgo–varianza visto antes, ahora como curva: el mínimo de la «U» de validación señala la capacidad
-                    que mejor generaliza —y es justo el punto que el hiperparámetro {String.raw`\(\lambda\)`} de la <strong>regularización</strong> ayuda a
-                    alcanzar sin cambiar la arquitectura—.
-                </p>
-                <p>
-                    Volviendo al eje de las épocas: la parada temprana no es un truco, sino un procedimiento de tres pasos que se ejecuta dentro
-                    del propio bucle de entrenamiento.
+                    La <strong>parada temprana</strong> (<em>early stopping</em>) aprovecha la primera: cada vez que mejora el error de
+                    validación se guarda una copia de los parámetros; el entrenamiento termina cuando pasan cierto número de
+                    evaluaciones sin mejora, y se devuelven los parámetros guardados, no los últimos{' '}
+                    <Cita k="goodfellow2016deep" p="§7.8, p. 243" />. Ese número es la <strong>paciencia</strong>{' '}{' '}
+                    <Cita k="goodfellow2016deep" p="§7.8, algoritmo 7.1, p. 244" />.
                 </p>
                 <Pipeline steps={[
-                    { num: 1, title: 'Vigilar', desc: 'Tras cada época, se mide la pérdida en validación.' },
-                    { num: 2, title: 'Paciencia', desc: 'Se cuentan las épocas sin mejora (típico: 5–10).' },
-                    { num: 3, title: 'Restaurar', desc: 'Al parar, se recuperan los pesos del mínimo de validación.' },
+                    { num: 1, title: 'Vigilar', desc: 'Tras cada época se mide la pérdida de validación.' },
+                    { num: 2, title: 'Guardar y esperar', desc: 'Si mejora, se guardan los pesos; si no, se cuenta una época sin mejora.' },
+                    { num: 3, title: 'Restaurar', desc: 'Agotada la paciencia, se recuperan los pesos guardados.' },
                 ]} />
-                <p>
-                    ¿Por qué se considera la parada temprana una forma de <strong>regularización</strong>? Porque limita <em>cuánto</em> pueden alejarse
-                    los pesos de su <strong>inicialización pequeña</strong>: cada época los empuja un poco más lejos, y detener pronto los mantiene
-                    cerca de cero —exactamente el efecto que persigue el término {String.raw`\(\lambda\,\Omega(\mathbf{w})\)`} de la
-                    <strong> navaja de Ockham</strong>—. En lugar de penalizar la complejidad en la función de costo, la acota a través del
-                    <strong> tiempo de entrenamiento</strong>: menos épocas ⇒ menor capacidad <em>efectiva</em> <Cita k="goodfellow2016deep" p="sec. 7.8" />.
-                </p>
                 <CodeBlock title="Parada temprana en PyTorch" code={earlyStoppingTorch} lang="pytorch" />
+                <p>
+                    El entrenamiento no se detiene, pues, en el mínimo, sino unas épocas después (las de la paciencia), y luego vuelve a
+                    él. Es una forma de <strong>regularización</strong>: controla la capacidad efectiva del modelo al determinar cuántos pasos puede dar para ajustar el entrenamiento <Cita k="goodfellow2016deep" p="§7.8, p. 243" />. Se ha argumentado que restringe la optimización a una región relativamente pequeña del espacio de parámetros alrededor del valor inicial, y en un modelo lineal simple, con error cuadrático y descenso del gradiente simple, equivale a la regularización L2 <Cita k="goodfellow2016deep" p="§7.8, p. 247" />.
+                </p>
                 <Box type="tip" label="Ventajas y límites de la parada temprana">
                     <ul>
-                        <li><strong>A favor:</strong> reduce el sobreajuste, ahorra cómputo (menos épocas) y es trivial de implementar.</li>
-                        <li><strong>Cuidado · parar demasiado pronto:</strong> con una paciencia muy corta el entrenamiento se detiene antes de tiempo y se cae en <strong>subajuste</strong>.</li>
-                        <li><strong>Cuidado · depende de la validación:</strong> si el conjunto de validación es pequeño o poco representativo, ese «mínimo» se vuelve ruidoso. De ahí la importancia de una <strong>partición honesta</strong> (sección siguiente) y de la validación cruzada.</li>
+                        <li><strong>A favor:</strong> casi no exige cambios en el procedimiento de entrenamiento <Cita k="goodfellow2016deep" p="§7.8, p. 245" /> y, cumplido el criterio de paciencia, ahorra tiempo de cómputo <Cita k="zhang2023dive" p="§5.5.3" />.</li>
+                        <li><strong>Costo:</strong> necesita un conjunto de validación, es decir, datos que no se usan para entrenar <Cita k="goodfellow2016deep" p="§7.8, p. 245" />.</li>
+                        <li><strong>Cuidado:</strong> con una paciencia muy corta se detiene antes de tiempo, y con un conjunto de validación pequeño el «mínimo» depende del azar de la partición. De eso trata la sección siguiente.</li>
                     </ul>
                 </Box>
-                <p>
-                    Estas curvas son ilustrativas, pero no quedarán en teoría: el <strong>laboratorio integrador</strong> que cierra el capítulo
-                    permitirá <strong>provocar la «U» en la propia red</strong> de los capítulos previos y, después, auditar sus consecuencias.
-                    Antes conviene reunir las herramientas que ese experimento necesita: una <strong>partición honesta</strong> de los datos y
-                    métricas más finas que la exactitud.
-                </p>
 
-                <h3>Partición honesta: entrenamiento, validación y prueba</h3>
+                <h3>Partición de los datos: entrenamiento, validación y prueba</h3>
                 <p>
-                    En la sección anterior ya apareció un conjunto de <strong>validación</strong>: es el que sirve para decidir <em>cuándo</em> detener el
-                    entrenamiento (parada temprana) y para elegir hiperparámetros como la fuerza de la regularización {String.raw`\(\lambda\)`}. Pero ahí
-                    acecha una trampa sutil: <strong>en cuanto un conjunto se usa para tomar decisiones, su puntaje deja de ser una medida honesta</strong> del
-                    desempeño —aunque la red no entrene con él, el ingeniero lo «ajusta» a fuerza de mirarlo—. De ahí la necesidad de
-                    separar los datos según su <strong>papel</strong> en <strong>tres</strong> conjuntos disjuntos:
+                    El conjunto de validación ya apareció: sirve para decidir cuándo detener el entrenamiento y para elegir
+                    hiperparámetros como {String.raw`\(\lambda\)`}. Ahí hay una trampa. Como se usa para «entrenar» los
+                    hiperparámetros, su error subestima el error de generalización, aunque de ordinario menos que el de entrenamiento{' '}
+                    <Cita k="goodfellow2016deep" p="§5.3, p. 119" />. Hace falta un tercer conjunto que no intervenga en ninguna
+                    decisión:
                 </p>
                 <div className="grid md:grid-cols-3 gap-3 my-3">
-                    <div className="usta-card p-4"><h4 style={{ marginTop: 0 }}>Entrenamiento · ~70 %</h4><p className="text-sm !mb-0">Sirve para ajustar los <strong>pesos</strong> por descenso del gradiente. La red lo ve una y otra vez.</p></div>
-                    <div className="usta-card p-4"><h4 style={{ marginTop: 0 }}>Validación · ~15 %</h4><p className="text-sm !mb-0">Sirve para elegir los <strong>hiperparámetros</strong> y decidir la parada temprana. La red no se entrena con él, pero el ingeniero sí lo «mira» para decidir.</p></div>
-                    <div className="usta-card p-4"><h4 style={{ marginTop: 0 }}>Prueba · ~15 %</h4><p className="text-sm !mb-0">Se toca <strong>una sola vez</strong>, al final, para estimar el desempeño real. Si se usa para decidir algo, deja de ser honesto.</p></div>
+                    <div className="usta-card p-4"><h4 style={{ marginTop: 0 }}>Entrenamiento</h4><p className="text-sm !mb-0">Con él se ajustan los <strong>parámetros</strong> por descenso del gradiente.</p></div>
+                    <div className="usta-card p-4"><h4 style={{ marginTop: 0 }}>Validación</h4><p className="text-sm !mb-0">Con él se eligen los <strong>hiperparámetros</strong> y se decide la parada temprana. La red no entrena con él, pero quien diseña el modelo lo consulta para decidir.</p></div>
+                    <div className="usta-card p-4"><h4 style={{ marginTop: 0 }}>Prueba</h4><p className="text-sm !mb-0">Se usa <strong>al final</strong>, para estimar el error de generalización. No interviene en ninguna decisión.</p></div>
                 </div>
                 <p>
-                    La regla de oro: el conjunto de <strong>prueba</strong> permanece «en una caja sellada» hasta el final. En cuanto una decisión
-                    —qué modelo, qué umbral— se toma mirándolo, su estimación se contamina y se vuelve optimista.
+                    La regla: los ejemplos de prueba no se usan de ninguna manera para tomar decisiones sobre el modelo, incluidos sus
+                    hiperparámetros; por eso el conjunto de validación se construye siempre a partir de los datos de entrenamiento{' '}
+                    <Cita k="goodfellow2016deep" p="§5.3, p. 119" />. No hay una proporción única: la fuente menciona, como caso típico,
+                    cerca del 80 % de los datos de entrenamiento para entrenar y el 20 % para validar{' '}{' '}
+                    <Cita k="goodfellow2016deep" p="§5.3, p. 119" />. Si se ajustan los hiperparámetros hasta que el modelo rinde bien
+                    en el conjunto de prueba, el conocimiento de ese conjunto puede «filtrarse» al modelo, y entonces las métricas dejan de informar
+                    sobre la generalización <Cita k="sklearn_guide" p="§3.1, v. 1.9.1" />.
                 </p>
-                <Box type="danger" label="El pecado capital: la fuga de datos (data leakage)">
-                    Ocurre cuando información del futuro —o del conjunto de prueba— se <strong>filtra</strong> al entrenamiento e infla el desempeño
-                    de forma ficticia <Cita k="kaufman2012leakage" />. Casos típicos: <strong>(1)</strong> normalizar (restar la media, escalar) usando <em>todo</em> el conjunto de datos
-                    antes de partirlo, de modo que el conjunto de entrenamiento «ve» estadísticas del de prueba; <strong>(2)</strong> incluir una variable que en realidad es
-                    <em> consecuencia</em> del objetivo (predecir dengue usando «días de hospitalización»); <strong>(3)</strong> en series temporales,
-                    barajar y mezclar pasado con futuro. El síntoma es siempre el mismo: <strong>95 % en validación, fracaso en producción</strong>.
-                    La regla: toda transformación (escalado, imputación) se <strong>ajusta solo con el conjunto de entrenamiento</strong> y luego se aplica a validación y prueba.
+                <Box type="danger" label="La fuga de datos (data leakage)">
+                    <p>
+                        Hay <strong>fuga de datos</strong> cuando al construir el modelo se usa información que no estaría disponible en el
+                        momento de predecir. El resultado son estimaciones de desempeño demasiado optimistas y un desempeño peor con
+                        datos realmente nuevos <Cita k="sklearn_guide" p="§12.2, v. 1.9.1" />. Tres formas
+                        frecuentes:
+                    </p>
+                    <ul>
+                        <li><strong>Preprocesar antes de partir.</strong> Si se estandariza con la media de todos los datos, la información del conjunto de prueba influye en el modelo: la media debe ser la del subconjunto de entrenamiento <Cita k="sklearn_guide" p="§12.2, v. 1.9.1" />.</li>
+                        <li><strong>Grupos repartidos entre conjuntos.</strong> Si hay varias muestras por paciente (o por finca, o por cámara), los datos de un mismo grupo dependen entre sí. Un modelo lo bastante flexible puede aprender rasgos propios de cada persona y no generalizar a personas nuevas; la partición por grupos, que nunca deja el mismo grupo en entrenamiento y en prueba a la vez, permite detectarlo <Cita k="sklearn_guide" p="§3.1, v. 1.9.1" />.</li>
+                        <li><strong>Mezclar pasado y futuro.</strong> En series temporales conviene evaluar con observaciones «futuras» respecto de las usadas para entrenar <Cita k="sklearn_guide" p="§3.1, v. 1.9.1" />.</li>
+                    </ul>
+                    <p>
+                        <strong>La regla:</strong> primero se parte y después se preprocesa. Toda transformación (escalado, imputación,
+                        selección de variables) se <em>ajusta</em> solo con el conjunto de entrenamiento y luego se <em>aplica</em> a los
+                        demás <Cita k="sklearn_guide" p="§12.2, v. 1.9.1" />.
+                    </p>
+                </Box>
+                <CodeBlock title="Estandarizar sin fuga (scikit-learn)" code={fugaSklearn} />
+
+                <h4>Cuando los datos cambian: el cambio de distribución</h4>
+                <p>
+                    Todo lo anterior descansa en un supuesto: que los ejemplos de entrenamiento y los de prueba son independientes y
+                    provienen de la misma distribución <Cita k="goodfellow2016deep" p="§5.2, p. 109" />. Cuando no se cumple, un modelo
+                    puede rendir muy bien según su conjunto de prueba y fallar al desplegarse, porque la distribución de los datos
+                    cambió <Cita k="zhang2023dive" p="§4.7" />. Quizá el caso más estudiado sea el <strong>cambio de covariables</strong>{' '}
+                    (<em>covariate shift</em>): cambia la distribución de las entradas, pero no la relación entre entradas y etiquetas{' '}
+                    <Cita k="zhang2023dive" p="§4.7.1.1" />. Un ejemplo ilustrativo: un modelo de enfermedades del café entrenado con
+                    fotos de una sola región y usado en otra, con otra luz, otras variedades y otras cámaras.
+                </p>
+                <Box type="warn" label="No es fuga, y la regularización no lo arregla">
+                    Se parecen en el síntoma —buen puntaje en la evaluación, mal desempeño en producción— y se distinguen en la causa.
+                    En la <strong>fuga</strong>, la evaluación estuvo mal hecha: el puntaje nunca fue real. En el <strong>cambio de
+                    distribución</strong>, la evaluación pudo ser impecable, pero midió el desempeño sobre una población distinta de
+                    aquella en la que el modelo se usa. Las técnicas de este capítulo reducen la brecha entre entrenamiento y prueba{' '}
+                    <em>de una misma distribución</em>; no fueron diseñadas para otra. El remedio empieza por los datos: validar con
+                    ejemplos de la población de destino y volver a evaluar cuando esta cambie.
                 </Box>
 
-                <h3>Validación cruzada K-Fold e hiperparámetros</h3>
+                <h3>Validación cruzada e hiperparámetros</h3>
                 <p>
-                    La partición anterior reserva <em>un</em> conjunto de validación, pero con pocos datos —lo habitual, por ejemplo, en un
-                    conjunto de fotos de hojas de café reunido por una cooperativa— ese conjunto es pequeño y su puntaje se vuelve una <strong>lotería</strong>: cambia según qué
-                    ejemplos cayeron, por azar, en la validación. La <strong>validación cruzada K-Fold</strong> <Cita k="stone1974cross" /> reparte ese azar: divide
-                    los datos en {String.raw`\(K\)`} pliegues (p. ej. {String.raw`\(K=5\)`}) y los rota —en cada vuelta entrena con {String.raw`\(K-1\)`} y
-                    valida con el restante—, de modo que <strong>cada ejemplo valida exactamente una vez</strong>. La métrica final es el
-                    promedio de las {String.raw`\(K\)`} vueltas: una estimación mucho más estable y menos dependiente de la suerte del corte.
+                    Con pocos datos, un conjunto de prueba fijo resulta pequeño, y eso implica incertidumbre estadística alrededor del error estimado <Cita k="goodfellow2016deep" p="§5.3.1, p. 120" />. Lo mismo le pasa a un conjunto de validación pequeño. En la <strong>validación cruzada
+                    de K pliegues</strong> (<em>K-fold</em>), el conjunto de entrenamiento se divide en {String.raw`\(K\)`} subconjuntos; en cada vuelta se entrena con {String.raw`\(K-1\)`} y se valida con el restante, y la medida final es el
+                    promedio de las {String.raw`\(K\)`} vueltas <Cita k="sklearn_guide" p="§3.1, v. 1.9.1" />. El conjunto de prueba
+                    se sigue apartando para la evaluación final <Cita k="sklearn_guide" p="§3.1, v. 1.9.1" />.
                 </p>
                 <p>
-                    K-Fold dice <strong>qué tan bien</strong> generaliza <em>una</em> configuración —es la regla justa para compararlas
-                    y quedarse con la mejor—; pero antes hay que decidir <strong>qué configurar</strong>. Conviene distinguir lo que el
-                    modelo aprende por sí solo de lo que el ingeniero fija de antemano:
+                    Queda distinguir lo que el modelo aprende de lo que se fija de antemano. Los <strong>hiperparámetros</strong> son
+                    ajustes que controlan el comportamiento del algoritmo y que el propio algoritmo no adapta{' '}
+                    <Cita k="goodfellow2016deep" p="§5.3, p. 118" />:
                 </p>
                 <div className="overflow-x-auto">
                     <table>
                         <thead><tr><th>Concepto</th><th>Parámetros</th><th>Hiperparámetros</th></tr></thead>
                         <tbody>
-                            <tr><td>Qué son</td><td>Variables internas aprendidas</td><td>Configuraciones externas fijadas por el ingeniero</td></tr>
-                            <tr><td>Ejemplos</td><td>Pesos (w), sesgos (b)</td><td>Tasa de aprendizaje, épocas, tamaño de lote, λ, tasa de <em>dropout</em></td></tr>
-                            <tr><td>Cómo se hallan</td><td>Retropropagación + descenso del gradiente</td><td>Grid Search / Random Search, experiencia</td></tr>
+                            <tr><td>Qué son</td><td>Valores que el entrenamiento ajusta</td><td>Ajustes que se fijan antes de entrenar</td></tr>
+                            <tr><td>Ejemplos</td><td>Pesos y sesgos</td><td>Tasa de aprendizaje, épocas, tamaño de lote, {String.raw`\(\lambda\)`}, probabilidad de <em>dropout</em>, número de capas</td></tr>
+                            <tr><td>Cómo se eligen</td><td>Descenso del gradiente sobre el conjunto de entrenamiento</td><td>Búsqueda, comparando en validación</td></tr>
                         </tbody>
                     </table>
                 </div>
                 <Accordion items={[
-                    { titulo: <><em>Grid Search</em> (búsqueda en cuadrícula)</>, contenido: <span>Evalúa sistemáticamente todas las combinaciones de una rejilla —p. ej. tasa de aprendizaje {`{0,01; 0,001; 0,0001}`} cruzada con λ {`{0; 1e-4; 1e-3}`}—. Exhaustiva pero costosa: su costo crece con el <strong>producto</strong> de las opciones.</span> },
-                    { titulo: <><em>Random Search</em> (búsqueda aleatoria)</>, contenido: <span>Prueba combinaciones al azar dentro de rangos razonables. Suele ser más eficiente: si solo unos pocos hiperparámetros importan, prueba muchos más valores distintos de cada uno que una rejilla del mismo costo <Cita k="bergstra2012random" />.</span> },
+                    { titulo: <span>Búsqueda en rejilla (<em>grid search</em>)</span>, contenido: <span>Para cada hiperparámetro se elige un conjunto pequeño de valores y se entrena un modelo con cada combinación <Cita k="goodfellow2016deep" p="§11.4.3, p. 427" />. Su costo crece de forma exponencial con el número de hiperparámetros <Cita k="goodfellow2016deep" p="§11.4.3, p. 429" />.</span> },
+                    { titulo: <span>Búsqueda aleatoria (<em>random search</em>)</span>, contenido: <span>Prueba combinaciones tomadas al azar. Un estudio mostró, empírica y teóricamente, que los ensayos elegidos al azar son más eficientes que los de una rejilla: en la mayoría de los conjuntos de datos solo unos pocos hiperparámetros importan de verdad, y no son los mismos de un conjunto a otro <Cita k="bergstra2012random" p="resumen" />.</span> },
                 ]} />
 
                 <h3>Matriz de confusión y métricas</h3>
                 <p>
-                    Las secciones anteriores afinaron <em>cómo</em> medir el desempeño —partición honesta, K-Fold—, pero siempre dieron por
-                    sentado <em>qué</em> medir: un único número, casi siempre la «exactitud». Y elegir ese número es el último engaño por
-                    desarmar. Decir «mi modelo tiene 95 % de exactitud» puede ser una mentira peligrosa: en Urabá, si solo 5 de cada 100
-                    pacientes tienen dengue grave, un modelo que diga «nadie está grave» acierta el 95 % (los 95 que efectivamente no están
-                    graves)… pero <strong>omite todos los casos graves</strong>. Por eso no basta un número: se desglosan los aciertos y
-                    errores en una <strong>matriz de confusión</strong>, aquí sobre el mismo caso del dengue (grave vs. no grave):
+                    Falta decidir <em>qué</em> medir. La exactitud sola puede engañar. Un ejemplo ilustrativo: si 5 de cada 100
+                    pacientes tienen dengue grave, un modelo que diga siempre «no grave» acierta el 95 % y no detecta ningún caso
+                    grave. Es el problema de los eventos raros: codificar el clasificador para que informe siempre que la enfermedad
+                    está ausente da una exactitud altísima, y la exactitud resulta una mala forma de describir ese sistema{' '}
+                    <Cita k="goodfellow2016deep" p="§11.1, p. 418" />. Por eso los aciertos y los errores se desglosan en una{' '}
+                    <strong>matriz de confusión</strong> (Figura 5.5). Aquí cada fila es la clase real y cada columna la clase
+                    predicha, la misma convención de scikit-learn; otras referencias pueden usar otra convención{' '}
+                    <Cita k="sklearn_guide" p="§3.4.4.6, v. 1.9.1" />, y conviene comprobarla antes de leer una matriz ajena.
                 </p>
                 <ConfusionMatrix />
                 <div className="grid md:grid-cols-3 gap-3 my-3">
@@ -5902,251 +6006,234 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                     <div className="usta-card p-4 text-center"><Eq>{String.raw`\(\frac{VP}{VP+FP}\)`}</Eq><span className="text-xs font-bold text-navy">Precisión</span></div>
                     <div className="usta-card p-4 text-center"><Eq>{String.raw`\(\frac{VP}{VP+FN}\)`}</Eq><span className="text-xs font-bold text-navy">Sensibilidad (<em>recall</em>)</span></div>
                 </div>
-                <Box type="tip" label="Cómo leer cada métrica · ejemplo del dengue (grave vs. no grave)">
+                <Box type="tip" label="Cómo leer cada métrica · ejemplo del dengue (grave frente a no grave)">
                     <ul>
-                        <li><strong>Exactitud</strong> — ¿qué fracción de <em>todas</em> las predicciones resulta correcta? Fácil de leer, pero <strong>engañosa con clases desbalanceadas</strong>: «no alertar a nadie» da 95 % aunque no detecte ni un solo caso grave. Solo es fiable cuando las clases están equilibradas y todos los errores cuestan igual.</li>
-                        <li><strong>Precisión</strong> — cuando el modelo dice «grave», ¿cuántas veces acierta? (de los <em>predichos</em> graves, qué fracción lo era de verdad). Conviene priorizarla cuando una <strong>falsa alarma (FP)</strong> es costosa: alarmar a un sano gasta recursos y erosiona la confianza.</li>
-                        <li><strong>Sensibilidad</strong> (<em>recall</em>) — de todos los <em>casos graves reales</em>, ¿a cuántos detecta el modelo? Conviene priorizarlo cuando un <strong>falso negativo (FN)</strong> es peligroso —dejar a un grave sin alerta puede ser fatal (dengue, deslizamientos)—; es la métrica que vigila el <strong>Auditor de Equidad</strong>.</li>
-                        <li><strong>F1</strong> — la <strong>media armónica</strong> de precisión y sensibilidad: un único número que <strong>solo es alto si las dos lo son</strong> (castiga descuidar cualquiera). Útil con clases desbalanceadas cuando importan ambos errores a la vez.</li>
+                        <li><strong>Exactitud</strong>: la fracción de todas las predicciones que resulta correcta. Engaña con clases desbalanceadas.</li>
+                        <li><strong>Precisión</strong>: de las detecciones que el modelo informa, la fracción que era correcta <Cita k="goodfellow2016deep" p="§11.1, p. 418" />. Importa cuando una falsa alarma (FP) es costosa.</li>
+                        <li><strong>Sensibilidad</strong> (<em>recall</em>): de los casos verdaderos, la fracción que el modelo detectó <Cita k="goodfellow2016deep" p="§11.1, p. 418" />. Importa cuando un falso negativo (FN) es peligroso: un caso grave sin alerta.</li>
+                        <li><strong>F1</strong>: resume precisión ({String.raw`\(p\)`}) y sensibilidad ({String.raw`\(r\)`}) en un número, {String.raw`\(F_1 = 2pr/(p+r)\)`} <Cita k="goodfellow2016deep" p="§11.1, p. 419" />: su media armónica, que solo es alta si las dos lo son.</li>
                     </ul>
                 </Box>
-                <h4>Precisión frente a sensibilidad: un balancín (y el F1)</h4>
+                <h4>Precisión frente a sensibilidad: el umbral</h4>
                 <p>
-                    Precisión y sensibilidad <strong>tiran en sentidos opuestos</strong>. <strong>Bajar</strong> el umbral de decisión declara más positivos:
-                    sube la sensibilidad (se escapan menos enfermos) pero baja la precisión (más falsas alarmas); <strong>subirlo</strong> hace lo contrario.
-                    No hay un punto óptimo universal —depende del costo de cada error—. Es exactamente lo que permitirá mover el <strong>deslizador
-                    de umbral del Auditor de Equidad</strong>, en el laboratorio integrador que cierra el capítulo.
+                    Los dos extremos muestran la tensión: un detector que diga que nadie tiene la enfermedad logra precisión perfecta
+                    y sensibilidad cero; uno que diga que todos la tienen logra sensibilidad perfecta y una precisión igual al
+                    porcentaje de personas enfermas <Cita k="goodfellow2016deep" p="§11.1, p. 418" />. Entre uno y otro se elige con el{' '}
+                    <strong>umbral de decisión</strong>: al bajarlo se declaran más positivos, sube la sensibilidad y de ordinario baja
+                    la precisión. No hay un umbral óptimo universal: depende de cuánto cuesta cada error.
                 </p>
-                <p>La fórmula del <strong>F1</strong> definido arriba es:</p>
-                <Eq>{String.raw`$$ F_1 = 2\cdot\frac{\text{precisión}\cdot\text{sensibilidad}}{\text{precisión}+\text{sensibilidad}} $$`}</Eq>
                 <p>
-                    El balancín anterior mueve <em>un</em> umbral; la <strong>curva ROC</strong> <Cita k="fawcett2006introduction" /> los recorre <em>todos</em>. Para cada umbral
-                    toma dos cantidades que ya vienen de la matriz de confusión —la <strong>sensibilidad</strong> (positivos detectados) frente a
-                    la <strong>tasa de falsos positivos</strong> (FPR = FP/(FP+VN): la fracción de negativos reales que dispararon alerta)— y
-                    las dibuja como un punto; al barrer el umbral, esos puntos forman la curva.
-                    Su <strong>área bajo la curva (AUC)</strong> condensa todo en un solo número: con {String.raw`\(\text{AUC}=1\)`} el clasificador
-                    es perfecto y con {String.raw`\(0.5\)`} apenas iguala el azar. Ese valor <strong>no depende del umbral</strong> elegido y,
-                    como sus dos tasas se calculan dentro de cada clase, es <strong>menos sensible al desbalance</strong> que la exactitud con
-                    que abrió esta sección: es un buen resumen para <em>comparar</em> modelos. Pero esa misma insensibilidad es su límite: con
-                    clases muy desbalanceadas —como el 5 % de casos graves del dengue— un AUC alto puede convivir con una precisión baja, y
-                    conviene complementarlo con la <strong>curva precisión–sensibilidad</strong> (PR) <Cita k="davis2006relationship, saito2015precision" />.
+                    La <strong>curva ROC</strong> recorre los umbrales: para cada uno dibuja la fracción de positivos detectados
+                    (la sensibilidad, o tasa de verdaderos positivos) frente a la fracción de negativos que dispararon alerta (la tasa
+                    de falsos positivos, FPR = FP/(FP + VN)) <Cita k="sklearn_guide" p="§3.4.4.15, v. 1.9.1" />.
+                    El <strong>área bajo la curva</strong> (AUC) resume la curva en un número <Cita k="sklearn_guide" p="§3.4.4.15, v. 1.9.1" />:
+                    un clasificador al azar traza la diagonal, con AUC 0,5 <Cita k="saito2015precision" p="Introduction" />, y uno perfecto llega a 1. En la Figura 5.6, cuanto más se acerca la curva a la esquina superior izquierda, mejor separa el clasificador las dos clases.
                 </p>
                 <ROCChart />
-                <Box type="info" label="Por qué no se optimiza la exactitud directamente">
-                    Las métricas derivadas de la matriz de confusión (exactitud, sensibilidad) se calculan con <strong>conteos sobre un
-                    umbral</strong>, por lo que su gradiente es nulo o indefinido y no pueden optimizarse directamente por descenso del
-                    gradiente. Lo que sí se optimiza es la <strong>pérdida</strong> (p. ej., la entropía cruzada); las métricas
-                    <strong> guían las decisiones de ingeniería</strong>: ante muchos falsos negativos (fraude bancario o dengue),
-                    se asignan <em>pesos de clase</em> <Cita k="elkan2001foundations" /> para penalizarlos más (en PyTorch, p. ej., con el argumento{' '}
-                    <span className="inline-code">pos_weight</span> de <span className="inline-code">nn.BCEWithLogitsLoss</span>).
+                <p>
+                    Con clases muy desbalanceadas, la curva ROC exige cautela: su aspecto no cambia con la proporción de positivos y
+                    negativos, y puede dar una impresión engañosa de la fiabilidad de las predicciones; la curva
+                    precisión–sensibilidad sí cambia con esa proporción <Cita k="saito2015precision" p="Abstract y Conclusion" />.
+                    Con el 5 % de casos graves del ejemplo, conviene mirar las dos.
+                </p>
+                <Box type="info" label="Las métricas guían decisiones; lo que se optimiza es la pérdida">
+                    La exactitud y la sensibilidad son conteos sobre un umbral: como función de los pesos son constantes a trozos, su
+                    gradiente es cero o no existe, y no pueden minimizarse con el descenso del gradiente. Se optimiza la pérdida (la
+                    entropía cruzada), y las métricas guían las decisiones de diseño. Una de ellas: dar más peso a los ejemplos
+                    positivos en la pérdida. En <code>nn.BCEWithLogitsLoss</code>, un <code>pos_weight</code> mayor que 1 aumenta la
+                    sensibilidad, y uno menor que 1, la precisión <Cita k="pytorch_nn" p="BCEWithLogitsLoss, v. 2.15" />.
                 </Box>
-                <CalloutPro tema="eth" titulo="Marco ético para la IA en Colombia" subtitulo="Transparencia, explicabilidad y sensibilidad">
-                    En aplicaciones críticas para Colombia —deslizamientos, enfermedades, plagas— suele ser más ético priorizar la
-                    <strong> sensibilidad</strong> sobre la exactitud global. El <em>Marco ético para la inteligencia artificial en
-                    Colombia</em> <Cita k="guio2021marco" />, emitido en 2021 por la Presidencia de la República (Consejería Presidencial para Asuntos Económicos y
-                    Transformación Digital), <strong>recomienda</strong> como principios la <strong>transparencia y la explicabilidad</strong>.
-                    Aunque no es vinculante, orienta a que una decisión que afecta derechos fundamentales no sea una «caja negra», sino
-                    que pueda auditarse y explicarse ante las comunidades afectadas. En 2025, el país adoptó además una
-                    política nacional de inteligencia artificial, el Documento CONPES 4144 <Cita k="conpes2025ia" />.
-                </CalloutPro>
 
                 <h3>Equidad algorítmica: el sesgo que se hereda</h3>
                 <p>
-                    Todas las métricas anteriores —exactitud, sensibilidad, AUC— se calcularon sobre <strong>toda la población</strong> a la vez.
-                    Pero un promedio brillante puede <strong>esconder</strong> que el modelo trata mucho peor a un subgrupo: basta volver a
-                    calcular esas mismas métricas <em>por grupo</em> para que la desigualdad salte a la vista. Y el sesgo casi nunca se
-                    programa: se <strong>hereda de los datos</strong> (subgrupos con menos ejemplos, registros de peor calidad o etiquetas
-                    históricamente injustas). El descenso del gradiente solo minimiza la pérdida <em>promedio</em>, así que lo reproduce y a
-                    veces lo amplifica <Cita k="barocas2023fairness, rajkomar2018ensuring" />. Tres ideas para nombrarlo:
+                    Las métricas anteriores se calcularon sobre toda la población a la vez, y un promedio puede esconder que el modelo
+                    funciona mucho peor para un grupo: una estadística de «5 % de error» puede ocultar un desempeño pésimo en un
+                    grupo minoritario <Cita k="barocas2023fairness" p="cap. 1, «From data to models»" />. El sesgo casi nunca se
+                    programa: llega con los datos. Los datos de entrenamiento reflejan las disparidades y distorsiones del mundo y del
+                    proceso de medición, y por defecto cabe esperar que los modelos reflejen con fidelidad las disparidades de sus
+                    datos <Cita k="barocas2023fairness" p="cap. 1, «From data to models»" />. Además, si la muestra tiene menos
+                    ejemplos de un grupo, el modelo funcionará peor para él, siempre que los grupos difieran de forma sistemática en lo que toca a la tarea{' '}
+                    <Cita k="barocas2023fairness" p="cap. 1, «From data to models»" />. Tres ideas para nombrarlo:
                 </p>
                 <Tabs tabs={[
-                    { label: 'Atributo protegido', content: <span>Una característica sobre la que es injusto o ilegal discriminar (sexo, etnia, edad, origen…). <strong>No debe entrar como variable</strong> del modelo… pero quitarla no basta (<em>«fairness through unawareness»</em>): otras variables actúan como <strong>variables sustitutas</strong> (<em>proxy</em>) —el barrio, el municipio o la región pueden codificar la etnia o el estrato— <Cita k="barocas2023fairness" />.</span> },
-                    { label: 'Impacto dispar', content: <span>(<em>disparate impact</em>) Cuando una decisión perjudica de forma <strong>desproporcionada</strong> a un grupo, aunque el atributo protegido no se haya usado de forma explícita. Se mide comparando tasas de selección (p. ej., de aprobación) entre subgrupos; las brechas de error corresponden a otro criterio, la igualdad de oportunidad.</span> },
-                    { label: 'Igualdad de oportunidad', content: <span>Que la tasa de acierto en los casos <strong>positivos</strong> (la sensibilidad) sea parecida entre subgrupos <Cita k="hardt2016equality" />. Su incumplimiento es justo la <strong>brecha de falsos negativos</strong> que reporta el Auditor de Equidad: un grupo al que se le «escapan» más casos graves.</span> },
+                    { label: 'Atributo sensible', content: <span>Una característica como el sexo, la etnia o el origen. En Colombia, la Constitución dispone que todas las personas gozan de los mismos derechos, libertades y oportunidades sin discriminación por razones de sexo, raza, origen nacional o familiar, lengua, religión u opinión política o filosófica <Cita k="constitucion1991" p="art. 13" />. Quitar el atributo de las variables <strong>no basta</strong>: en espacios con muchas variables suele ser redundante, y un clasificador puede reconstruirlo a partir de las demás <Cita k="barocas2023fairness" p="cap. 3, «No fairness through unawareness»" />. El barrio o el municipio, por ejemplo, pueden actuar como variables sustitutas (<em>proxies</em>).</span> },
+                    { label: 'Paridad demográfica', content: <span>(<em>demographic parity</em>; criterio de <strong>independencia</strong>). Pide que la decisión sea estadísticamente independiente del atributo sensible, y uno de los nombres que recibe es el de <strong>impacto dispar</strong> (<em>disparate impact</em>) <Cita k="barocas2023fairness" p="cap. 3, «Independence»" />. En un clasificador binario eso equivale a la misma tasa de decisiones positivas en cada grupo. En el derecho antidiscriminación de Estados Unidos, el impacto dispar es una doctrina sobre prácticas con un efecto desproporcionado en una clase protegida, aunque no sea intencional <Cita k="barocas2023fairness" p="cap. 6, «How the law conceives of discrimination»" />.</span> },
+                    { label: 'Igualdad de oportunidad', content: <span>(<em>equal opportunity</em>). Pide que la tasa de verdaderos positivos —la sensibilidad— sea igual en los grupos <Cita k="hardt2016equality" p="§2.1, def. 2.2" />; equivale a igualar la tasa de falsos negativos (FNR = 1 − sensibilidad). Es una versión relajada del criterio de <strong>separación</strong>, que exige iguales tasas de falsos negativos <em>y</em> de falsos positivos <Cita k="barocas2023fairness" p="cap. 3, «Separation»" />. La brecha de falsos negativos que muestra el Auditor de Equidad es una violación de este criterio.</span> },
                 ]} />
-                <Box type="eth" label="Caso colombiano · alerta temprana de deslizamientos">
-                    Un modelo entrenado sobre todo con datos de zonas urbanas instrumentadas puede tener <strong>muchos menos —y más ruidosos—
-                    registros de veredas rurales y resguardos indígenas</strong>. Resultado: alta exactitud global, pero una <strong>sensibilidad baja justo
-                    donde un falso negativo cuesta vidas</strong>. Auditar por subgrupo —y no solo el promedio— es un requisito ético, no un lujo.
+                <Box type="eth" label="Caso ilustrativo · alerta temprana de deslizamientos">
+                    Un modelo entrenado sobre todo con datos de zonas urbanas instrumentadas puede tener muchos menos registros —y de
+                    peor calidad— de veredas rurales y resguardos indígenas. El resultado esperable es una exactitud global alta y una
+                    sensibilidad baja justo donde un falso negativo cuesta más. Un artículo sobre equidad en salud lo plantea con un caso hipotético: si en los datos de entrenamiento hay muy pocos pacientes de un grupo, el modelo puede ser impreciso para ellos; por ejemplo, tener una sensibilidad menor <Cita k="rajkomar2018ensuring" p="«Case Study 1»" />. Por eso se audita por subgrupo, y no solo el promedio.
                 </Box>
-                <h3>Laboratorio integrador: provocar la «U»… y auditar sus consecuencias</h3>
+                <CalloutPro tema="eth" titulo="El marco colombiano" subtitulo="Explicación, no discriminación e inclusión">
+                    El <em>Marco ético para la inteligencia artificial en Colombia</em> (2021) lo realizó la Presidencia de la República
+                    con base en un documento técnico de Armando Guío Español, aportado por la CAF <Cita k="guio2021marco" p="p. 9" />.
+                    Se presenta como una «guía de <em>soft law</em>»: recomendaciones para las entidades públicas que no son de
+                    obligatorio cumplimiento <Cita k="guio2021marco" p="p. 20" />. Adopta nueve principios{' '}
+                    <Cita k="guio2021marco" p="pp. 23-33" />; tres tocan de lleno este capítulo. <strong>Transparencia y
+                    explicación</strong>: brindar información significativa y comprensible sobre el diseño, el funcionamiento y el
+                    impacto de los sistemas, también a quienes pueden verse afectados por sus decisiones{' '}{' '}
+                    <Cita k="guio2021marco" p="p. 23" />. <strong>No discriminación</strong>: los sistemas no pueden tener resultados
+                    que atenten contra el bienestar de un grupo específico o que limiten los derechos de poblaciones históricamente
+                    marginadas, y debe haber un seguimiento constante de sus falsos positivos y falsos negativos según criterios como
+                    el sexo, la raza o la edad <Cita k="guio2021marco" p="p. 30" />; es lo que hace, en pequeño, el Auditor de Equidad
+                    del laboratorio. <strong>Inclusión</strong>: usar datos representativos y procedentes de distintos grupos sociales{' '}
+                    <Cita k="guio2021marco" p="p. 31" />. En 2025 se aprobó la Política Nacional de Inteligencia Artificial, el primero de cuyos seis ejes estratégicos es el de ética y gobernanza <Cita k="conpes2025ia" p="pp. 1, 3 y 39" />.
+                </CalloutPro>
+
+                <h3>Laboratorio integrador: provocar la «U» y auditar sus consecuencias</h3>
                 <p>
-                    Todo el capítulo converge aquí, en <strong>dos actos</strong> sobre la misma red de los capítulos previos. El laboratorio
-                    reserva un <strong>30 % de los datos como validación</strong> (la red <em>no</em> los usa para entrenar) y dibuja
-                    <strong> dos curvas</strong> de pérdida: entrenamiento (morado) y validación (rosa), los mismos colores de las figuras de este capítulo.
+                    El capítulo converge aquí, en dos actos sobre la red de los capítulos previos. El laboratorio reserva el 30 % de los
+                    datos como <strong>validación</strong> y dibuja dos curvas de pérdida: entrenamiento (morado) y validación (rosa).
+                </p>
+                <AntesDeInteractuar>con muchos nodos y muchas épocas, ¿se espera que la pérdida de validación siga bajando junto con la de entrenamiento? Y en el Auditor, ¿se podrá cerrar la brecha de falsos negativos entre A y B moviendo solo el umbral de decisión? ¿A qué costo?</AntesDeInteractuar>
+                <p>
+                    <strong>Acto 1 · sobreajuste y regularización.</strong> Se aumenta la capacidad (nodos y capas), se entrena durante
+                    muchas épocas y se miran las dos curvas. Después se prueba qué hacen {String.raw`\(\lambda\)`} (L2) y el{' '}
+                    <em>dropout</em>.
                 </p>
                 <p>
-                    <strong>Acto 1 · sobreajuste y regularización.</strong> Al subir la <strong>capacidad</strong> (nodos y capas) y entrenar
-                    muchas épocas, la curva morada sigue bajando mientras la rosa <strong>repunta</strong>: esa es la «U» de las curvas de
-                    aprendizaje. Al activar luego <strong>λ (L2)</strong> o el <strong><em>dropout</em></strong>, la brecha se cierra.
+                    <strong>Acto 2 · auditoría de equidad.</strong> Al pie del laboratorio, el <strong>Auditor de Equidad</strong>{' '}
+                    calcula una matriz de confusión por subgrupo y compara la tasa de falsos negativos (FNR) de A y de B.
                 </p>
-                <p>
-                    <strong>Acto 2 · auditoría de equidad.</strong> Al pie del laboratorio, el <strong>Auditor de Equidad</strong> calcula la
-                    matriz de confusión <em>por subgrupo</em> —la misma tabla de esta sección, ahora una por subgrupo— y compara la tasa de falsos
-                    negativos (FNR) entre A y B: la <strong>brecha de igualdad de oportunidad</strong> recién definida, medida en la propia red.
-                </p>
-                <AntesDeInteractuar>con muchos nodos y muchas épocas, ¿se espera que la pérdida de validación siga bajando junto con la de entrenamiento? Y en el Auditor, ¿bastará con mover el umbral de decisión para que desaparezca la brecha de falsos negativos entre A y B?</AntesDeInteractuar>
                 <RedFrontera chapter={5} />
-                <Box type="tip" label="Acto 1 · qué conviene observar (sobreajuste y regularización)">
+                <Box type="tip" label="Acto 1 · qué se observa (pruebas hechas con este laboratorio, red de 3 capas de 10 nodos)">
                     <ul>
-                        <li><strong>Para inducir el sobreajuste:</strong> con muchos nodos y muchas épocas, la pérdida de <strong>validación (rosa)</strong>{' '}
-                            forma una <strong>«U»</strong> mientras la de entrenamiento sigue cayendo: la red memoriza el ruido.</li>
-                        <li><strong>Al regularizar:</strong> al subir <strong>λ</strong> la frontera se <em>suaviza</em>; el término L2 empuja los pesos hacia cero y la «U» se aplana.</li>
-                        <li><strong><em>Dropout</em>:</strong> apaga neuronas al azar en cada época de entrenamiento; rompe la coadaptación y reduce la brecha entre entrenamiento y validación
-                            —pero la <strong>predicción sigue siendo determinista</strong> (no se aplica al evaluar)—.</li>
+                        <li><strong>La «U»:</strong> con muchos nodos y muchas épocas, la pérdida de validación (rosa) repunta mientras la de entrenamiento sigue cayendo.</li>
+                        <li><strong>Con λ:</strong> entre 0,01 y 0,02 la «U» desapareció o se atenuó mucho, y la pérdida final de validación quedó por debajo de la de la red sin regularizar en 5 de 6 conjuntos de datos; con 0,005 a veces quedó una «U» leve. Desde 0,05 aparece el subajuste, y con 0,2 la red deja de aprender (la pérdida se queda cerca de ln 2 ≈ 0,69): el intervalo útil del deslizador es su extremo izquierdo.</li>
+                        <li><strong>Con <em>dropout</em>:</strong> entre 10 % y 30 % la brecha entre las dos curvas se redujo en todas las corridas, pero la curva de validación siguió irregular y su mejor valor no mejoró de forma consistente; desde 50 % subieron las dos pérdidas. En esta red pequeña, el <em>dropout</em> ayudó menos que λ. El laboratorio sortea una sola máscara por época para todo el lote, una versión simplificada de la técnica.</li>
+                        <li><strong>Un límite del propio laboratorio:</strong> todo se decide mirando la misma validación, sin conjunto de prueba. Por lo dicho en la sección de la partición, el valor final de esa curva es optimista.</li>
                     </ul>
                 </Box>
                 <Box type="eth" label="Acto 2 · protocolo de auditoría, paso a paso">
                     <ol>
-                        <li><strong>Entrenar</strong> hasta que la exactitud se estabilice (botón «Entrenar»).</li>
-                        <li><strong>Comparar los falsos negativos:</strong> en las dos tablas del Auditor, el subgrupo B —cuyos datos llevan más
-                            ruido— acumula <strong>más casos positivos sin alerta</strong> (FNR mayor). Nadie programó ese sesgo: se <em>heredó</em> de los datos.</li>
-                        <li><strong>Mover el umbral:</strong> al bajarlo se emiten más alertas (menos FN, más falsas alarmas) en ambos grupos; la
-                            brecha cambia de tamaño, pero rara vez desaparece.</li>
-                        <li><strong>Activar el «costo del falso negativo» (6×)</strong> y, después, <strong>reiniciar pesos y reentrenar</strong>: la
-                            pérdida ahora castiga más dejar positivos sin alerta: es el remedio técnico que anticipó el recuadro ético del Capítulo 3.</li>
+                        <li><strong>Entrenar</strong> hasta que la exactitud se estabilice (botón «Entrenar»). Antes de entrenar, las tablas del Auditor no dicen nada.</li>
+                        <li><strong>Comparar los falsos negativos</strong> de las dos tablas. Los datos del subgrupo B llevan más ruido, y de ordinario B tiene la FNR mayor; no en todas las corridas (con «Dos lunas», en 4 de 20 no fue así). Nadie programó la diferencia: viene de los datos.</li>
+                        <li><strong>Mover el umbral.</strong> Al bajarlo se emiten más alertas en los dos grupos: menos falsos negativos y más falsas alarmas. En las pruebas, algún umbral anuló la brecha en 13 de 20 corridas, siempre a costa de más falsas alarmas.</li>
+                        <li><strong>Activar el «costo del falso negativo» (6×)</strong> y, después, reiniciar los pesos y reentrenar: la pérdida castiga más dejar positivos sin alerta. En promedio, la FNR de B bajó de 9,4 % a 5,6 % y subieron las falsas alarmas; en corridas sueltas, a veces no cambió.</li>
                     </ol>
-                    <p className="!mb-0">La lección de fondo: <strong>cerrar la brecha de un grupo casi siempre tiene un precio en el otro</strong> (o en
-                        las falsas alarmas globales). La equidad no es un ajuste gratuito, sino una <strong>decisión con costos</strong>.</p>
+                    <p>
+                        <strong>Lo que queda:</strong> la brecha se puede reducir, pero no gratis. Igualar la sensibilidad bajando el
+                        umbral de un grupo aumenta a la vez su tasa de falsos positivos <Cita k="rajkomar2018ensuring" p="«Equal Performance»" />.
+                        Y los criterios compiten entre sí: si la variable objetivo es binaria y tanto el grupo como el puntaje del modelo están asociados con ella, la independencia y la separación no pueden cumplirse a la vez <Cita k="barocas2023fairness" p="cap. 3, «Independence versus separation»" />;
+                        y cuando la prevalencia difiere entre grupos, un instrumento con igual valor predictivo positivo en los grupos no puede tener iguales, a la vez, la tasa de falsos positivos y la de falsos negativos <Cita k="chouldechova2017fair" p="§2.3" />. Qué criterio aplicar es una decisión que hay que
+                        justificar, no un ajuste técnico.
+                    </p>
                 </Box>
-                <p>
-                    De hecho, distintas definiciones de «justicia» —la paridad demográfica (la misma tasa de decisiones positivas en cada grupo) frente a la igualdad de oportunidad— pueden ser <strong>matemáticamente
-                    incompatibles</strong> entre sí <Cita k="barocas2023fairness, chouldechova2017fair, kleinberg2017inherent" />: la equidad obliga a <em>elegir</em> qué se prioriza, de forma transparente y con las comunidades afectadas.
-                </p>
+
                 <MCQ
-                    pregunta="Un modelo de crédito no usa la etnia como variable, pero rechaza al doble de solicitantes de una región donde se concentra cierto grupo étnico. Esto es…"
+                    pregunta="Una red se entrena con parada temprana y paciencia 7. La pérdida de validación alcanza su mínimo en la época 25 y no vuelve a mejorar. ¿Qué ocurre?"
                     opciones={[
-                        { texto: 'imposible: si no usa la etnia, no puede discriminar.', correcta: false },
-                        { texto: <>impacto dispar: variables sustitutas (<em>proxy</em>), como la región, codifican el atributo protegido y reproducen el sesgo.</>, correcta: true, justificacion: <>Quitar el atributo no basta (<em>«fairness through unawareness»</em>): otras variables correlacionadas actúan como sustitutas y el impacto sigue siendo desigual.</> },
-                        { texto: 'un buen modelo, porque su exactitud global es alta.', correcta: false },
+                        { texto: 'Se detiene en la época 32 y entrega los pesos de la 25.', correcta: true, justificacion: 'La paciencia cuenta las épocas sin mejora: tras siete (de la 26 a la 32) se detiene, y se restauran los pesos guardados en el mínimo.' },
+                        { texto: 'Se detiene en la época 25 y entrega esos pesos.', correcta: false, justificacion: 'en la época 25 no se sabe todavía que era el mínimo: hace falta esperar las épocas de la paciencia.' },
+                        { texto: 'Se detiene en la época 32 y entrega los pesos de la 32.', correcta: false, justificacion: 'se detiene en la 32, pero entrega los pesos guardados en el mínimo; los de la 32 ya están sobreajustados.' },
+                        { texto: 'No se detiene mientras baje la pérdida de entrenamiento.', correcta: false, justificacion: 'la parada temprana vigila la pérdida de validación, no la de entrenamiento.' },
                     ]} />
 
                 <MCQ
-                    pregunta="Un modelo entrenado y validado con datos de Medellín alcanza 98 % de exactitud en validación, pero al aplicarlo en Cúcuta cae a 55 %. ¿Qué ocurre con mayor probabilidad?"
+                    pregunta="Un modelo de alerta se prueba con 1000 pacientes, 50 de ellos graves: detecta 30 graves, deja 20 sin alerta y da 10 falsas alarmas. ¿Qué conclusión es correcta?"
                     opciones={[
-                        { texto: 'Sobreajuste: el modelo memorizó el ruido de sus datos de entrenamiento y por eso falla con cualquier dato nuevo.', correcta: false },
-                        { texto: 'Subajuste: el modelo es demasiado simple y no captó los patrones del problema en ninguna de las dos ciudades.', correcta: false },
-                        { texto: <>Cambio de distribución (<em>dataset shift</em>): los datos de Cúcuta difieren de los de Medellín, donde se validó el modelo.</>, correcta: true, justificacion: <>El sobreajuste es la brecha entre entrenamiento y validación dentro de una misma población; aquí la validación en Medellín fue buena (98 %) y lo que cambió fue la población. Es un cambio de distribución (<em>dataset shift</em>): el remedio no es más regularización, sino validar con datos de la región de destino y recoger datos representativos de ella <Cita k="morenotorres2012unifying, quinonerocandela2009dataset" />.</> },
-                        { texto: 'Fuga de datos: información del conjunto de prueba se filtró al entrenamiento e infló el 98 % inicial.', correcta: false },
+                        { texto: 'La exactitud es 97 %: detecta bien los casos graves.', correcta: false, justificacion: 'la exactitud sí es 97 % (970 de 1000), pero la dominan los 940 no graves bien clasificados; no dice cuántos graves se detectan.' },
+                        { texto: 'La sensibilidad es 75 % y la precisión es 60 %.', correcta: false, justificacion: 'están invertidas: 30/40 = 75 % es la precisión y 30/50 = 60 % es la sensibilidad.' },
+                        { texto: 'La sensibilidad es 60 %: se escapan 20 casos graves.', correcta: true, justificacion: 'Sensibilidad = VP/(VP + FN) = 30/50 = 0,60. La precisión es 30/40 = 0,75, el F1 es 0,67 y la exactitud, 0,97: con 5 % de casos graves, la exactitud no informa de lo que importa.' },
+                        { texto: 'El F1 es 97 %, porque resume la exactitud en un número.', correcta: false, justificacion: 'el F1 resume precisión y sensibilidad, no la exactitud: 2 · 0,75 · 0,60 / 1,35 ≈ 0,67.' },
                     ]} />
 
                 <MCQ
-                    pregunta="La curva de validación empieza a subir desde la época 50. ¿Qué conviene hacer?"
+                    pregunta="Un modelo se entrena con datos de Medellín, con partición por paciente y el escalado ajustado solo con el entrenamiento: 98 % de exactitud en prueba. En Cúcuta acierta el 71 %. ¿Cuál es la explicación más probable?"
                     opciones={[
-                        { texto: 'Entrenar 1.000 épocas más.', correcta: false },
-                        { texto: 'Aplicar la parada temprana, guardando los pesos de la época 50.', correcta: true, justificacion: 'La «U» de validación es la firma del sobreajuste; la parada temprana detiene justo antes de empezar a memorizar ruido.' },
-                        { texto: 'Eliminar el conjunto de validación.', correcta: false },
-                        { texto: 'Subir mucho la tasa de aprendizaje.', correcta: false },
+                        { texto: 'Fuga de datos: el conjunto de prueba influyó en el modelo.', correcta: false, justificacion: 'el enunciado descarta las dos fugas habituales (partición por paciente; escalado ajustado solo con entrenamiento).' },
+                        { texto: 'Cambio de distribución: Cúcuta difiere de Medellín.', correcta: true, justificacion: 'La evaluación estuvo bien hecha, pero midió el desempeño en la población de Medellín. Al cambiar la distribución de las entradas, ese 98 % deja de valer. El remedio empieza por validar con datos de la población de destino.' },
+                        { texto: 'Sobreajuste: con un λ mayor rendiría igual en las dos ciudades.', correcta: false, justificacion: 'no hay brecha entre entrenamiento y prueba dentro de Medellín; la regularización no está diseñada para un cambio de población.' },
+                        { texto: 'Umbral mal elegido: basta moverlo para recuperar el 98 %.', correcta: false, justificacion: 'el umbral cambia el equilibrio entre tipos de error, no devuelve un desempeño medido en otra población.' },
                     ]} />
 
-                <Reto titulo="Reto · diagnóstico ético"
-                    solucion={<Box type="tip" label="Solución sugerida">
-                        Priorizar la <strong>sensibilidad</strong> (<em>recall</em>) sobre la exactitud, porque un falso negativo (no detectar
-                        un deslizamiento inminente) cuesta vidas. Técnicamente: asignar mayor peso a la clase positiva en la función
-                        de pérdida, ajustar el umbral de decisión y reportar sensibilidad y precisión, no solo exactitud. Éticamente:
-                        garantizar explicabilidad para que las comunidades puedan auditar la alerta.
-                    </Box>}>
-                    Un municipio usa un modelo para emitir alertas de deslizamiento. La exactitud es 96 %, pero falla en detectar
-                    varios eventos reales. ¿Qué métrica conviene priorizar y qué medidas técnicas y éticas corresponden?
+                <Reto titulo="Reto · Elegir el umbral con costos"
+                    solucion={
+                        <div className="space-y-2 text-[0.95rem]">
+                            <p><strong>(a)</strong> Sensibilidad y precisión: con 0,5, 30/50 = 0,60 y 30/40 = 0,75; con 0,3, 42/50 = 0,84 y 42/102 ≈ 0,41; con 0,1, 48/50 = 0,96 y 48/298 ≈ 0,16.</p>
+                            <p><strong>(b)</strong> Costo = 50 · FN + FP: 1010 con 0,5; 460 con 0,3; 350 con 0,1. Conviene el umbral <strong>0,1</strong>.</p>
+                            <p><strong>(c)</strong> Costo = 10 · FN + FP: 210, 140 y 270. Conviene el umbral <strong>0,3</strong>.</p>
+                            <p><strong>(d)</strong> El modelo es el mismo en los tres casos; lo que cambia la respuesta es cuánto cuesta cada error, y eso no lo dicen los datos: lo decide quien responde por el sistema, y debe poder explicarlo a quienes resultan afectados.</p>
+                        </div>
+                    }>
+                    El modelo de alerta de la pregunta de los 1000 pacientes (50 de ellos graves) se evalúa con tres umbrales: con <strong>0,5</strong>{' '}
+                    deja 20 falsos negativos y da 10 falsas alarmas; con <strong>0,3</strong>, 8 y 60; con <strong>0,1</strong>, 2 y 250.
+                    Se pide: (a) la sensibilidad y la precisión con cada umbral; (b) el umbral de menor costo si un falso negativo
+                    cuesta 50 veces lo que una falsa alarma; (c) lo mismo si cuesta 10 veces; (d) explicar qué cambió entre (b) y (c).
                 </Reto>
 
                 <Quiz titulo="Minicuestionario · Capítulo 5" preguntas={[
                     {
-                        pregunta: 'El paso optimizer.zero_grad() sirve para…',
+                        pregunta: 'Un conjunto tiene 20 fotos de cada una de 50 fincas. Se parte al azar por foto (80/20) y la exactitud de prueba es 96 %; con fincas nuevas baja a 70 %. ¿Qué cambio en la partición habría revelado el problema?',
                         opciones: [
-                            { texto: 'reiniciar los pesos a valores aleatorios.', correcta: false },
-                            { texto: 'evitar que los gradientes del lote actual se sumen a los acumulados de lotes anteriores.', correcta: true },
-                            { texto: 'liberar la RAM de la GPU.', correcta: false },
+                            { texto: 'Estratificar por clase al partir.', correcta: false, nota: 'estratificar conserva la proporción de clases, pero las fotos de una misma finca seguirían en los dos conjuntos.' },
+                            { texto: 'Usar más pliegues, siempre por foto.', correcta: false, nota: 'con más pliegues por foto, cada finca sigue repartida entre entrenamiento y validación.' },
+                            { texto: 'Partir por finca, no por foto.', correcta: true },
                         ],
-                        justificacion: 'PyTorch acumula gradientes; sin limpiarlos se corrompe la dirección del descenso.'
+                        justificacion: <>Las fotos de una misma finca dependen entre sí. Si la finca aparece en entrenamiento y en prueba, el modelo puede apoyarse en rasgos propios de cada finca y el 96 % no anticipa lo que pasará en fincas nuevas. La partición por grupos permite detectarlo <Cita k="sklearn_guide" p="§3.1, v. 1.9.1" />.</>
                     },
                     {
-                        pregunta: <>El <em>dropout</em> combate el sobreajuste porque…</>,
+                        pregunta: 'Una red con BatchNorm y dropout se usa para predecir sin llamar antes a modelo.eval(). ¿Qué cabe esperar?',
                         opciones: [
-                            { texto: 'reduce de forma permanente el número de parámetros de la red.', correcta: false },
-                            { texto: 'también apaga neuronas al predecir, lo que vuelve más prudente cada predicción.', correcta: false },
-                            { texto: 'apaga neuronas al azar al entrenar y rompe la coadaptación, forzando representaciones redundantes.', correcta: true },
+                            { texto: 'Predicciones que varían entre llamadas y con el lote.', correcta: true },
+                            { texto: 'Un error de ejecución: PyTorch exige indicar el modo.', correcta: false, nota: 'PyTorch no exige indicar el modo: el modelo sigue en el que estaba.' },
+                            { texto: 'Las mismas predicciones, pero con más uso de memoria.', correcta: false, nota: 'el uso de memoria depende de torch.no_grad(); el modo cambia el resultado.' },
                         ],
-                        justificacion: <>Al no poder depender de una «neurona estrella», la red aprende rasgos distribuidos y generaliza mejor. Al predecir (modelo.eval()) el <em>dropout</em> se apaga.</>
+                        justificacion: 'En modo de entrenamiento el dropout sigue apagando unidades al azar y BatchNorm normaliza con las estadísticas del lote: la misma entrada puede dar salidas distintas.'
                     },
                     {
-                        pregunta: 'En salud pública con clases desbalanceadas (dengue), usar solo la exactitud es engañoso; conviene optimizar…',
+                        pregunta: 'Tras 200 épocas, la pérdida de entrenamiento es 0,62 y la de validación 0,64; las dos llevan casi planas desde la época 20. ¿Qué conviene probar primero?',
                         opciones: [
-                            { texto: 'la precisión, para no generar falsas alarmas.', correcta: false },
-                            { texto: <>la sensibilidad (<em>recall</em>), para detectar a los enfermos graves.</>, correcta: true },
-                            { texto: 'la pérdida de entrenamiento, hasta llevarla a cero.', correcta: false },
+                            { texto: 'Subir λ o la probabilidad de dropout.', correcta: false, nota: 'más regularización reduce todavía más la capacidad efectiva: agrava el subajuste.' },
+                            { texto: 'Aumentar la capacidad del modelo.', correcta: true },
+                            { texto: 'Aplicar parada temprana con poca paciencia.', correcta: false, nota: 'la parada temprana sirve cuando la validación repunta; aquí ninguna de las dos curvas mejora.' },
                         ],
-                        justificacion: 'Una sensibilidad alta minimiza los falsos negativos, que en salud pueden ser fatales; la precisión importa, pero aquí el error más costoso es el caso grave sin alerta.'
+                        justificacion: <>Los dos errores son altos y la brecha entre ellos es pequeña: el modelo puede ser demasiado simple <Cita k="zhang2023dive" p="§3.6.2" />. Es subajuste, y lo que corresponde es más capacidad (o menos regularización), no más freno.</>
                     },
                     {
-                        pregunta: 'La diferencia entre un parámetro y un hiperparámetro es que…',
+                        pregunta: '¿Cuál de estos es un hiperparámetro?',
                         opciones: [
-                            { texto: 'el parámetro lo fija el ingeniero y el hiperparámetro lo aprende el modelo durante el entrenamiento.', correcta: false },
-                            { texto: 'el hiperparámetro se aprende con retropropagación, igual que los pesos.', correcta: false },
-                            { texto: 'el parámetro lo aprende el modelo (pesos); el hiperparámetro lo fija el ingeniero antes de entrenar (tasa de aprendizaje, λ).', correcta: true },
+                            { texto: 'Los sesgos de la capa de salida.', correcta: false, nota: 'los sesgos se aprenden con el descenso del gradiente: son parámetros.' },
+                            { texto: 'Los coeficientes γ y β de BatchNorm.', correcta: false, nota: 'γ y β se aprenden con los demás parámetros de la red.' },
+                            { texto: 'La probabilidad p del dropout.', correcta: true },
                         ],
-                        justificacion: <>Los pesos se optimizan automáticamente; los hiperparámetros se buscan con <em>Grid/Random Search</em>.</>
+                        justificacion: 'La probabilidad del dropout se fija antes de entrenar y se elige comparando en validación. Los pesos, los sesgos y los γ y β de BatchNorm los ajusta el entrenamiento.'
                     },
                     {
-                        pregunta: <>Entre los principios que recomienda el Marco ético para la IA en Colombia <Cita k="guio2021marco" /> se encuentran…</>,
+                        pregunta: 'Dos grupos tienen distinta prevalencia de la condición que se predice. Se exige que el modelo tenga, en los dos, el mismo valor predictivo positivo (la precisión) y las mismas tasas de falsos positivos y de falsos negativos. ¿Es posible?',
                         opciones: [
-                            { texto: 'la certificación obligatoria de cada modelo ante una autoridad antes de desplegarlo.', correcta: false },
-                            { texto: 'la transparencia y la explicabilidad de las decisiones algorítmicas.', correcta: true },
-                            { texto: 'priorizar la exactitud global por encima de cualquier otra métrica.', correcta: false },
+                            { texto: 'No: con prevalencias distintas son incompatibles.', correcta: true },
+                            { texto: 'Sí, si se usa un umbral distinto por grupo.', correcta: false, nota: 'umbrales distintos permiten igualar un criterio, no todos a la vez.' },
+                            { texto: 'Sí, si se entrena con muchos más datos.', correcta: false, nota: 'la incompatibilidad es aritmética: no depende de la cantidad de datos.' },
                         ],
-                        justificacion: 'El Marco es un instrumento orientador, no vinculante: recomienda principios como la transparencia y la explicabilidad, porque las decisiones que afectan derechos fundamentales no deberían ser cajas negras.'
+                        justificacion: <>Cuando la prevalencia difiere entre grupos, un instrumento con igual valor predictivo positivo en los grupos no puede tener iguales, a la vez, la tasa de falsos positivos y la de falsos negativos <Cita k="chouldechova2017fair" p="§2.3" />. Hay que elegir qué criterio se prioriza y justificarlo.</>
                     },
                     {
-                        pregunta: 'En costo total = L(ŷ, y) + λ·Ω(w), si se sube λ hasta un valor muy grande…',
+                        pregunta: 'En el Auditor de Equidad se baja el umbral de decisión. ¿Qué se observa?',
                         opciones: [
-                            { texto: 'los pesos crecen sin control y la red sobreajusta todavía más.', correcta: false },
-                            { texto: 'λ no afecta el entrenamiento, solo la inferencia.', correcta: false },
-                            { texto: 'desaparece la necesidad de un conjunto de validación.', correcta: false },
-                            { texto: 'la simplicidad domina: la red apenas ajusta los datos y puede caer en subajuste.', correcta: true },
+                            { texto: 'Menos falsos negativos y menos falsas alarmas.', correcta: false, nota: 'las dos cosas no mejoran a la vez moviendo el umbral.' },
+                            { texto: 'Menos falsos negativos y más falsas alarmas.', correcta: true },
+                            { texto: 'Más falsos negativos y menos falsas alarmas.', correcta: false, nota: 'eso ocurre al subir el umbral, no al bajarlo.' },
                         ],
-                        justificacion: 'λ es la perilla del equilibrio: con λ=0 hay riesgo de sobreajuste; con λ muy grande, el término λ·Ω(w) prioriza pesos pequeños sobre ajustar los datos y aparece el subajuste.'
-                    },
-                    {
-                        pregunta: 'Para evitar la fuga de datos al escalar las variables, lo correcto es…',
-                        opciones: [
-                            { texto: 'usar la media y la desviación de todo el conjunto de datos antes de partirlo en entrenamiento, validación y prueba.', correcta: false },
-                            { texto: 'escalar cada conjunto (entrenamiento, validación, prueba) con sus propias estadísticas por separado.', correcta: false },
-                            { texto: 'no escalar nunca las variables, para no contaminar los datos.', correcta: false },
-                            { texto: 'ajustar el escalado solo con el conjunto de entrenamiento y aplicar esas mismas estadísticas a validación y prueba.', correcta: true },
-                        ],
-                        justificacion: 'Regla de oro: toda transformación se ajusta solo con el conjunto de entrenamiento y se aplica igual a validación y prueba. Usar estadísticas de todo el conjunto filtra información del de prueba; escalar cada conjunto por separado le aplica transformaciones distintas y también distorsiona la evaluación.'
-                    },
-                    {
-                        pregunta: 'En el Auditor de Equidad, al mover el umbral para cerrar la brecha de falsos negativos de un subgrupo se observa que…',
-                        opciones: [
-                            { texto: 'suele empeorar otra métrica (las falsas alarmas, o la brecha del otro grupo): la equidad implica elegir, con costos.', correcta: true },
-                            { texto: 'se elimina por completo todo el sesgo, sin efectos secundarios.', correcta: false },
-                            { texto: 'queda demostrado que las distintas definiciones de justicia son siempre equivalentes.', correcta: false },
-                            { texto: 'el ajuste es innecesario si la exactitud global ya es alta.', correcta: false },
-                        ],
-                        justificacion: 'Distintas definiciones de justicia pueden ser matemáticamente incompatibles: cerrar la brecha de un grupo suele tener un precio en el otro o en las falsas alarmas. La equidad es una decisión con costos, no un ajuste gratuito.'
+                        justificacion: 'Bajar el umbral declara más positivos en los dos grupos: se escapan menos casos y hay más falsas alarmas. La brecha entre A y B puede reducirse, e incluso anularse, pero a ese costo.'
                     },
                 ]} />
 
-                <Box type="tip" label="Síntesis del Capítulo 5">
-                    El entrenamiento se reduce a un <strong>bucle de cinco pasos</strong> (pasada hacia adelante, pérdida, zero_grad, backward, step).
-                    Para que el modelo aprenda en vez de memorizar, se <strong>regulariza</strong> (L1/L2, <em>dropout</em>) y se
-                    <strong> estabiliza</strong> (BatchNorm), sin olvidar alternar <span className="inline-code">model.train()</span> y{' '}
-                    <span className="inline-code">model.eval()</span>; para evaluarlo con honestidad, se leen las <strong>curvas de
-                    aprendizaje</strong>, se aplica la parada temprana, se valida con <strong>K-Fold</strong> y se mira más allá de la
-                    exactitud con la <strong>matriz de confusión</strong>. En aplicaciones críticas, además, la <strong>ética</strong>{' '}
-                    obliga a priorizar la sensibilidad y a garantizar transparencia. Con esto se cierra el contenido del Módulo 1; la
-                    siguiente sección consolida la evaluación integradora, el glosario y los recursos.
+                <Box type="tip" label="Puntos clave del Capítulo 5">
+                    <ul>
+                        <li>El <strong>bucle de entrenamiento</strong> ensambla los capítulos previos: hacia adelante, pérdida, <code>zero_grad</code>, <code>backward</code>, <code>step</code>.</li>
+                        <li>Hay <strong>sobreajuste</strong> cuando la brecha entre entrenamiento y prueba es grande, y <strong>subajuste</strong> cuando ni el error de entrenamiento es bajo. Lo gobierna la capacidad.</li>
+                        <li>La <strong>regularización</strong> (L2, L1, <em>dropout</em>, parada temprana) busca reducir el error de generalización, no el de entrenamiento.</li>
+                        <li>La <strong>normalización por lotes</strong> usa las estadísticas del lote al entrenar y estimaciones guardadas al predecir: <code>train()</code> y <code>eval()</code> importan.</li>
+                        <li><strong>Primero se parte y después se preprocesa.</strong> El conjunto de prueba no interviene en ninguna decisión. La fuga y el cambio de distribución son problemas distintos.</li>
+                        <li>Con clases desbalanceadas, la <strong>exactitud</strong> engaña: se miran precisión y sensibilidad, y el umbral se elige según el costo de cada error.</li>
+                        <li>Las métricas se calculan <strong>por subgrupo</strong>. Reducir una brecha tiene costos, y los criterios de equidad no siempre pueden cumplirse a la vez.</li>
+                    </ul>
                 </Box>
 
-                <Referencias claves={[
-                    'paszke2019pytorch', 'geman1992neural', 'krogh1992simple', 'loshchilov2019decoupled', 'tibshirani1996regression',
-                    'zou2005regularization', 'hinton2012improving', 'srivastava2014dropout', 'ioffe2015batch', 'santurkar2018how',
-                    'prechelt1998early', 'goodfellow2016deep', 'kaufman2012leakage', 'stone1974cross', 'bergstra2012random',
-                    'fawcett2006introduction', 'davis2006relationship', 'saito2015precision', 'elkan2001foundations', 'guio2021marco', 'conpes2025ia',
-                    'barocas2023fairness', 'rajkomar2018ensuring', 'hardt2016equality', 'chouldechova2017fair', 'kleinberg2017inherent',
-                    'morenotorres2012unifying', 'quinonerocandela2009dataset',
-                ]} />
+                <Referencias claves={['goodfellow2016deep', 'zhang2023dive', 'pytorch_nn', 'pytorch_optim', 'sklearn_guide', 'hinton2012improving', 'ioffe2015batch', 'santurkar2018how', 'loshchilov2019decoupled', 'bergstra2012random', 'saito2015precision', 'barocas2023fairness', 'hardt2016equality', 'chouldechova2017fair', 'rajkomar2018ensuring', 'guio2021marco', 'conpes2025ia', 'constitucion1991']} />
+                <Referencias titulo="Para profundizar" claves={['srivastava2014dropout', 'kleinberg2017inherent', 'geman1992neural', 'tibshirani1996regression', 'zou2005regularization', 'prechelt1998early', 'kaufman2012leakage', 'stone1974cross', 'fawcett2006introduction', 'davis2006relationship', 'morenotorres2012unifying', 'quinonerocandela2009dataset']} />
             </div>
         );
 
@@ -6157,8 +6244,8 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
         const conCursivas = (s) => typeof s === 'string' ? s.split(/\*([^*]+)\*/).map((p, i) => i % 2 ? <em key={i}>{p}</em> : p) : s;
         const GLOSARIO = [
             ['Adam', 'Optimizador que combina el *momentum* (primer momento del gradiente) con un paso adaptativo por parámetro (segundo momento), con corrección de sesgo. Su variante AdamW desacopla el decaimiento de pesos.'],
-            ['Atributo protegido', 'Característica (sexo, etnia, edad, origen…) sobre la que es injusto o ilegal discriminar. Quitarla del modelo no basta: otras variables pueden actuar como sustitutas (*proxy*).'],
-            ['AUC (área bajo la curva ROC)', 'Resume la curva ROC en un número entre 0,5 (azar) y 1 (clasificador perfecto). No depende del umbral; con clases muy desbalanceadas conviene complementarla con la curva precisión–sensibilidad.'],
+            ['Atributo sensible (o protegido)', 'Característica (sexo, etnia, origen…) respecto de la cual no se debe discriminar. Quitarla del modelo no basta: otras variables pueden actuar como sustitutas (*proxy*).'],
+            ['AUC (área bajo la curva ROC)', 'Resume la curva ROC en un número: 0,5 para un clasificador al azar y 1 para uno perfecto. Con clases muy desbalanceadas conviene mirar también la curva precisión–sensibilidad.'],
             ['Autograd', 'Diferenciación automática de PyTorch: registra las operaciones de los tensores con requires_grad=True y, al llamar backward(), calcula todos los gradientes con la regla de la cadena.'],
             ['Cambio de distribución (*dataset shift*)', 'Diferencia entre la población con la que se entrenó y validó el modelo y aquella donde se usa. Se corrige validando y recogiendo datos de la población de destino, no con más regularización.'],
             ['Capa oculta', 'Capas entre la entrada y la salida que extraen características y aprenden representaciones abstractas.'],
@@ -6178,21 +6265,21 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
             ['*Grid* / *Random Search*', 'Métodos para probar combinaciones de hiperparámetros, en rejilla o al azar, y quedarse con la mejor según la validación.'],
             ['Hiperparámetro', 'Configuración externa (p. ej., la tasa de aprendizaje o λ) que se fija antes de entrenar.'],
             ['Igualdad de oportunidad', 'Criterio de equidad: la sensibilidad (acierto en los casos positivos) debe ser parecida entre subgrupos. La paridad demográfica, que exige la misma tasa de decisiones positivas, puede ser incompatible con ella.'],
-            ['Impacto dispar', 'Perjuicio desproporcionado de una decisión sobre un grupo, aunque el atributo protegido no se use de forma explícita; se mide comparando tasas de selección entre subgrupos.'],
+            ['Impacto dispar', 'Efecto desproporcionado de una práctica sobre un grupo protegido, aunque no sea intencional (doctrina del derecho antidiscriminación de Estados Unidos). También se usa como otro nombre de la paridad demográfica.'],
             ['K-Fold (validación cruzada)', 'Divide los datos en K partes y rota el pliegue de validación, de modo que cada ejemplo valida una vez; da una estimación más estable y menos dependiente de un único corte.'],
             ['L1 (Lasso)', 'Regularización que lleva a cero los pesos irrelevantes (modelos dispersos).'],
-            ['L2 (Ridge)', 'Regularización que penaliza el cuadrado de los pesos y los encoge sin anularlos; también se llama decaimiento de pesos (weight_decay).'],
+            ['L2 (decaimiento de pesos)', 'Regularización que penaliza el cuadrado de los pesos: los encoge en cada paso sin volverlos cero. En PyTorch, weight_decay.'],
             ['Lote (*batch*)', 'Subconjunto de ejemplos (p. ej., 32 o 64) que la red procesa junto antes de cada actualización de pesos.'],
             ['Matriz de confusión', 'Tabla que cruza las clases reales con las predichas (VP, FP, FN, VN); de ella salen la exactitud, la precisión y la sensibilidad.'],
             ['*Momentum*', 'Acumula inercia de los gradientes previos para suavizar el zigzagueo del SGD.'],
             ['MSE (error cuadrático medio)', 'Pérdida de regresión: promedio de los errores al cuadrado. Penaliza con fuerza los errores grandes.'],
             ['Normalización por lotes (BatchNorm)', 'Estandariza las activaciones de cada capa con la media y la varianza del lote (estadísticas acumuladas en inferencia) y luego aplica γ y β aprendibles; estabiliza y acelera el entrenamiento.'],
-            ['Parada temprana (*early stopping*)', 'Detener el entrenamiento en el mínimo del error de validación y conservar esos pesos.'],
+            ['Parada temprana (*early stopping*)', 'Detener el entrenamiento cuando el error de validación lleva varias épocas sin mejorar (la paciencia) y recuperar los pesos guardados en su mínimo.'],
             ['Parámetro', 'Valor interno (peso o sesgo) que el modelo aprende por sí solo.'],
             ['Perceptrón', 'Neurona de Rosenblatt (1958) con activación de escalón y salida binaria; la primera que aprende sus pesos a partir de ejemplos. Solo traza fronteras lineales.'],
             ['Precisión', 'De las predicciones positivas, fracción que lo era de verdad: VP / (VP + FP). No debe confundirse con la exactitud.'],
             ['Regla de la cadena', 'La derivada de una composición de funciones es el producto de las derivadas locales; es el fundamento de la retropropagación.'],
-            ['Regularización', 'Técnicas que previenen el sobreajuste penalizando la complejidad del modelo.'],
+            ['Regularización', 'Cualquier modificación del aprendizaje que busca reducir el error de generalización, no el de entrenamiento: L2, L1, *dropout*, parada temprana.'],
             ['ReLU', 'Activación f(x) = máx(0, x); eficiente y mitiga el desvanecimiento del gradiente.'],
             ['Retropropagación (*backpropagation*)', 'Calcula el gradiente del error respecto a cada peso, distribuyendo la «responsabilidad» desde la salida hacia atrás con la regla de la cadena.'],
             ['Sensibilidad (*recall*)', 'De los casos positivos reales, fracción que el modelo detecta: VP / (VP + FN). Bajar el umbral de decisión la aumenta a costa de la precisión.'],
@@ -6239,10 +6326,10 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                         <thead><tr><th>Código</th><th>Acción</th></tr></thead>
                         <tbody>
                             <tr><td>1. <span className="inline-code">optimizer.zero_grad()</span></td><td>(H) Ejecuta la predicción inicial (pasada hacia adelante).</td></tr>
-                            <tr><td>2. <span className="inline-code">loss.backward()</span></td><td>(J) Modifica los pesos restando una fracción del gradiente.</td></tr>
+                            <tr><td>2. <span className="inline-code">loss.backward()</span></td><td>(J) Actualiza los parámetros con los gradientes ya calculados.</td></tr>
                             <tr><td>3. <span className="inline-code">model(batch_x)</span></td><td>(L) Apaga los valores negativos (no linealidad).</td></tr>
-                            <tr><td>4. <span className="inline-code">nn.ReLU()</span></td><td>(I) Borra el historial de «culpas» anteriores.</td></tr>
-                            <tr><td>5. <span className="inline-code">optimizer.step()</span></td><td>(K) Calcula la derivada del error respecto a cada peso.</td></tr>
+                            <tr><td>4. <span className="inline-code">nn.ReLU()</span></td><td>(I) Pone en cero los gradientes guardados.</td></tr>
+                            <tr><td>5. <span className="inline-code">optimizer.step()</span></td><td>(K) Calcula el gradiente de la pérdida respecto de cada parámetro.</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -6291,7 +6378,7 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                     {
                         pregunta: 'En un tamizaje de dengue con 1.000 pacientes (60 graves), el modelo emite 50 alertas de «grave», y 40 de ellas son correctas. ¿Qué afirmación es correcta?',
                         opciones: [
-                            { texto: 'La exactitud es 97 %, la precisión 80 % y la sensibilidad cerca del 67 %: se escapan 20 casos graves.', correcta: true },
+                            { texto: 'La sensibilidad es cerca del 67 %: se escapan 20 de los 60 casos graves.', correcta: true },
                             { texto: 'La precisión es 97 %, porque el modelo acierta en 970 de los 1.000 pacientes.', correcta: false },
                             { texto: 'La sensibilidad es 80 %, porque 40 de las 50 alertas emitidas son correctas.', correcta: false },
                             { texto: 'La exactitud es 80 % y la sensibilidad 97 %: el modelo casi no deja casos sin alerta.', correcta: false },
@@ -6321,13 +6408,13 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                             { texto: 'Cambio de distribución: los pacientes de urgencias provienen de otra ciudad.', correcta: false },
                             { texto: 'Fuga de datos: la variable es consecuencia del desenlace y no existe al momento de predecir.', correcta: true },
                         ],
-                        justificacion: 'Los días de hospitalización solo se conocen después de saber si el caso fue grave: es información del futuro filtrada al entrenamiento. El síntoma es el clásico «excelente en validación, fracaso en producción».'
+                        justificacion: 'Los días de hospitalización solo se conocen después de saber si el caso fue grave: es información que no estará disponible en el momento de predecir. Es una fuga de datos: la evaluación nunca midió el desempeño real.'
                     },
                     {
-                        pregunta: 'Un modelo validado con datos de Medellín (98 % de exactitud en validación) cae a 55 % al usarse en Cúcuta. ¿Qué diagnóstico y qué remedio corresponden?',
+                        pregunta: 'Un modelo entrenado con datos de Medellín, con la partición y el preprocesamiento bien hechos, logra 98 % de exactitud en prueba y cae a 55 % al usarse en Cúcuta. ¿Qué diagnóstico y qué remedio corresponden?',
                         opciones: [
                             { texto: <>Sobreajuste: basta con subir λ o el <em>dropout</em> y reentrenar con los mismos datos de Medellín.</>, correcta: false },
-                            { texto: <>Cambio de distribución (<em>dataset shift</em>): validar con datos de Cúcuta y recoger datos representativos de esa población.</>, correcta: true },
+                            { texto: 'Cambio de distribución: validar y reentrenar con datos de Cúcuta.', correcta: true },
                             { texto: 'Subajuste: conviene añadir capas ocultas y entrenar durante más épocas.', correcta: false },
                             { texto: 'Fuga de datos: hay que repetir el escalado usando solo el conjunto de entrenamiento.', correcta: false },
                         ],
@@ -6338,10 +6425,10 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                         opciones: [
                             { texto: 'Privacidad de los datos.', correcta: false },
                             { texto: 'Seguridad de la información.', correcta: false },
-                            { texto: 'Transparencia y explicabilidad.', correcta: true },
-                            { texto: 'No maleficencia.', correcta: false },
+                            { texto: 'Transparencia y explicación.', correcta: true },
+                            { texto: 'Beneficio social.', correcta: false },
                         ],
-                        justificacion: <>La alerta afecta derechos de la familia y nadie puede explicar en qué se basó: es una «caja negra». El Marco ético para la IA en Colombia <Cita k="guio2021marco" /> recomienda la transparencia y la explicabilidad, sobre todo cuando la decisión afecta a comunidades vulnerables.</>
+                        justificacion: <>La alerta afecta derechos de la familia y nadie puede explicar en qué se basó: es una «caja negra». El principio de transparencia y explicación del Marco ético pide brindar información significativa y comprensible a quienes pueden verse afectados por las decisiones de un sistema <Cita k="guio2021marco" p="p. 23" />.</>
                     },
                 ]} />
 
