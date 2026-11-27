@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <!-- Tailwind CSS (utilidades) -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 
     <!-- Font Awesome (iconografía de apoyo) -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
@@ -61,8 +61,9 @@
             font-family: 'Montserrat', sans-serif;
             background-color: #F8FAFC;
             color: #1E293B;
-            scroll-behavior: smooth;
         }
+        html { scroll-behavior: smooth; }
+        section[id], #edge { scroll-margin-top: 4.5rem; }   /* las anclas no quedan bajo la barra fija */
         code, pre, .mono { font-family: 'Fira Code', monospace; }
 
         /* Gradientes institucionales USTA */
@@ -95,13 +96,14 @@
             background: #F1F5F9; color: #0F172A; padding: .08rem .42rem;
             border-radius: 5px; font-size: .85em; font-family: 'Fira Code', monospace;
         }
+        .icode { overflow-wrap: anywhere; }   /* nombres largos no ensanchan la página en celular */
         .codeblock {
             background: #0F172A; color: #E2E8F0; border-radius: 12px;
             padding: 1rem 1.1rem; font-family: 'Fira Code', monospace;
             font-size: .82rem; line-height: 1.7; overflow-x: auto;
             white-space: pre; tab-size: 4;
         }
-        .codeblock .cm { color: #64748B; }
+        .codeblock .cm { color: #94A3B8; }   /* 6,96:1 sobre #0F172A */
         .codeblock .kw { color: #F472B6; }
         .codeblock .fn { color: #7DD3FC; }
         .codeblock .st { color: #FDE68A; }
@@ -133,7 +135,7 @@
         }
         .code-copy {
             margin-left: .55rem; background: transparent; border: none; color: #94A3B8;
-            cursor: pointer; font-size: .82rem; line-height: 1; padding: .2rem .35rem;
+            cursor: pointer; font-size: .82rem; line-height: 1; padding: .4rem .5rem;
             border-radius: 7px; transition: color .15s ease, background .15s ease;
         }
         .code-copy:hover { color: #E2E8F0; background: rgba(148,163,184,.16); }
@@ -176,8 +178,11 @@
 
         /* Diagramas en pantallas angostas: cada SVG de escritorio (.svg-d) tiene una variante
            propia de 300 unidades de ancho (.svg-m) con texto legible; se alternan por CSS. */
+        /* Los textos .sr-only (posición absoluta) dentro de las tablas desplazables no deben ensanchar la página. */
+        .overflow-x-auto { position: relative; }
+
         .svg-m { display: none; }
-        @media (max-width: 640px) {
+        @media (max-width: 900px) {
             .svg-d { display: none !important; }
             .svg-m { display: block; width: 100%; height: auto; max-width: 440px; margin: 0 auto; }
         }
@@ -198,26 +203,55 @@
         figure { margin: 0; }
         figcaption { font-size:.8rem; color:#64748B; margin-top:.5rem; text-align:center; }
 
-        /* Impresión / PDF */
+        /* Regiones desplazables enfocables con el teclado */
+        [role="region"][tabindex="0"]:focus-visible { outline: 3px solid #FDB913; outline-offset: 2px; }
+
+        /* Enlaces dentro del texto: subrayados (el Preflight de Tailwind quita el subrayado) */
+        main p a:not([class]), main li a:not([class]), main td a:not([class]) {
+            text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1px;
+        }
+
+        /* Preferencias del usuario */
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            .js .reveal.in { animation: none; }
+            .card:hover { transform: none; }
+        }
+        @media (forced-colors: active) {
+            .usta-gradient-text { background: none; -webkit-text-fill-color: CanvasText; color: CanvasText; }
+        }
+
+        /* Impresión / PDF: la rúbrica completa (5 columnas), el código sin recortes y las URL visibles */
         @media print {
             body { background: #fff; }
             .no-print { display: none !important; }
-            .card { box-shadow: none; border: 1px solid #e5e7eb; break-inside: avoid; }
-            section { break-inside: avoid-page; }
+            .card { box-shadow: none; border: 1px solid #e5e7eb; }
+            .card, .callout, figure, tr { break-inside: avoid; }
+            section { break-inside: auto; }
+            .js .reveal { opacity: 1 !important; transform: none !important; animation: none !important; }
+            .overflow-x-auto { overflow: visible !important; }
+            .tbl { min-width: 0 !important; width: 100% !important; table-layout: fixed; font-size: 8.5pt; }
+            .tbl th, .tbl td { padding: .25rem .3rem; overflow-wrap: anywhere; }
+            thead { display: table-header-group; }
+            .tbl thead tr, .usta-header, .code-window, .codeblock { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .codeblock { white-space: pre-wrap !important; overflow: visible !important; font-size: 7.5pt; }
+            .svg-m { display: none !important; } .svg-d { display: block !important; }
+            a { color: #1E293B; text-decoration: underline; }
+            a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; overflow-wrap: anywhere; color: #475569; }
+            .lg\:sticky { position: static !important; }
             .tab-panel[hidden] { display: block !important; }
-            .js .reveal { opacity: 1 !important; transform: none !important; }
-            a { color: #1E293B; text-decoration: none; }
         }
     </style>
 </head>
 
 <body>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:text-primary focus:px-4 focus:py-2 focus:rounded-lg focus:font-semibold">Saltar al contenido</a>
 
     <!-- ====================== ENCABEZADO ====================== -->
     <header class="usta-header text-white">
         <div class="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14">
             <div class="flex items-center gap-3 mb-4">
-                <span class="usta-gradient p-2.5 rounded-xl shadow-lg"><i class="fas fa-satellite-dish text-lg"></i></span>
+                <span class="usta-gradient p-2.5 rounded-xl shadow-lg"><i aria-hidden="true" class="fas fa-satellite-dish text-lg"></i></span>
                 <span class="text-[11px] md:text-xs uppercase tracking-[0.25em] text-gold font-bold">Universidad Santo Tomás · Maestría en Ciencia de Datos</span>
             </div>
             <p class="text-secondary font-semibold text-sm md:text-base mb-1">Profundización I: Redes Neuronales — Deep Learning · EA-N-F-004</p>
@@ -227,56 +261,56 @@
             </h1>
             <p class="text-lg md:text-2xl font-light text-white/90 mt-3">Módulo 2 · Arquitecturas de Redes Neuronales Especializadas (CNN · RNN · Fusión)</p>
             <div class="flex flex-wrap gap-2 mt-6 text-xs md:text-sm">
-                <span class="bg-white/15 rounded-full px-3 py-1"><i class="fas fa-weight-hanging mr-1.5 text-gold"></i>Peso evaluativo 30 % (15 % + 15 %)</span>
-                <span class="bg-white/15 rounded-full px-3 py-1"><i class="fas fa-clock mr-1.5 text-gold"></i>46 horas</span>
-                <span class="bg-white/15 rounded-full px-3 py-1"><i class="fas fa-user mr-1.5 text-gold"></i>Individual</span>
-                <span class="bg-white/15 rounded-full px-3 py-1"><i class="fas fa-layer-group mr-1.5 text-gold"></i>Fase 2 de 3</span>
+                <span class="bg-white/15 rounded-full px-3 py-1"><i aria-hidden="true" class="fas fa-weight-hanging mr-1.5 text-gold"></i>Peso evaluativo 30 % (15 % + 15 %)</span>
+                <span class="bg-white/15 rounded-full px-3 py-1"><i aria-hidden="true" class="fas fa-clock mr-1.5 text-gold"></i>46 horas</span>
+                <span class="bg-white/15 rounded-full px-3 py-1"><i aria-hidden="true" class="fas fa-user mr-1.5 text-gold"></i>Individual</span>
+                <span class="bg-white/15 rounded-full px-3 py-1"><i aria-hidden="true" class="fas fa-layer-group mr-1.5 text-gold"></i>Fase 2 de 3</span>
             </div>
         </div>
     </header>
 
     <!-- ====================== NAVEGACIÓN STICKY ====================== -->
-    <nav class="navbar sticky top-0 z-40 border-b border-slate-200 no-print">
+    <nav aria-label="Secciones de la actividad" class="navbar sticky top-0 z-40 border-b border-slate-200 no-print">
         <div class="max-w-6xl mx-auto px-4 flex items-stretch">
             <div class="flex gap-1 md:gap-3 overflow-x-auto text-xs md:text-sm font-semibold py-2.5 whitespace-nowrap flex-1 min-w-0">
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#contexto"><i class="fas fa-diagram-project mr-1"></i>Contexto</a>
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#objetivos"><i class="fas fa-bullseye mr-1"></i>Objetivos</a>
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#mapa"><i class="fas fa-sitemap mr-1"></i>Mapa de la fase</a>
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#datos"><i class="fas fa-database mr-1"></i>Datos</a>
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#desarrollo"><i class="fas fa-code-branch mr-1"></i>Desarrollo</a>
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#ia"><i class="fas fa-robot mr-1"></i>Uso de IA</a>
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#entrega"><i class="fas fa-box-open mr-1"></i>Entrega</a>
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#rubrica"><i class="fas fa-table-list mr-1"></i>Rúbrica</a>
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#autoevaluacion"><i class="fas fa-calculator mr-1"></i>Autoevaluación</a>
-            <a class="navlink rounded-lg px-2.5 py-1.5" href="#recursos"><i class="fas fa-book mr-1"></i>Recursos</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#contexto"><i aria-hidden="true" class="fas fa-diagram-project mr-1"></i>Contexto</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#objetivos"><i aria-hidden="true" class="fas fa-bullseye mr-1"></i>Objetivos</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#mapa"><i aria-hidden="true" class="fas fa-sitemap mr-1"></i>Mapa de la fase</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#datos"><i aria-hidden="true" class="fas fa-database mr-1"></i>Datos</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#desarrollo"><i aria-hidden="true" class="fas fa-code-branch mr-1"></i>Desarrollo</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#ia"><i aria-hidden="true" class="fas fa-robot mr-1"></i>Uso de IA</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#entrega"><i aria-hidden="true" class="fas fa-box-open mr-1"></i>Entrega</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#rubrica"><i aria-hidden="true" class="fas fa-table-list mr-1"></i>Rúbrica</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#autoevaluacion"><i aria-hidden="true" class="fas fa-calculator mr-1"></i>Autoevaluación</a>
+            <a class="navlink rounded-lg px-2.5 py-1.5" href="#recursos"><i aria-hidden="true" class="fas fa-book mr-1"></i>Recursos</a>
             </div>
             <div class="flex-none w-14 md:w-24" aria-hidden="true"></div>
         </div>
     </nav>
 
-    <main class="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14 space-y-14">
+    <main id="contenido" tabindex="-1" class="max-w-6xl mx-auto px-5 md:px-8 py-10 md:py-14 space-y-14">
 
         <!-- ====================== CONTEXTO / CONTINUIDAD ====================== -->
         <section id="contexto" class="reveal">
             <div class="callout callout-info">
-                <p class="font-bold text-primary mb-1"><i class="fas fa-link mr-2"></i>Esta actividad continúa un proyecto que ya está en marcha</p>
+                <p class="font-bold text-primary mb-1"><i aria-hidden="true" class="fas fa-link mr-2"></i>Esta actividad continúa un proyecto que ya está en marcha</p>
                 <p class="text-sm leading-relaxed">El <strong>Proyecto Centinela</strong> es un sistema de alerta temprana que el estudiante construye una sola vez y hace crecer a lo largo del curso. En la <strong>Fase 1 (Módulo 1)</strong> se levantó una línea base tabular con un Perceptrón Multicapa (MLP), que <strong>aplanó una de las dos modalidades</strong> en una tabla. En esta <strong>Fase 2 (Módulo 2)</strong>, el mismo problema y el mismo cliente se conservan, y el sistema da dos pasos: (i) <strong>reemplaza ese aplanamiento por la arquitectura especializada nativa</strong> de esa modalidad —convolucional para imagen, recurrente para series de tiempo— y (ii) <strong>incorpora por primera vez la segunda modalidad</strong>, para finalmente <strong>fusionar ambas</strong> en una sola predicción.</p>
             </div>
 
             <div class="grid md:grid-cols-3 gap-4 mt-6">
                 <div class="card p-5">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Fase 1 · Módulo 1</div>
-                    <div class="font-bold text-navy mb-1"><i class="fas fa-table-cells text-primary mr-1.5"></i>Línea base (MLP)</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Fase 1 · Módulo 1</div>
+                    <div class="font-bold text-navy mb-1"><i aria-hidden="true" class="fas fa-table-cells text-primary mr-1.5"></i>Línea base (MLP)</div>
                     <p class="text-sm text-slate-600">Predicción del evento de riesgo a partir de características tabulares. <span class="text-emerald-600 font-semibold">Completada.</span></p>
                 </div>
                 <div class="card p-5 ring-2 ring-secondary">
                     <div class="text-xs font-bold uppercase tracking-wider text-secondary mb-1">Fase 2 · Módulo 2 · <em>aquí</em></div>
-                    <div class="font-bold text-navy mb-1"><i class="fas fa-network-wired text-secondary mr-1.5"></i>Sistema multimodal</div>
+                    <div class="font-bold text-navy mb-1"><i aria-hidden="true" class="fas fa-network-wired text-secondary mr-1.5"></i>Sistema multimodal</div>
                     <p class="text-sm text-slate-600">CNN (imagen) + LSTM/GRU (serie) + <strong>fusión</strong>. La modalidad aplanada estrena arquitectura nativa y entra la segunda modalidad.</p>
                 </div>
                 <div class="card p-5">
-                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Fase 3 · Módulo 3</div>
-                    <div class="font-bold text-navy mb-1"><i class="fas fa-microchip text-primary mr-1.5"></i>Flujo de datos y despliegue</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Fase 3 · Módulo 3</div>
+                    <div class="font-bold text-navy mb-1"><i aria-hidden="true" class="fas fa-microchip text-primary mr-1.5"></i>Flujo de datos y despliegue</div>
                     <p class="text-sm text-slate-600">Industrializa sobre todo la <strong>rama visual</strong> para el despliegue <em>offline</em> (la temporal se sirve por API); GPU, precisión mixta y optimización para borde.</p>
                 </div>
             </div>
@@ -284,7 +318,7 @@
 
         <!-- ====================== OBJETIVOS / COMPETENCIAS ====================== -->
         <section id="objetivos" class="reveal">
-            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i class="fas fa-bullseye text-secondary mr-2"></i>Propósito, competencias y resultados de aprendizaje</h2>
+            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i aria-hidden="true" class="fas fa-bullseye text-secondary mr-2"></i>Propósito, competencias y resultados de aprendizaje</h2>
             <div class="grid md:grid-cols-2 gap-5">
                 <div class="card p-6">
                     <h3 class="font-bold text-primary mb-2">Propósito</h3>
@@ -305,18 +339,18 @@
 
         <!-- ====================== MAPA DE LA FASE ====================== -->
         <section id="mapa" class="reveal">
-            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i class="fas fa-sitemap text-secondary mr-2"></i>Mapa de la Fase 2</h2>
+            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i aria-hidden="true" class="fas fa-sitemap text-secondary mr-2"></i>Mapa de la Fase 2</h2>
             <p class="text-slate-600 mb-6 max-w-3xl">La fase se compone de tres entregables encadenados. Las ramas <strong>A</strong> y <strong>B</strong> pueden desarrollarse en paralelo; la <strong>C</strong> las integra y requiere que ambas existan.</p>
 
             <div class="callout callout-warn mb-6">
-                <p class="text-sm"><i class="fas fa-clipboard-check text-amber-600 mr-2"></i><strong>Ejemplo resuelto — para calibrar el nivel, no para copiar.</strong> El curso publica un <a href="https://colab.research.google.com/github/JotaMao1985/Deep_Learning_Usta/blob/main/notebooks/06-ejemplo-centinela-fase2-tulipanes.ipynb" target="_blank" rel="noopener" style="color:#0E7490;font-weight:600">ejemplo resuelto de las tres ramas</a> sobre un problema distinto al propio —el sistema multimodal del tulipán (Países Bajos): CNN con <em>transfer learning</em> sobre imágenes Sentinel-2, RNN/LSTM/GRU sobre el clima KNMI y una fusión honesta por parcela con ablación—, al nivel <strong>Estratégico</strong> de la rúbrica e incluyendo auditoría de IA, propuesta, bitácora e informe. <strong>Ese escenario queda vetado como entrega</strong>: continúa el ejemplo de la Fase 1 y ya está resuelto públicamente, así que no supera la compuerta de la Propuesta de Datos.</p>
+                <p class="text-sm"><i aria-hidden="true" class="fas fa-clipboard-check text-amber-600 mr-2"></i><strong>Ejemplo resuelto — para calibrar el nivel, no para copiar.</strong> El curso publica un <a href="https://colab.research.google.com/github/JotaMao1985/Deep_Learning_Usta/blob/main/notebooks/06-ejemplo-centinela-fase2-tulipanes.ipynb" target="_blank" rel="noopener" style="color:#0E7490;font-weight:600">ejemplo resuelto de las tres ramas</a> sobre un problema distinto al propio —el sistema multimodal del tulipán (Países Bajos): CNN con <em>transfer learning</em> sobre imágenes Sentinel-2, RNN/LSTM/GRU sobre el clima KNMI y una fusión honesta por parcela con ablación—, al nivel <strong>Estratégico</strong> de la rúbrica e incluyendo auditoría de IA, propuesta, bitácora e informe. <strong>Ese escenario queda vetado como entrega</strong>: continúa el ejemplo de la Fase 1 y ya está resuelto públicamente, así que no supera la compuerta de la Propuesta de Datos.</p>
             </div>
 
             <div class="callout callout-tip mb-6">
-                <p class="text-sm"><i class="fas fa-flask text-emerald-600 mr-2"></i><strong>Andamiaje opcional.</strong> El curso ofrece un <a href="https://colab.research.google.com/github/JotaMao1985/Deep_Learning_Usta/blob/main/notebooks/04-scaffold-centinela-fase2.ipynb" target="_blank" rel="noopener" style="color:#0E7490;font-weight:600">notebook de andamiaje de la Fase 2</a> (PyTorch —recomendado— o Keras 3) con la estructura de las tres ramas y las funciones de graficación ya resueltas; <strong>no contiene la solución</strong>.</p>
+                <p class="text-sm"><i aria-hidden="true" class="fas fa-flask text-emerald-600 mr-2"></i><strong>Andamiaje opcional.</strong> El curso ofrece un <a href="https://colab.research.google.com/github/JotaMao1985/Deep_Learning_Usta/blob/main/notebooks/04-scaffold-centinela-fase2.ipynb" target="_blank" rel="noopener" style="color:#0E7490;font-weight:600">notebook de andamiaje de la Fase 2</a> (PyTorch —recomendado— o Keras 3) con la estructura de las tres ramas y las funciones de graficación ya resueltas; <strong>no contiene la solución</strong>.</p>
             </div>
 
-            <figure class="card p-6 overflow-x-auto">
+            <figure class="card p-6 overflow-x-auto" tabindex="0" role="region" aria-label="Figura desplazable horizontalmente">
                 <svg viewBox="0 0 900 320" width="100%" class="svg-d" role="img" aria-labelledby="mapaTitle mapaDesc" style="min-width:680px">
                     <title id="mapaTitle">Arquitectura multimodal del sistema Centinela</title>
                     <desc id="mapaDesc">Una rama de imagen procesada por una red convolucional y una rama de serie temporal procesada por una red recurrente convergen en una capa de fusión que produce la predicción de riesgo.</desc>
@@ -426,39 +460,39 @@
 
         <!-- ====================== DATOS ====================== -->
         <section id="datos" class="reveal">
-            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i class="fas fa-database text-secondary mr-2"></i>Política de datos</h2>
+            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i aria-hidden="true" class="fas fa-database text-secondary mr-2"></i>Política de datos</h2>
             <div class="grid md:grid-cols-3 gap-4">
                 <div class="card p-5">
-                    <div class="text-primary text-2xl mb-2"><i class="fas fa-earth-americas"></i></div>
+                    <div class="text-primary text-2xl mb-2"><i aria-hidden="true" class="fas fa-earth-americas"></i></div>
                     <h3 class="font-bold text-navy mb-1">Libre elección, fuentes reales</h3>
                     <p class="text-sm text-slate-600">El estudiante conserva el problema y las fuentes definidas en la <strong>Propuesta de Datos</strong> de la Fase 1, ahora en su versión cruda: imágenes y serie completa. Se permiten fuentes <strong>no necesariamente colombianas</strong>.</p>
                 </div>
                 <div class="card p-5">
-                    <div class="text-secondary text-2xl mb-2"><i class="fas fa-images"></i></div>
+                    <div class="text-secondary text-2xl mb-2"><i aria-hidden="true" class="fas fa-images"></i></div>
                     <h3 class="font-bold text-navy mb-1">Requisito por rama</h3>
                     <p class="text-sm text-slate-600"><strong>Imagen:</strong> mínimo 500 imágenes en al menos 3 categorías. <strong>Serie:</strong> mínimo 1.000 observaciones secuenciales. Si una rama no aplica al problema elegido, se acuerda una alternativa con el docente.</p>
                 </div>
                 <div class="card p-5">
-                    <div class="text-red-600 text-2xl mb-2"><i class="fas fa-ban"></i></div>
+                    <div class="text-red-600 text-2xl mb-2"><i aria-hidden="true" class="fas fa-ban"></i></div>
                     <h3 class="font-bold text-navy mb-1">Prohibido Kaggle</h3>
                     <p class="text-sm text-slate-600">Quedan vetados los <em>datasets</em> y competencias de Kaggle y sus <em>mirrors</em>: son retos ya resueltos y con datos demasiado limpios. El detalle de fuentes válidas está en el Catálogo de Fuentes de Datos del curso.</p>
                 </div>
             </div>
             <div class="callout callout-warn mt-5">
-                <p class="text-sm"><i class="fas fa-triangle-exclamation text-amber-500 mr-2"></i>El escenario de referencia <strong>«Centinela del Café»</strong> combina imágenes de hoja (RoCoLe, rama A) con la serie climática del municipio (NASA POWER / IDEAM, rama B), donde la temperatura, la humedad y la lluvia condicionan el brote de roya. Sirve de ejemplo; el problema propio del estudiante se rige por la misma lógica multimodal.</p>
-                <p class="text-sm mt-2"><i class="fas fa-circle-exclamation text-amber-600 mr-2"></i><strong>Honestidad sobre la alineación.</strong> En este escenario, RoCoLe <strong>trae la fecha de toma en el EXIF de cada foto, pero no GPS</strong>, y todas las fotos son de un mismo sitio (Calceta, Ecuador), tomadas en pocos días: la clave (sitio, día de toma) es real, pero el clima <strong>casi no varía</strong> entre las fotos y en la práctica se comporta como una alineación <strong>agregada</strong>. Emparejar cada hoja con el clima de otro lugar o de fechas que no son las de su toma, o adjuntar una <em>feature</em> climática <strong>constante</strong> a todas las muestras, es <strong>fuga de datos</strong> (<em>leakage</em>). Esa alineación es <strong>aceptable si se declara con sus limitaciones</strong>; el detalle se trabaja en la rama C.</p>
+                <p class="text-sm"><i aria-hidden="true" class="fas fa-triangle-exclamation text-amber-500 mr-2"></i>El escenario de referencia <strong>«Centinela del Café»</strong> combina imágenes de hoja (RoCoLe, rama A) con la serie climática del municipio (NASA POWER / IDEAM, rama B), donde la temperatura, la humedad y la lluvia condicionan el brote de roya. Sirve de ejemplo; el problema propio del estudiante se rige por la misma lógica multimodal.</p>
+                <p class="text-sm mt-2"><i aria-hidden="true" class="fas fa-circle-exclamation text-amber-600 mr-2"></i><strong>Honestidad sobre la alineación.</strong> En este escenario, RoCoLe <strong>trae la fecha de toma en el EXIF de cada foto, pero no GPS</strong>, y todas las fotos son de un mismo sitio (Calceta, Ecuador), tomadas en pocos días: la clave (sitio, día de toma) es real, pero el clima <strong>casi no varía</strong> entre las fotos y en la práctica se comporta como una alineación <strong>agregada</strong>. Emparejar cada hoja con el clima de otro lugar o de fechas que no son las de su toma, o adjuntar una <em>feature</em> climática <strong>constante</strong> a todas las muestras, es <strong>fuga de datos</strong> (<em>leakage</em>). Esa alineación es <strong>aceptable si se declara con sus limitaciones</strong>; el detalle se trabaja en la rama C.</p>
             </div>
         </section>
 
         <!-- ====================== DESARROLLO (PESTAÑAS) ====================== -->
         <section id="desarrollo" class="reveal">
-            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i class="fas fa-code-branch text-secondary mr-2"></i>Desarrollo de la actividad</h2>
+            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i aria-hidden="true" class="fas fa-code-branch text-secondary mr-2"></i>Desarrollo de la actividad</h2>
 
             <!-- Selector de pestañas -->
             <div class="flex gap-1 border-b border-slate-200 mb-7 text-sm md:text-base font-bold no-print" role="tablist">
-                <button class="tab-btn active px-3 md:px-5 py-3" data-tab="a" role="tab"><i class="fas fa-eye mr-1.5"></i>A · Rama visual (CNN)</button>
-                <button class="tab-btn px-3 md:px-5 py-3" data-tab="b" role="tab"><i class="fas fa-wave-square mr-1.5"></i>B · Rama temporal (RNN)</button>
-                <button class="tab-btn px-3 md:px-5 py-3" data-tab="c" role="tab"><i class="fas fa-object-group mr-1.5"></i>C · Fusión multimodal</button>
+                <button class="tab-btn active px-3 md:px-5 py-3" data-tab="a" role="tab"><i aria-hidden="true" class="fas fa-eye mr-1.5"></i>A · Rama visual (CNN)</button>
+                <button class="tab-btn px-3 md:px-5 py-3" data-tab="b" role="tab"><i aria-hidden="true" class="fas fa-wave-square mr-1.5"></i>B · Rama temporal (RNN)</button>
+                <button class="tab-btn px-3 md:px-5 py-3" data-tab="c" role="tab"><i aria-hidden="true" class="fas fa-object-group mr-1.5"></i>C · Fusión multimodal</button>
             </div>
 
             <!-- ============ PANEL A: CNN ============ -->
@@ -472,7 +506,7 @@
                         <h3 class="font-bold text-primary mb-2">La operación de convolución</h3>
                         <p class="text-sm text-slate-700 mb-3">Un filtro (o <em>kernel</em>) \(K\) se desliza sobre la imagen \(I\); en cada posición calcula un producto punto que mide cuánto se parece la región a ese patrón:</p>
                         <div class="eq mb-3">$$ S(i,j) = (I * K)(i,j) = \sum_{m}\sum_{n} I(i+m,\, j+n)\, K(m,n) $$</div>
-                        <p class="text-xs text-slate-500 mb-3"><i class="fas fa-circle-info text-teal-600 mr-1"></i>Las librerías (PyTorch/Keras) implementan en realidad la <strong>correlación cruzada</strong> (no invierten el <em>kernel</em>); por convención se la llama convolución. La convolución estricta usaría \(I(i-m,\, j-n)\).</p>
+                        <p class="text-xs text-slate-500 mb-3"><i aria-hidden="true" class="fas fa-circle-info text-teal-600 mr-1"></i>Las librerías (PyTorch/Keras) implementan en realidad la <strong>correlación cruzada</strong> (no invierten el <em>kernel</em>); por convención se la llama convolución. La convolución estricta usaría \(I(i-m,\, j-n)\).</p>
                         <p class="text-sm text-slate-700 mb-2">El tamaño del mapa de características de salida depende del tamaño de entrada \(W\), el tamaño del filtro \(K\), el relleno (<em>padding</em>) \(P\) y el paso (<em>stride</em>) \(S\):</p>
                         <div class="eq">$$ O = \left\lfloor \dfrac{W - K + 2P}{S} \right\rfloor + 1 $$</div>
                     </div>
@@ -544,7 +578,7 @@
                 </div>
 
                 <div class="callout callout-tip mb-7">
-                    <p class="text-sm"><i class="fas fa-lightbulb text-emerald-600 mr-2"></i><strong>Por qué un MLP no basta para imágenes.</strong> Conectar cada píxel a cada neurona haría explotar el número de parámetros y perdería la estructura espacial. La convolución la preserva y comparte pesos: ese es el salto conceptual de la Fase 1 a la Fase 2.</p>
+                    <p class="text-sm"><i aria-hidden="true" class="fas fa-lightbulb text-emerald-600 mr-2"></i><strong>Por qué un MLP no basta para imágenes.</strong> Conectar cada píxel a cada neurona haría explotar el número de parámetros y perdería la estructura espacial. La convolución la preserva y comparte pesos: ese es el salto conceptual de la Fase 1 a la Fase 2.</p>
                 </div>
 
                 <h3 class="font-bold text-primary mb-4 text-lg">Pasos de la rama A</h3>
@@ -560,7 +594,7 @@
                         <span class="code-window-dots"><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span></span>
                         <span class="code-window-title">transfer_learning.py</span>
                         <span class="code-window-lang">Python · PyTorch</span>
-                        <button class="code-copy" type="button" aria-label="Copiar código" title="Copiar"><i class="fas fa-copy"></i></button>
+                        <button class="code-copy" type="button" aria-label="Copiar código" title="Copiar"><i aria-hidden="true" class="fas fa-copy"></i></button>
                     </div>
                     <div class="codeblock"><span class="cm"># Transfer Learning — extracción de características (PyTorch)</span>
 <span class="kw">import</span> torch.nn <span class="kw">as</span> nn
@@ -572,11 +606,11 @@ base.fc = nn.<span class="fn">Linear</span>(base.fc.in_features, n_clases)  <spa
                 </div>
 
                 <div class="callout callout-info mt-6">
-                    <p class="text-sm"><i class="fas fa-circle-info text-primary mr-2"></i><strong>La optimización para borde se trabaja en la Fase 3.</strong> La cuantización, la poda y la destilación —orientadas al despliegue <em>offline</em> en dispositivos con recursos limitados— quedan fuera del alcance de esta fase y se abordan en la Fase 3, donde se industrializa principalmente la rama visual.</p>
+                    <p class="text-sm"><i aria-hidden="true" class="fas fa-circle-info text-primary mr-2"></i><strong>La optimización para borde se trabaja en la Fase 3.</strong> La cuantización, la poda y la destilación —orientadas al despliegue <em>offline</em> en dispositivos con recursos limitados— quedan fuera del alcance de esta fase y se abordan en la Fase 3, donde se industrializa principalmente la rama visual.</p>
                 </div>
 
                 <div class="callout callout-warn mt-4">
-                    <p class="text-sm"><i class="fas fa-triangle-exclamation text-amber-500 mr-2"></i><strong>Cómputo en Colab y <em>checkpointing</em>.</strong> La fase exige entregar los <strong>pesos entrenados</strong> (<span class="icode">.pth</span>, el <span class="icode">state_dict</span> de PyTorch; o <span class="icode">.keras</span> / <span class="icode">.weights.h5</span> si se usa Keras 3) y el entrenamiento de la CNN puede <strong>no caber en una sola sesión</strong> de Google Colab por su cuota de uso. Conviene guardar puntos de control (<em>checkpoints</em>) periódicos en Google Drive y reanudar desde ellos.</p>
+                    <p class="text-sm"><i aria-hidden="true" class="fas fa-triangle-exclamation text-amber-500 mr-2"></i><strong>Cómputo en Colab y <em>checkpointing</em>.</strong> La fase exige entregar los <strong>pesos entrenados</strong> (<span class="icode">.pth</span>, el <span class="icode">state_dict</span> de PyTorch; o <span class="icode">.keras</span> / <span class="icode">.weights.h5</span> si se usa Keras 3) y el entrenamiento de la CNN puede <strong>no caber en una sola sesión</strong> de Google Colab por su cuota de uso. Conviene guardar puntos de control (<em>checkpoints</em>) periódicos en Google Drive y reanudar desde ellos.</p>
                 </div>
             </div>
 
@@ -714,7 +748,7 @@ base.fc = nn.<span class="fn">Linear</span>(base.fc.in_features, n_clases)  <spa
                         <span class="code-window-dots"><span class="d-r"></span><span class="d-y"></span><span class="d-g"></span></span>
                         <span class="code-window-title">celdas_recurrentes.py</span>
                         <span class="code-window-lang">Python · PyTorch</span>
-                        <button class="code-copy" type="button" aria-label="Copiar código" title="Copiar"><i class="fas fa-copy"></i></button>
+                        <button class="code-copy" type="button" aria-label="Copiar código" title="Copiar"><i aria-hidden="true" class="fas fa-copy"></i></button>
                     </div>
                     <div class="codeblock"><span class="cm"># Comparativa de celdas recurrentes (PyTorch)</span>
 <span class="kw">import</span> torch.nn <span class="kw">as</span> nn
@@ -804,28 +838,28 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
                 </ol>
 
                 <div class="callout callout-tip mt-6">
-                    <p class="text-sm"><i class="fas fa-flask text-emerald-600 mr-2"></i><strong>Criterio de honestidad.</strong> Si el modelo fusionado no supera a la mejor rama individual, eso también es un hallazgo válido: se documenta y se discute por qué (modalidad redundante, desalineación, datos insuficientes). Un resultado negativo bien analizado vale más que una mejora inventada.</p>
+                    <p class="text-sm"><i aria-hidden="true" class="fas fa-flask text-emerald-600 mr-2"></i><strong>Criterio de honestidad.</strong> Si el modelo fusionado no supera a la mejor rama individual, eso también es un hallazgo válido: se documenta y se discute por qué (modalidad redundante, desalineación, datos insuficientes). Un resultado negativo bien analizado vale más que una mejora inventada.</p>
                 </div>
             </div>
         </section>
 
         <!-- ====================== USO DE IA ====================== -->
         <section id="ia" class="reveal">
-            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i class="fas fa-robot text-secondary mr-2"></i>Uso responsable de la IA (transversal)</h2>
+            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i aria-hidden="true" class="fas fa-robot text-secondary mr-2"></i>Uso responsable de la IA (transversal)</h2>
             <p class="text-slate-600 max-w-3xl mb-6">El uso de IA generativa está permitido y se espera. La integridad no se sostiene prohibiéndola, sino formando el criterio para usarla bien: pedir, verificar, corregir y rendir cuentas. Tres mecanismos atraviesan toda la fase.</p>
             <div class="grid md:grid-cols-3 gap-4">
                 <div class="card p-5">
-                    <div class="text-primary text-2xl mb-2"><i class="fas fa-book-open"></i></div>
+                    <div class="text-primary text-2xl mb-2"><i aria-hidden="true" class="fas fa-book-open"></i></div>
                     <h3 class="font-bold text-navy mb-1">Bitácora de IA</h3>
                     <p class="text-sm text-slate-600">Registro de cada interacción relevante: qué se pidió, qué devolvió la IA y qué se <strong>aceptó, modificó o rechazó</strong>, con su justificación. Las decisiones de rechazo y modificación son las que más valor evidencian.</p>
                 </div>
                 <div class="card p-5">
-                    <div class="text-secondary text-2xl mb-2"><i class="fas fa-comments"></i></div>
+                    <div class="text-secondary text-2xl mb-2"><i aria-hidden="true" class="fas fa-comments"></i></div>
                     <h3 class="font-bold text-navy mb-1">Sustentación oral</h3>
                     <p class="text-sm text-slate-600">Sesión sincrónica breve donde el estudiante defiende sus decisiones de arquitectura, datos y métricas. Verifica autoría y comprensión real más allá del entregable.</p>
                 </div>
                 <div class="card p-5">
-                    <div class="text-teal-600 text-2xl mb-2"><i class="fas fa-bug-slash"></i></div>
+                    <div class="text-teal-600 text-2xl mb-2"><i aria-hidden="true" class="fas fa-bug-slash"></i></div>
                     <h3 class="font-bold text-navy mb-1">Auditoría a la IA</h3>
                     <p class="text-sm text-slate-600">Documentación y corrección de al menos un caso en que la IA falló (p. ej. una capa con dimensiones incompatibles, una métrica mal interpretada o una <em>fuga de datos</em> sugerida).</p>
                 </div>
@@ -834,21 +868,21 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
 
         <!-- ====================== ENTREGA ====================== -->
         <section id="entrega" class="reveal">
-            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i class="fas fa-box-open text-secondary mr-2"></i>Entregables, modalidad y tiempos</h2>
+            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i aria-hidden="true" class="fas fa-box-open text-secondary mr-2"></i>Entregables, modalidad y tiempos</h2>
             <div class="grid md:grid-cols-2 gap-6">
                 <div class="card p-6">
-                    <h3 class="font-bold text-primary mb-3"><i class="fas fa-paperclip mr-2"></i>Productos</h3>
+                    <h3 class="font-bold text-primary mb-3"><i aria-hidden="true" class="fas fa-paperclip mr-2"></i>Productos</h3>
                     <ul class="text-sm text-slate-700 space-y-2">
-                        <li><i class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Notebook</strong> ejecutable (.ipynb) con las ramas A, B y la fusión C, documentado.</li>
-                        <li><i class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Informe técnico único</strong> (PDF, máx. 8 páginas) con metodología, resultados, ablación y limitaciones de las tres ramas.</li>
-                        <li><i class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Visualizaciones</strong> estáticas comentadas para el cliente (<em>dashboard</em> interactivo opcional/bonus).</li>
-                        <li><i class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Pesos</strong> de los modelos entrenados (.pth, o .keras si se usa Keras 3).</li>
-                        <li><i class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Bitácora de IA</strong> diligenciada.</li>
+                        <li><i aria-hidden="true" class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Notebook</strong> ejecutable (.ipynb) con las ramas A, B y la fusión C, documentado.</li>
+                        <li><i aria-hidden="true" class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Informe técnico único</strong> (PDF, máx. 8 páginas) con metodología, resultados, ablación y limitaciones de las tres ramas.</li>
+                        <li><i aria-hidden="true" class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Visualizaciones</strong> estáticas comentadas para el cliente (<em>dashboard</em> interactivo opcional/bonus).</li>
+                        <li><i aria-hidden="true" class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Pesos</strong> de los modelos entrenados (.pth, o .keras si se usa Keras 3).</li>
+                        <li><i aria-hidden="true" class="fas fa-square-check text-emerald-500 mr-2"></i><strong>Bitácora de IA</strong> diligenciada.</li>
                     </ul>
                     <p class="text-xs text-slate-500 mt-4">Carpeta comprimida: <span class="icode">Apellido_Nombre_Centinela_Fase2.zip</span>. La sustentación se agenda aparte.</p>
                 </div>
                 <div class="card p-6">
-                    <h3 class="font-bold text-primary mb-3"><i class="fas fa-clock mr-2"></i>Tiempo de desarrollo · 46 horas</h3>
+                    <h3 class="font-bold text-primary mb-3"><i aria-hidden="true" class="fas fa-clock mr-2"></i>Tiempo de desarrollo · 46 horas</h3>
                     <table class="tbl">
                         <thead><tr style="background:#3D008D"><th>Tipo de trabajo</th><th style="width:30%">Horas</th></tr></thead>
                         <tbody>
@@ -865,48 +899,48 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
 
             <!-- ✅ Antes de entregar — checklist explícito y sin ambigüedad -->
             <div class="card p-6 mt-6 border-l-4" style="border-color:#0E9F6E">
-                <h3 class="font-bold text-primary mb-1 text-lg"><i class="fas fa-clipboard-check text-emerald-600 mr-2"></i>✅ Antes de entregar</h3>
+                <h3 class="font-bold text-primary mb-1 text-lg"><i aria-hidden="true" class="fas fa-clipboard-check text-emerald-600 mr-2"></i>✅ Antes de entregar</h3>
                 <p class="text-sm text-slate-600 mb-4">Conviene revisar que el envío cumpla <strong>todos</strong> estos puntos. Sin todos los entregables la actividad puede quedar incompleta (Nivel Nulo = sin entrega).</p>
                 <ul class="space-y-3 text-sm text-slate-700">
                     <li class="flex gap-3">
-                        <i class="fas fa-square-check text-emerald-500 mt-0.5"></i>
+                        <i aria-hidden="true" class="fas fa-square-check text-emerald-500 mt-0.5"></i>
                         <span><strong>Notebook ejecutable (.ipynb)</strong> con las <strong>ramas A (CNN), B (LSTM/GRU) y la fusión C</strong>, documentado y que se ejecuta de principio a fin.</span>
                     </li>
                     <li class="flex gap-3">
-                        <i class="fas fa-square-check text-emerald-500 mt-0.5"></i>
+                        <i aria-hidden="true" class="fas fa-square-check text-emerald-500 mt-0.5"></i>
                         <span><strong>Informe técnico único</strong> en <strong>PDF</strong> (máx. 8 páginas) con metodología, resultados, <strong>ablación</strong> y limitaciones de las tres ramas.</span>
                     </li>
                     <li class="flex gap-3">
-                        <i class="fas fa-square-check text-emerald-500 mt-0.5"></i>
+                        <i aria-hidden="true" class="fas fa-square-check text-emerald-500 mt-0.5"></i>
                         <span><strong>Visualizaciones estáticas comentadas</strong> para el cliente (<em>dashboard</em> interactivo opcional/bonus).</span>
                     </li>
                     <li class="flex gap-3">
-                        <i class="fas fa-square-check text-emerald-500 mt-0.5"></i>
+                        <i aria-hidden="true" class="fas fa-square-check text-emerald-500 mt-0.5"></i>
                         <span><strong>Pesos de los modelos entrenados</strong> (<span class="icode">.pth</span>, o <span class="icode">.keras</span> si se usa Keras 3).</span>
                     </li>
                     <li class="flex gap-3">
-                        <i class="fas fa-square-check text-emerald-500 mt-0.5"></i>
+                        <i aria-hidden="true" class="fas fa-square-check text-emerald-500 mt-0.5"></i>
                         <span><strong>Bitácora de IA</strong> diligenciada (Aceptada / Modificada / Rechazada, con su motivo).</span>
                     </li>
                     <li class="flex gap-3">
-                        <i class="fas fa-square-check text-emerald-500 mt-0.5"></i>
+                        <i aria-hidden="true" class="fas fa-square-check text-emerald-500 mt-0.5"></i>
                         <span><strong>Empaque en un único archivo:</strong> <span class="icode">Apellido_Nombre_Centinela_Fase2.zip</span> (o enlace a un <strong>repositorio GitHub</strong>).</span>
                     </li>
                 </ul>
                 <div class="callout callout-warn mt-4">
-                    <p class="text-sm"><i class="fas fa-circle-info text-amber-500 mr-2"></i><strong>Recordatorio:</strong> la <strong>sustentación oral</strong> se agenda aparte (no va dentro del .zip). El <strong>Nivel Nulo (0,0)</strong> corresponde a la <strong>ausencia de entrega</strong> del producto.</p>
+                    <p class="text-sm"><i aria-hidden="true" class="fas fa-circle-info text-amber-500 mr-2"></i><strong>Recordatorio:</strong> la <strong>sustentación oral</strong> se agenda aparte (no va dentro del .zip). El <strong>Nivel Nulo (0,0)</strong> corresponde a la <strong>ausencia de entrega</strong> del producto.</p>
                 </div>
             </div>
         </section>
 
         <!-- ====================== RÚBRICA ====================== -->
         <section id="rubrica" class="reveal">
-            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-3"><i class="fas fa-table-list text-secondary mr-2"></i>Rúbrica de evaluación</h2>
+            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-3"><i aria-hidden="true" class="fas fa-table-list text-secondary mr-2"></i>Rúbrica de evaluación</h2>
             <p class="text-slate-600 mb-5 max-w-3xl">Niveles de desempeño: <strong>Estratégico</strong> (4,6–5,0) · <strong>Autónomo</strong> (4,0–4,5) · <strong>Básico</strong> (3,0–3,9) · <strong>Inicial</strong> (1,0–2,9) · <strong>Nulo</strong> — sin entrega (0,0). Los pesos suman 100 %.</p>
 
             <!-- Resumen claro por criterio -->
             <div class="card p-6 mb-6">
-                <h3 class="font-bold text-primary text-lg mb-1"><i class="fas fa-list-check text-secondary mr-2"></i>Resumen claro por criterio</h3>
+                <h3 class="font-bold text-primary text-lg mb-1"><i aria-hidden="true" class="fas fa-list-check text-secondary mr-2"></i>Resumen claro por criterio</h3>
                 <p class="text-sm text-slate-600 mb-4">En una mirada: qué se espera de cada criterio y la evidencia mínima para <strong>aprobar</strong> (nivel Básico). El detalle por nivel está en la tabla de abajo.</p>
 
                 <!-- Leyenda de bandas -->
@@ -917,7 +951,7 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
                     <span class="rounded-full px-3 py-1 font-semibold" style="background:#DCFCE7;color:#15803D">Básico 3,0–3,9</span>
                     <span class="rounded-full px-3 py-1 font-semibold" style="background:#FEF3C7;color:#B45309">Inicial 1,0–2,9</span>
                     <span class="rounded-full px-3 py-1 font-semibold" style="background:#FEE2E2;color:#B91C1C">Nulo 0,0</span>
-                    <span class="rounded-full px-3 py-1 font-bold text-white" style="background:#0E9F6E"><i class="fas fa-check mr-1"></i>Aprueba con ≥ 3,0</span>
+                    <span class="rounded-full px-3 py-1 font-bold text-white" style="background:#0E9F6E"><i aria-hidden="true" class="fas fa-check mr-1"></i>Aprueba con ≥ 3,0</span>
                 </div>
 
                 <div class="grid md:grid-cols-2 gap-4">
@@ -969,7 +1003,7 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
                 </div>
             </div>
 
-            <div class="overflow-x-auto card p-1">
+            <div class="overflow-x-auto card p-1" tabindex="0" role="region" aria-label="Tabla desplazable horizontalmente">
                 <table class="tbl" style="min-width:920px">
                     <thead>
                         <tr style="background:#001A4D">
@@ -1020,17 +1054,17 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
                 </table>
             </div>
             <div class="callout callout-danger mt-4">
-                <p class="text-sm"><i class="fas fa-circle-exclamation text-red-600 mr-2"></i><strong>Nivel Nulo (0,0):</strong> sin entrega del producto. En el Criterio 4 constituye además falta de integridad ocultar el uso de IA o presentar como propio material que no se comprende ni se puede defender.</p>
+                <p class="text-sm"><i aria-hidden="true" class="fas fa-circle-exclamation text-red-600 mr-2"></i><strong>Nivel Nulo (0,0):</strong> sin entrega del producto. En el Criterio 4 constituye además falta de integridad ocultar el uso de IA o presentar como propio material que no se comprende ni se puede defender.</p>
             </div>
         </section>
 
         <!-- ====================== AUTOEVALUACIÓN ====================== -->
         <section id="autoevaluacion" class="reveal">
-            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-3"><i class="fas fa-calculator text-secondary mr-2"></i>Calculadora de autoevaluación</h2>
+            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-3"><i aria-hidden="true" class="fas fa-calculator text-secondary mr-2"></i>Calculadora de autoevaluación</h2>
             <p class="text-slate-600 mb-4 max-w-3xl">El estudiante selecciona, con honestidad, el nivel que mejor describe su entregable en cada criterio. La nota estimada se calcula <strong>en vivo</strong> con los pesos de la rúbrica oficial. Conviene usarla para detectar qué mejorar antes de entregar.</p>
 
             <div class="callout callout-warn mb-6">
-                <p class="text-sm"><i class="fas fa-circle-info text-amber-500 mr-2"></i><strong>Herramienta orientativa.</strong> Esta autoevaluación se basa en la rúbrica oficial, pero <strong>la calificación definitiva la asigna el docente</strong>; no reemplaza la sustentación ni la revisión del entregable.</p>
+                <p class="text-sm"><i aria-hidden="true" class="fas fa-circle-info text-amber-500 mr-2"></i><strong>Herramienta orientativa.</strong> Esta autoevaluación se basa en la rúbrica oficial, pero <strong>la calificación definitiva la asigna el docente</strong>; no reemplaza la sustentación ni la revisión del entregable.</p>
             </div>
 
             <div class="grid lg:grid-cols-3 gap-6 items-start">
@@ -1040,29 +1074,29 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
                 <!-- Panel de resultado (sticky en escritorio) -->
                 <div class="lg:sticky lg:top-20 space-y-4">
                     <div class="card p-6 text-center">
-                        <p class="text-xs uppercase tracking-wider text-slate-400 font-bold mb-1">Nota estimada</p>
+                        <p class="text-xs uppercase tracking-wider text-slate-500 font-bold mb-1">Nota estimada</p>
                         <div class="flex items-end justify-center gap-1">
                             <span id="ae-nota" class="text-6xl font-extrabold usta-gradient-text leading-none">0,0</span>
-                            <span class="text-2xl font-bold text-slate-400 mb-1">/5,0</span>
+                            <span class="text-2xl font-bold text-slate-500 mb-1">/5,0</span>
                         </div>
                         <div class="mt-3 flex flex-col items-center gap-2">
                             <span id="ae-banda" class="rounded-full px-4 py-1 text-sm font-bold">—</span>
                             <span id="ae-estado" class="text-sm font-semibold" role="status" aria-live="polite">Falta seleccionar un nivel en cada criterio</span>
                         </div>
                         <button id="ae-reset" type="button" class="mt-5 w-full rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 transition">
-                            <i class="fas fa-rotate-left mr-1.5"></i>Reiniciar
+                            <i aria-hidden="true" class="fas fa-rotate-left mr-1.5"></i>Reiniciar
                         </button>
                     </div>
 
                     <!-- Checklist de entregables -->
                     <div class="card p-6">
                         <div class="flex items-center justify-between mb-3">
-                            <h3 class="font-bold text-primary text-sm"><i class="fas fa-clipboard-check text-emerald-600 mr-1.5"></i>Entregables</h3>
+                            <h3 class="font-bold text-primary text-sm"><i aria-hidden="true" class="fas fa-clipboard-check text-emerald-600 mr-1.5"></i>Entregables</h3>
                             <span id="ae-check-count" class="text-xs font-bold text-slate-500">0/5 listos</span>
                         </div>
                         <div id="ae-checklist" class="space-y-2.5 text-sm text-slate-700"><!-- generado por JS --></div>
                         <p id="ae-check-warn" class="callout callout-warn text-xs mt-3 mb-0">
-                            <i class="fas fa-triangle-exclamation text-amber-500 mr-1.5"></i>Sin todos los entregables la actividad puede quedar incompleta (Nivel Nulo = sin entrega).
+                            <i aria-hidden="true" class="fas fa-triangle-exclamation text-amber-500 mr-1.5"></i>Sin todos los entregables la actividad puede quedar incompleta (Nivel Nulo = sin entrega).
                         </p>
                     </div>
                 </div>
@@ -1071,40 +1105,40 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
 
         <!-- ====================== RECURSOS ====================== -->
         <section id="recursos" class="reveal">
-            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i class="fas fa-book text-secondary mr-2"></i>Recursos de consulta</h2>
-            <div class="overflow-x-auto card p-1">
+            <h2 class="sec-title text-2xl md:text-3xl text-navy mb-5"><i aria-hidden="true" class="fas fa-book text-secondary mr-2"></i>Recursos de consulta</h2>
+            <div class="overflow-x-auto card p-1" tabindex="0" role="region" aria-label="Tabla desplazable horizontalmente">
                 <table class="tbl" style="min-width:680px">
                     <thead><tr style="background:#3D008D"><th style="width:34%">Referencia (APA 7)</th><th>Aporte a la fase</th><th style="width:18%">Enlace</th></tr></thead>
                     <tbody>
-                        <tr><td>He, K., Zhang, X., Ren, S. y Sun, J. (2016). Deep residual learning for image recognition. En <em>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</em> (pp. 770–778). IEEE. https://doi.org/10.1109/CVPR.2016.90</td><td>ResNet: conexiones residuales, base del aprendizaje por transferencia de la rama A.</td><td><a href="https://doi.org/10.1109/CVPR.2016.90" target="_blank" rel="noopener" style="color:#ED1E79">doi.org/10.1109/CVPR.2016.90</a></td></tr>
-                        <tr><td>Tan, M. y Le, Q. V. (2019). EfficientNet: Rethinking model scaling for convolutional neural networks. En <em>Proceedings of the 36th International Conference on Machine Learning</em> (Vol. 97, pp. 6105–6114). PMLR. https://proceedings.mlr.press/v97/tan19a.html</td><td>Escalado compuesto; arquitectura candidata eficiente para el borde.</td><td><a href="https://proceedings.mlr.press/v97/tan19a.html" target="_blank" rel="noopener" style="color:#ED1E79">PMLR</a></td></tr>
-                        <tr><td>Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D. y Batra, D. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. En <em>2017 IEEE International Conference on Computer Vision (ICCV)</em> (pp. 618–626). IEEE. https://doi.org/10.1109/ICCV.2017.74</td><td>Interpretabilidad visual exigida en la rama A.</td><td><a href="https://doi.org/10.1109/ICCV.2017.74" target="_blank" rel="noopener" style="color:#ED1E79">doi.org/10.1109/ICCV.2017.74</a></td></tr>
-                        <tr><td>Hochreiter, S. y Schmidhuber, J. (1997). Long short-term memory. <em>Neural Computation</em>, <em>9</em>(8), 1735–1780. https://doi.org/10.1162/neco.1997.9.8.1735</td><td>LSTM: el estado de celda y las compuertas que mitigan el desvanecimiento del gradiente.</td><td><a href="https://doi.org/10.1162/neco.1997.9.8.1735" target="_blank" rel="noopener" style="color:#ED1E79">doi.org/10.1162/neco.1997.9.8.1735</a></td></tr>
-                        <tr><td>Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H. y Bengio, Y. (2014). Learning phrase representations using RNN encoder–decoder for statistical machine translation. En <em>Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)</em> (pp. 1724–1734). Association for Computational Linguistics. https://doi.org/10.3115/v1/D14-1179</td><td>GRU: compuertas de actualización y reinicio (convención de <span class="icode">nn.GRU</span>).</td><td><a href="https://doi.org/10.3115/v1/D14-1179" target="_blank" rel="noopener" style="color:#ED1E79">doi.org/10.3115/v1/D14-1179</a></td></tr>
-                        <tr><td>Goodfellow, I., Bengio, Y. y Courville, A. (2016). <em>Deep learning</em>. MIT Press. https://www.deeplearningbook.org</td><td>Fundamento teórico de convoluciones (Cap. 9) y modelado de secuencias (Cap. 10).</td><td><a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener" style="color:#ED1E79">deeplearningbook.org</a></td></tr>
-                        <tr><td>Baltrušaitis, T., Ahuja, C. y Morency, L.-P. (2019). Multimodal machine learning: A survey and taxonomy. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, <em>41</em>(2), 423–443. https://doi.org/10.1109/TPAMI.2018.2798607</td><td>Taxonomía de fusión (temprana/tardía) para la rama C.</td><td><a href="https://doi.org/10.1109/TPAMI.2018.2798607" target="_blank" rel="noopener" style="color:#ED1E79">doi.org/10.1109/TPAMI.2018.2798607</a></td></tr>
+                        <tr><td>He, K., Zhang, X., Ren, S. y Sun, J. (2016). Deep residual learning for image recognition. En <em>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR)</em> (pp. 770–778). IEEE. https://doi.org/10.1109/CVPR.2016.90</td><td>ResNet: conexiones residuales, base del aprendizaje por transferencia de la rama A.</td><td><a href="https://doi.org/10.1109/CVPR.2016.90" target="_blank" rel="noopener" style="color:#BE185D">doi.org/10.1109/CVPR.2016.90</a></td></tr>
+                        <tr><td>Tan, M. y Le, Q. V. (2019). EfficientNet: Rethinking model scaling for convolutional neural networks. En <em>Proceedings of the 36th International Conference on Machine Learning</em> (Vol. 97, pp. 6105–6114). PMLR. https://proceedings.mlr.press/v97/tan19a.html</td><td>Escalado compuesto; arquitectura candidata eficiente para el borde.</td><td><a href="https://proceedings.mlr.press/v97/tan19a.html" target="_blank" rel="noopener" style="color:#BE185D">PMLR</a></td></tr>
+                        <tr><td>Selvaraju, R. R., Cogswell, M., Das, A., Vedantam, R., Parikh, D. y Batra, D. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. En <em>2017 IEEE International Conference on Computer Vision (ICCV)</em> (pp. 618–626). IEEE. https://doi.org/10.1109/ICCV.2017.74</td><td>Interpretabilidad visual exigida en la rama A.</td><td><a href="https://doi.org/10.1109/ICCV.2017.74" target="_blank" rel="noopener" style="color:#BE185D">doi.org/10.1109/ICCV.2017.74</a></td></tr>
+                        <tr><td>Hochreiter, S. y Schmidhuber, J. (1997). Long short-term memory. <em>Neural Computation</em>, <em>9</em>(8), 1735–1780. https://doi.org/10.1162/neco.1997.9.8.1735</td><td>LSTM: el estado de celda y las compuertas que mitigan el desvanecimiento del gradiente.</td><td><a href="https://doi.org/10.1162/neco.1997.9.8.1735" target="_blank" rel="noopener" style="color:#BE185D">doi.org/10.1162/neco.1997.9.8.1735</a></td></tr>
+                        <tr><td>Cho, K., van Merriënboer, B., Gulcehre, C., Bahdanau, D., Bougares, F., Schwenk, H. y Bengio, Y. (2014). Learning phrase representations using RNN encoder–decoder for statistical machine translation. En <em>Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)</em> (pp. 1724–1734). Association for Computational Linguistics. https://doi.org/10.3115/v1/D14-1179</td><td>GRU: compuertas de actualización y reinicio (convención de <span class="icode">nn.GRU</span>).</td><td><a href="https://doi.org/10.3115/v1/D14-1179" target="_blank" rel="noopener" style="color:#BE185D">doi.org/10.3115/v1/D14-1179</a></td></tr>
+                        <tr><td>Goodfellow, I., Bengio, Y. y Courville, A. (2016). <em>Deep learning</em>. MIT Press. https://www.deeplearningbook.org</td><td>Fundamento teórico de convoluciones (Cap. 9) y modelado de secuencias (Cap. 10).</td><td><a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener" style="color:#BE185D">deeplearningbook.org</a></td></tr>
+                        <tr><td>Baltrušaitis, T., Ahuja, C. y Morency, L.-P. (2019). Multimodal machine learning: A survey and taxonomy. <em>IEEE Transactions on Pattern Analysis and Machine Intelligence</em>, <em>41</em>(2), 423–443. https://doi.org/10.1109/TPAMI.2018.2798607</td><td>Taxonomía de fusión (temprana/tardía) para la rama C.</td><td><a href="https://doi.org/10.1109/TPAMI.2018.2798607" target="_blank" rel="noopener" style="color:#BE185D">doi.org/10.1109/TPAMI.2018.2798607</a></td></tr>
                     </tbody>
                 </table>
             </div>
-            <p class="text-xs text-slate-500 mt-3">Documentación oficial sugerida: <a href="https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html" target="_blank" rel="noopener" style="color:#ED1E79">PyTorch · aprendizaje por transferencia</a> · <a href="https://www.tensorflow.org/tutorials/images/transfer_learning" target="_blank" rel="noopener" style="color:#ED1E79">TensorFlow · aprendizaje por transferencia</a> · <a href="https://www.tensorflow.org/tutorials/structured_data/time_series" target="_blank" rel="noopener" style="color:#ED1E79">TensorFlow · series de tiempo</a>.</p>
-            <p class="text-xs text-slate-500 mt-2">Material del curso: <a href="02_Modulo_2_Arquitecturas_Deep_Learning.html" style="color:#ED1E79">material principal del Módulo 2</a> · <a href="020_ruta-aprendizaje-modulo-2.html" style="color:#ED1E79">ruta de aprendizaje del Módulo 2</a> · <a href="https://colab.research.google.com/github/JotaMao1985/Deep_Learning_Usta/blob/main/notebooks/04-scaffold-centinela-fase2.ipynb" target="_blank" rel="noopener" style="color:#ED1E79">notebook de andamiaje de la Fase 2 (Colab)</a> · <a href="https://colab.research.google.com/github/JotaMao1985/Deep_Learning_Usta/blob/main/notebooks/06-ejemplo-centinela-fase2-tulipanes.ipynb" target="_blank" rel="noopener" style="color:#ED1E79">ejemplo resuelto (Colab)</a>.</p>
+            <p class="text-xs text-slate-500 mt-3">Documentación oficial sugerida: <a href="https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html" target="_blank" rel="noopener" style="color:#BE185D">PyTorch · aprendizaje por transferencia</a> · <a href="https://www.tensorflow.org/tutorials/images/transfer_learning" target="_blank" rel="noopener" style="color:#BE185D">TensorFlow · aprendizaje por transferencia</a> · <a href="https://www.tensorflow.org/tutorials/structured_data/time_series" target="_blank" rel="noopener" style="color:#BE185D">TensorFlow · series de tiempo</a>.</p>
+            <p class="text-xs text-slate-500 mt-2">Material del curso: <a href="02_Modulo_2_Arquitecturas_Deep_Learning.html" style="color:#BE185D">material principal del Módulo 2</a> · <a href="020_ruta-aprendizaje-modulo-2.html" style="color:#BE185D">ruta de aprendizaje del Módulo 2</a> · <a href="https://colab.research.google.com/github/JotaMao1985/Deep_Learning_Usta/blob/main/notebooks/04-scaffold-centinela-fase2.ipynb" target="_blank" rel="noopener" style="color:#BE185D">notebook de andamiaje de la Fase 2 (Colab)</a> · <a href="https://colab.research.google.com/github/JotaMao1985/Deep_Learning_Usta/blob/main/notebooks/06-ejemplo-centinela-fase2-tulipanes.ipynb" target="_blank" rel="noopener" style="color:#BE185D">ejemplo resuelto (Colab)</a>.</p>
         </section>
 
         <!-- ====================== RELACIONADO ====================== -->
         <section class="reveal">
             <div class="usta-gradient rounded-2xl p-7 text-white">
-                <h2 class="text-xl md:text-2xl font-extrabold mb-3"><i class="fas fa-diagram-project mr-2"></i>Lugar de esta actividad en el curso</h2>
+                <h2 class="text-xl md:text-2xl font-extrabold mb-3"><i aria-hidden="true" class="fas fa-diagram-project mr-2"></i>Lugar de esta actividad en el curso</h2>
                 <div class="grid md:grid-cols-3 gap-4 text-sm">
                     <div class="bg-white/10 rounded-xl p-4">
                         <p class="font-bold mb-1">Documento maestro</p>
                         <p class="text-white/85">Proyecto Integrador: Centinela — define las tres fases, la política de datos y la integridad de IA.</p>
                     </div>
                     <a href="11_Modulo_1_Actividad_Fase1_Centinela.html" class="bg-white/10 hover:bg-white/20 transition rounded-xl p-4 block">
-                        <p class="font-bold mb-1"><i class="fas fa-arrow-left mr-1 text-xs"></i> Fase anterior</p>
+                        <p class="font-bold mb-1"><i aria-hidden="true" class="fas fa-arrow-left mr-1 text-xs"></i> Fase anterior</p>
                         <p class="text-white/85">Fase 1 (Módulo 1): línea base con MLP sobre datos tabulares.</p>
                     </a>
                     <a href="31_Modulo_3_Actividad_Fase3_Centinela.html" class="bg-white/10 hover:bg-white/20 transition rounded-xl p-4 block">
-                        <p class="font-bold mb-1">Fase siguiente <i class="fas fa-arrow-right ml-1 text-xs"></i></p>
+                        <p class="font-bold mb-1">Fase siguiente <i aria-hidden="true" class="fas fa-arrow-right ml-1 text-xs"></i></p>
                         <p class="text-white/85">Fase 3 (Módulo 3): industrializa sobre todo la rama visual para el despliegue <em>offline</em> (la temporal se sirve por API); flujo de datos con GPU, precisión mixta y optimización para el borde.</p>
                     </a>
                 </div>
@@ -1148,13 +1182,18 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
         const navIO = new IntersectionObserver((entries) => {
             entries.forEach(e => {
                 if (e.isIntersecting) {
-                    links.forEach(l => l.classList.remove('text-primary', 'bg-slate-100'));
+                    links.forEach(l => { l.classList.remove('text-primary', 'bg-slate-100'); l.removeAttribute('aria-current'); });
                     const active = document.querySelector('.navlink[href="#' + e.target.id + '"]');
-                    if (active) active.classList.add('text-primary', 'bg-slate-100');
+                    if (active) { active.classList.add('text-primary', 'bg-slate-100'); active.setAttribute('aria-current', 'location'); }
                 }
             });
         }, { rootMargin: '-45% 0px -50% 0px' });
         secs.forEach(s => navIO.observe(s));
+
+        // Al imprimir se abren los desplegables (el registro de cambios de la rúbrica)
+        window.addEventListener('beforeprint', function () {
+            document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+        });
 
         // Copiar el código de las ventanas de código
         document.querySelectorAll('.code-copy').forEach(function (btn) {
@@ -1162,12 +1201,17 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
                 var win = btn.closest('.code-window');
                 var body = win && win.querySelector('.codeblock');
                 if (!body) return;
+                var etiqueta = btn.getAttribute('aria-label');
                 navigator.clipboard.writeText(body.innerText).then(function () {
                     var icon = btn.querySelector('i');
                     var prev = icon.className;
                     icon.className = 'fas fa-check';
                     btn.style.color = '#27C93F';
-                    setTimeout(function () { icon.className = prev; btn.style.color = ''; }, 1400);
+                    btn.setAttribute('aria-label', 'Código copiado');   // confirmación accesible
+                    setTimeout(function () { icon.className = prev; btn.style.color = ''; btn.setAttribute('aria-label', etiqueta); }, 1400);
+                }).catch(function () {
+                    btn.setAttribute('aria-label', 'No se pudo copiar; el código se puede seleccionar manualmente');
+                    setTimeout(function () { btn.setAttribute('aria-label', etiqueta); }, 3000);
                 });
             });
         });
@@ -1304,7 +1348,7 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
                 var feed = document.getElementById('ae-feed-' + i);
                 var idx = seleccion[i];
                 if (idx < 0) { desc.textContent = ''; feed.textContent = ''; return; }
-                desc.innerHTML = '<i class="fas fa-quote-left text-slate-300 mr-1.5"></i>' + CRITERIOS[i].desc[idx];
+                desc.innerHTML = '<i aria-hidden="true" class="fas fa-quote-left text-slate-300 mr-1.5"></i>' + CRITERIOS[i].desc[idx];
                 // Retroalimentación: subir al nivel inmediatamente superior (índice menor)
                 if (idx === 0) {
                     feed.style.color = '#0E9F6E';
@@ -1346,10 +1390,10 @@ gru  = nn.<span class="fn">GRU</span>(n_feat, hidden, batch_first=<span class="k
                 bandaEl.style.color = BANDAS[b.id].fg;
 
                 if (nota >= 3.0) {
-                    estadoEl.innerHTML = '<i class="fas fa-circle-check mr-1.5"></i>Aprobado (estimado)';
+                    estadoEl.innerHTML = '<i aria-hidden="true" class="fas fa-circle-check mr-1.5"></i>Aprobado (estimado)';
                     estadoEl.style.color = '#0E9F6E';
                 } else {
-                    estadoEl.innerHTML = '<i class="fas fa-circle-exclamation mr-1.5"></i>Aún no aprueba';
+                    estadoEl.innerHTML = '<i aria-hidden="true" class="fas fa-circle-exclamation mr-1.5"></i>Aún no aprueba';
                     estadoEl.style.color = '#DC2626';
                 }
 
