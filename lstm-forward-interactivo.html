@@ -44,11 +44,14 @@
     --tinta:#334155;         --tinta-suave:#64748B;   --tinta-fuerte:#1E293B;
     --borde:#E2E8F0;         --lienzo:#F8FAFC;         --lila:#FBF8FF;
     --panel:#FFFFFF;         --ok:#15803D;            --alerta:#B45309;
-    /* Colores de compuerta (esquema del documento fuente, estilo StatQuest) */
-    --olvido:#EAB308;        /* forget gate  -> amarillo */
-    --entrada:#2563EB;       /* input gate   -> azul */
-    --candidato:#0D9488;     /* candidato ~c -> verde azulado (familia entrada) */
-    --salida:#DC2626;        /* output gate  -> rojo */
+    /* Colores de compuerta: los mismos que el explorador RNN·LSTM·GRU y la figura del capítulo
+       (olvido = rojo, entrada = verde, candidato = azul, salida = ámbar). Los trazos y muestras usan el
+       tono del explorador; los textos (valores, etiquetas) usan el tono -t, más oscuro, de la misma familia,
+       para cumplir contraste ≥ 4,5:1 sobre blanco. */
+    --olvido:#EF4444;        --olvido-t:#B91C1C;      /* compuerta de olvido  -> rojo */
+    --entrada:#22C55E;       --entrada-t:#15803D;     /* compuerta de entrada -> verde */
+    --candidato:#3B82F6;     --candidato-t:#1D4ED8;   /* candidato ~c         -> azul */
+    --salida:#F59E0B;        --salida-t:#B45309;      /* compuerta de salida  -> ámbar */
     --celda:#334155;         /* estado de celda c_t (cinta) -> carbon */
     --oculto:#7C3AED;        /* estado oculto h_t -> violeta */
   }
@@ -169,17 +172,24 @@
   .badge-t{font-weight:700;color:var(--usta-morado);white-space:nowrap;font-size:.85rem;}
   .vel{display:flex;align-items:center;gap:6px;font-size:.76rem;color:var(--tinta-suave);}
 
-  /* ---- Alertas de concepto erroneo --------------------------------------- */
+  /* ---- Alertas de concepto erroneo ---------------------------------------
+     En el flujo, junto al diagrama (dentro del panel del lienzo): antes eran position:fixed al pie del marco
+     y desaparecían a los 7 s, por lo que no se veían mientras se miraba la celda. Ahora permanecen
+     hasta cerrarlas (o 20 s) y llevan el rótulo del paso al que se refieren. */
   #alerta-concepto{
-    position:fixed;left:50%;bottom:78px;transform:translateX(-50%) translateY(20px);
-    max-width:520px;width:calc(100% - 32px);background:#FFFBEB;border:1px solid #FCD34D;
-    border-left:5px solid var(--alerta);border-radius:10px;padding:11px 14px;
-    box-shadow:0 8px 24px rgba(180,83,9,.18);opacity:0;pointer-events:none;
-    transition:opacity .25s ease,transform .25s ease;z-index:40;font-size:.83rem;
+    display:none;margin:10px 4px 2px;background:#FFFBEB;border:1px solid #FCD34D;
+    border-left:5px solid var(--alerta);border-radius:10px;padding:10px 14px 10px 12px;
+    font-size:.83rem;position:relative;
   }
-  #alerta-concepto.visible{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto;}
+  #alerta-concepto.visible{display:block;}
   #alerta-concepto strong{color:var(--alerta);}
-  #alerta-concepto .cerrar{float:right;cursor:pointer;color:var(--tinta-suave);font-weight:700;margin-left:8px;}
+  #alerta-concepto p{margin:0 0 6px;padding-right:22px;}
+  #alerta-concepto p:last-child{margin-bottom:0;}
+  #alerta-concepto .alerta-paso{display:block;font-size:.7rem;font-weight:700;letter-spacing:.04em;
+    text-transform:uppercase;color:var(--tinta-suave);margin-bottom:4px;}
+  #alerta-concepto .cerrar{position:absolute;top:4px;right:6px;cursor:pointer;color:var(--tinta-suave);
+    font-weight:700;font-size:1.1rem;line-height:1;background:none;border:none;padding:4px 6px;}
+  #alerta-concepto .cerrar:hover{color:var(--tinta-fuerte);}
 
   /* ---- Modal de ayuda ----------------------------------------------------- */
   .modal-fondo{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:20px;}
@@ -201,8 +211,10 @@
   #selftest td{padding:1px 6px;border-bottom:1px solid #1E293B;}
 
   /* ---- Responsive --------------------------------------------------------- */
+  /* Una sola columna: diagrama (con los controles de paso y las alertas justo debajo; ver colocarControles),
+     después el detalle del cálculo y, al final, la configuración. */
   @media (max-width:980px){
-    main{grid-template-columns:1fr;grid-template-areas:"lienzo" "config" "contexto";}
+    main{grid-template-columns:1fr;grid-template-areas:"lienzo" "contexto" "config";}
     #panel-contexto{position:static;}
   }
 
@@ -210,6 +222,9 @@
   html.embedded, html.embedded body{height:auto;}
   html.embedded body{min-height:0;}
   html.embedded footer.temporal{position:static;}
+  /* Cuando los controles de paso se colocan bajo el diagrama (una columna) */
+  #zona-lienzo footer.temporal{position:static;box-shadow:none;background:transparent;
+    border-top:1px solid var(--borde);margin-top:8px;padding:10px 4px 4px;gap:10px 14px;}
 
   /* ---- Pantallas estrechas (auditoría 2026-10, S-05): en lugar de encoger el diagrama de
      760 de ancho hasta una letra de 4 px o desplazarlo de lado, se dibuja con la geometría
@@ -250,7 +265,7 @@
         <select id="sel-escenario">
           <option value="manual">Exploración libre</option>
           <option value="context_switch">Cambio de contexto (la compuerta de olvido limpia)</option>
-          <option value="long_bridge">Puente de dependencia larga (la señal viaja casi intacta)</option>
+          <option value="long_bridge">Puente de dependencia larga (un dato y luego silencio)</option>
         </select>
         <div class="hint" id="hint-escenario">Se ajustan pesos y secuencia para revelar un comportamiento clave.</div>
       </div>
@@ -287,6 +302,8 @@
       </div>
       <!-- El SVG se construye por JS (geometria "a mano" con semilla fija) -->
       <div class="svg-scroll"><svg id="svg-lstm" viewBox="0 0 760 492" role="img" aria-label="Diagrama de una celda LSTM"></svg></div>
+      <!-- Alertas de concepto erróneo: en el flujo, bajo el diagrama (y bajo los controles de paso en una columna) -->
+      <div id="alerta-concepto" role="status" aria-live="polite"><button type="button" class="cerrar" id="cerrar-alerta" aria-label="Cerrar la alerta">×</button><div id="txt-alerta"></div></div>
     </div>
   </section>
 
@@ -325,9 +342,6 @@
   </div>
 </footer>
 
-<!-- Alerta de concepto erroneo -->
-<div id="alerta-concepto"><span class="cerrar" id="cerrar-alerta">×</span><span id="txt-alerta"></span></div>
-
 <!-- Modal de ayuda -->
 <div class="modal-fondo" id="modal-ayuda">
   <div class="modal">
@@ -336,7 +350,7 @@
     <p>Una <strong>LSTM</strong> (memoria larga a corto plazo) procesa una secuencia <em>un paso a la vez</em>. En cada paso decide <em>qué olvidar</em>, <em>qué memorizar de nuevo</em> y <em>qué exponer</em> al resto de la red. Aquí se usa una celda <strong>escalar</strong> (un solo número por variable) para que toda la aritmética sea visible.</p>
 
     <p style="background:var(--lila);border:1px solid var(--borde);border-left:4px solid var(--usta-magenta);border-radius:8px;padding:10px 12px;font-size:.84rem;margin:10px 0;">
-      <strong>Del escalar al vector.</strong> En una LSTM real, cada variable (x, h, C y las compuertas) es un <strong>vector</strong> de tamaño oculto, y los pesos w y u son <strong>matrices</strong>. Aquí se usa dimensión 1 para poder ver toda la aritmética; las compuertas se aplican <strong>elemento a elemento</strong> (producto de Hadamard, ⊙). La lógica es idéntica: en la práctica solo se repite en paralelo sobre muchas dimensiones.</p>
+      <strong>Del escalar al vector.</strong> Aquí se usa dimensión 1 (un solo número por variable) para poder ver toda la aritmética. Con vectores, cada compuerta es un vector y los pesos son matrices; la estructura del cálculo es la misma, y las compuertas se aplican <strong>elemento a elemento</strong> (producto de Hadamard, ⊙). En la notación del capítulo, w<sub>f</sub> = W<sub>xf</sub> y u<sub>f</sub> = W<sub>hf</sub> (e igual para las demás compuertas y el candidato).</p>
 
     <h3>Las dos memorias</h3>
     <ul>
@@ -346,9 +360,9 @@
 
     <h3>Las tres compuertas</h3>
     <ul>
-      <li><strong style="color:var(--olvido)">Olvido f<sub>t</sub></strong> (amarillo, σ ∈ (0, 1)): qué fracción de la memoria previa se conserva. Cerca de 0 se borra casi todo; cerca de 1 se conserva casi todo.</li>
-      <li><strong style="color:var(--entrada)">Entrada i<sub>t</sub></strong> (azul, σ ∈ (0, 1)) + <strong style="color:var(--candidato)">candidato C&#771;<sub>t</sub></strong> (tanh ∈ (−1, 1)): cuánta memoria nueva se inyecta y cuál.</li>
-      <li><strong style="color:var(--salida)">Salida o<sub>t</sub></strong> (rojo, σ ∈ (0, 1)): qué parte del estado de celda se deja ver como estado oculto.</li>
+      <li><strong style="color:var(--olvido-t)">Olvido f<sub>t</sub></strong> (rojo, σ ∈ (0, 1)): qué fracción de la memoria previa se conserva. Cerca de 0 se borra casi todo; cerca de 1 se conserva casi todo.</li>
+      <li><strong style="color:var(--entrada-t)">Entrada i<sub>t</sub></strong> (verde, σ ∈ (0, 1)) + <strong style="color:var(--candidato-t)">candidato C&#771;<sub>t</sub></strong> (azul, tanh ∈ (−1, 1)): cuánta memoria nueva se inyecta y cuál.</li>
+      <li><strong style="color:var(--salida-t)">Salida o<sub>t</sub></strong> (ámbar, σ ∈ (0, 1)): qué parte del estado de celda se deja ver como estado oculto.</li>
     </ul>
 
     <h3>Qué observar</h3>
@@ -413,6 +427,9 @@ function sketchRect(x,y,w,h,seed,rough){
   return d+" Z";
 }
 const NS="http://www.w3.org/2000/svg";
+// Tono oscuro (contraste ≥ 4,5:1) para el TEXTO de cada familia de compuerta; los trazos conservan el tono del explorador.
+const TXT={'var(--olvido)':'var(--olvido-t)','var(--entrada)':'var(--entrada-t)','var(--candidato)':'var(--candidato-t)','var(--salida)':'var(--salida-t)'};
+const txtCol=c=>TXT[c]||c;
 function el(tag,attrs){
   const e=document.createElementNS(NS,tag);
   if(attrs) for(const k in attrs) e.setAttribute(k,attrs[k]);
@@ -459,7 +476,7 @@ const ESCENARIOS = {
   },
   long_bridge:{
     nombre:"Puente de dependencia larga",
-    hint:"Información importante en t = 0 y luego ruido ≈ 0. El olvido queda ≈ 1: la señal viaja casi intacta por la cinta.",
+    hint:"Un dato en el primer paso (x = 2) y después entradas en cero (silencio). La compuerta de olvido queda ≈ 1: la señal se conserva en gran parte en la cinta.",
     inputs:[2,0,0,0,0],
     W:{wf:0.0,uf:0.0,bf:4.0, wi:5.0,ui:0.0,bi:-1.0, wc:2.0,uc:0.0,bc:0.0, wo:0.0,uo:0.0,bo:2.0}
   }
@@ -590,8 +607,8 @@ function construirDiagrama(){
     const g=nodo(clave);
     const x=cx-G.gateW/2, y=G.gateY-G.gateH/2;
     const caja=el('path',{d:sketchRect(x,y,G.gateW,G.gateH,seed,1.5),fill:'#fff',stroke:color,'stroke-width':2.4,class:'caja-nodo','stroke-linejoin':'round'});
-    const et=el('text',{x:cx,y:G.gateY-3,'font-size':G.fs.etq,'text-anchor':'middle',fill:color,'font-weight':700}); et.textContent=etiqueta;
-    const val=el('text',{x:cx,y:G.gateY+16,'font-size':G.fs.val,'text-anchor':'middle',fill:color,class:'txt-valor'});
+    const et=el('text',{x:cx,y:G.gateY-3,'font-size':G.fs.etq,'text-anchor':'middle',fill:txtCol(color),'font-weight':700}); et.textContent=etiqueta;
+    const val=el('text',{x:cx,y:G.gateY+16,'font-size':G.fs.val,'text-anchor':'middle',fill:txtCol(color),class:'txt-valor'});
     // area de hover generosa
     const hit=el('rect',{x:x-6,y:y-6,width:G.gateW+12,height:G.gateH+12,fill:'transparent'});
     g.appendChild(caja); g.appendChild(et); g.appendChild(val); g.appendChild(hit);
@@ -679,7 +696,7 @@ function crearOp(clave,x,y,simbolo,color,frag,seed){
   }
   d+='Z';
   const circ=el('path',{d,fill:'#fff',stroke:color,'stroke-width':2.2,class:'caja-nodo'});
-  const sim=el('text',{x,y:y+5,'font-size':G.fs.op,'text-anchor':'middle',fill:color,'font-weight':700}); sim.textContent=simbolo;
+  const sim=el('text',{x,y:y+5,'font-size':G.fs.op,'text-anchor':'middle',fill:txtCol(color),'font-weight':700}); sim.textContent=simbolo;
   const hit=el('circle',{cx:x,cy:y,r:r+7,fill:'transparent'});
   g.appendChild(circ); g.appendChild(sim); g.appendChild(hit); frag.appendChild(g);
   dyn[clave]={path:circ,kind:'op',color};
@@ -779,8 +796,8 @@ const DEFS = {
      def:'La compuerta de entrada escala a la memoria candidata. Este es el aporte NUEVO que se suma a la cinta.',
      abs:'i<sub>t</sub> ⊙ C&#771;<sub>t</sub>',
      num:s=>`${md(s.i)} · ${pd(s.cand)}  = <span class="res">${md(s.i*s.cand)}</span>`},
-  add:{nom:'Actualización de la cinta  Cₜ',col:'var(--celda)',rango:'suma lineal → el gradiente circula sin obstrucción',
-     def:'El corazón de la LSTM: se olvida una parte y se suma memoria nueva. La suma (no la multiplicación) es lo que mitiga el desvanecimiento del gradiente.',
+  add:{nom:'Actualización de la cinta  Cₜ',col:'var(--celda)',rango:'suma de dos términos: fₜ ⊙ Cₜ₋₁ y iₜ ⊙ C̃ₜ',
+     def:'El corazón de la LSTM: se olvida una parte y se suma memoria nueva. Por el camino directo del estado de celda, el gradiente solo se multiplica por la compuerta de olvido fₜ; este simulador calcula únicamente el paso hacia adelante.',
      abs:'C<sub>t</sub> = f<sub>t</sub> ⊙ C<sub>t−1</sub> + i<sub>t</sub> ⊙ C&#771;<sub>t</sub>',
      num:s=>`${md(s.f*s.cPrev)}${add4(s.i*s.cand)}  = <span class="res">${md(s.c)}</span>`},
   tcell:{nom:'tanh( Cₜ )',col:'var(--celda)',rango:'tanh(z) ∈ (−1, 1)',
@@ -830,30 +847,37 @@ function renderContexto(){
 /* ==========================================================================
    6)  ALERTAS DE CONCEPTO ERRONEO (Fase 5)
    ========================================================================== */
+// Las alertas se muestran en el flujo, junto al diagrama, y permanecen hasta cerrarlas o 20 s
+// (antes: position:fixed al pie del marco y 7 s, sin que se vieran al mirar la celda).
+const ALERTA_MS=20000;
 let alertaTimer=null, ultimaAlerta='';
 function mostrarAlerta(html){
-  if(html===ultimaAlerta) return;
+  if(html===ultimaAlerta) return;        // mismo mensaje: no se reinicia el temporizador ni reaparece tras cerrarla
   ultimaAlerta=html;
   const a=document.getElementById('alerta-concepto');
   document.getElementById('txt-alerta').innerHTML=html;
   a.classList.add('visible');
   clearTimeout(alertaTimer);
-  alertaTimer=setTimeout(()=>a.classList.remove('visible'),7000);
+  alertaTimer=setTimeout(()=>a.classList.remove('visible'),ALERTA_MS);
+}
+function ocultarAlerta(){
+  clearTimeout(alertaTimer); ultimaAlerta='';
+  document.getElementById('alerta-concepto').classList.remove('visible');
 }
 function detectarConceptoErroneo(s){
-  // Se reunen las alertas aplicables y se ROTAN por paso, para que el estudiante
-  // llegue a ver AMBAS (antes, la de compuertas continuas eclipsaba a la de c≠h).
+  // Se muestran TODAS las alertas pertinentes del paso (apiladas). Antes se rotaban por índice de paso y,
+  // en el escenario «cambio de contexto», la de Cₜ frente a hₜ nunca llegaba a verse.
   const msgs=[];
-  const frac=[['olvido',s.f],['entrada',s.i],['salida',s.o]].find(([,v])=>v>0.12 && v<0.88);
+  const frac=[['olvido','una retención',s.f],['entrada','una admisión',s.i],['salida','una exposición',s.o]].find(([,,v])=>v>0.12 && v<0.88);
   if(frac){
-    const pct=Math.round(frac[1]*100);
-    msgs.push(`<strong>Las compuertas no son interruptores 0/1.</strong> La compuerta de ${frac[0]} vale <b>${dec(frac[1],2)}</b>: es un valor <em>continuo</em> (sigmoide). Aquí significa una retención <em>parcial</em> del ${pct} %, y por eso la red es diferenciable y se puede entrenar.`);
+    const pct=Math.round(frac[2]*100);
+    msgs.push(`<strong>Las compuertas no son interruptores 0/1.</strong> La compuerta de ${frac[0]} vale <b>${dec(frac[2],2)}</b>: es un valor <em>continuo</em> (sigmoide). Aquí significa ${frac[1]} <em>parcial</em> del ${pct} %, y por eso la red es diferenciable y se puede entrenar.`);
   }
   if(Math.abs(s.c - s.h)>0.6){
     msgs.push(`<strong>Cₜ y hₜ no son lo mismo.</strong> La cinta Cₜ = <b>${fmt(s.c)}</b> es la memoria de largo plazo; el estado oculto hₜ = <b>${fmt(s.h)}</b> es solo lo que la salida deja ver (hₜ = oₜ ⊙ tanh(Cₜ)).`);
   }
-  if(!msgs.length) return;
-  mostrarAlerta(msgs[s.t % msgs.length]);   // rotacion por indice de paso
+  if(!msgs.length){ ultimaAlerta=''; return; }   // sin alerta pertinente: el mismo texto podrá volver a mostrarse
+  mostrarAlerta(`<span class="alerta-paso">Paso t = ${s.t}</span>`+msgs.map(m=>`<p>${m}</p>`).join(''));
 }
 
 /* ==========================================================================
@@ -945,14 +969,14 @@ function aplicarEscenario(clave){
   state.inputs=E.inputs.slice(); state.W=Object.assign({},E.W);
   document.getElementById('in-secuencia').value=E.inputs.join(', ');
   document.getElementById('hint-escenario').textContent=E.hint;
-  sincronizarPesosUI(); pausar(); state.step=0; recomputar(false);
+  sincronizarPesosUI(); pausar(); state.step=0; ocultarAlerta(); recomputar(false);
 }
 function reiniciar(){
   state.inputs=[0.5,-1,2]; state.W=Object.assign({},DEF_W); state.step=0;
   document.getElementById('in-secuencia').value='0.5, -1, 2';
   document.getElementById('sel-escenario').value='manual';
   document.getElementById('hint-escenario').textContent='Se ajustan pesos y secuencia para revelar un comportamiento clave.';
-  sincronizarPesosUI(); pausar(); recomputar(false);
+  sincronizarPesosUI(); pausar(); ocultarAlerta(); recomputar(false);
 }
 function wire(){
   document.getElementById('sel-escenario').addEventListener('change',e=>aplicarEscenario(e.target.value));
@@ -974,7 +998,7 @@ function wire(){
   document.getElementById('btn-ayuda').addEventListener('click',()=>document.getElementById('modal-ayuda').classList.add('abierto'));
   document.getElementById('cerrar-ayuda').addEventListener('click',()=>document.getElementById('modal-ayuda').classList.remove('abierto'));
   document.getElementById('modal-ayuda').addEventListener('click',e=>{if(e.target.id==='modal-ayuda')e.currentTarget.classList.remove('abierto');});
-  document.getElementById('cerrar-alerta').addEventListener('click',()=>document.getElementById('alerta-concepto').classList.remove('visible'));
+  document.getElementById('cerrar-alerta').addEventListener('click',()=>{ clearTimeout(alertaTimer); document.getElementById('alerta-concepto').classList.remove('visible'); });  // se conserva ultimaAlerta: el mismo texto no reaparece al cerrarla
   document.addEventListener('keydown',e=>{
     if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)) return; // no interferir con el campo de secuencia
     if(e.key==='ArrowRight'){pausar();irAPaso(state.step+1);}
@@ -1018,7 +1042,7 @@ function runSelfTest(){
   const cs=computeForwardPass(ESCENARIOS.context_switch.inputs,ESCENARIOS.context_switch.W);
   const csOK = cs[2].c>1.0 && cs[3].f<0.05 && Math.abs(cs[3].c)<0.05;      // se acumula, luego el olvido cierra y limpia
   const lb=computeForwardPass(ESCENARIOS.long_bridge.inputs,ESCENARIOS.long_bridge.W);
-  const lbOK = lb.every(s=>s.f>0.98) && (lb[lb.length-1].c/lb[0].c)>0.85;   // olvido≈1 y la señal sobrevive el ruido
+  const lbOK = lb.every(s=>s.f>0.98) && (lb[lb.length-1].c/lb[0].c)>0.85;   // olvido≈1 y la señal sobrevive a los pasos de silencio (entradas 0)
 
   // Casos borde: nucleo matematico vs. parser de la UI
   const uno=computeForwardPass([0.5],GOLDEN.W);
@@ -1048,7 +1072,22 @@ function runSelfTest(){
 /* ==========================================================================
    11)  ARRANQUE
    ========================================================================== */
+// Una sola columna (≤ 980 px, también embebido): los controles de paso van justo bajo el diagrama
+// (y las alertas bajo los controles); con tres columnas vuelven al pie de la página.
+const mqUnaColumna = window.matchMedia('(max-width: 980px)');
+function colocarControles(){
+  const pie=document.querySelector('footer.temporal');
+  const destino=document.querySelector('#zona-lienzo .cuerpo');
+  if(!pie||!destino) return;
+  if(mqUnaColumna.matches){
+    if(pie.parentNode!==destino) destino.insertBefore(pie,document.getElementById('alerta-concepto'));
+  } else if(pie.parentNode!==document.body){
+    document.querySelector('main').after(pie);
+  }
+}
 function init(){
+  colocarControles();
+  if(mqUnaColumna.addEventListener) mqUnaColumna.addEventListener('change',colocarControles); else mqUnaColumna.addListener(colocarControles);
   construirDiagrama();
   // Al cruzar el umbral de pantalla angosta se redibuja la celda con la otra geometría
   const alCambiarAncho=()=>{ construirDiagrama(); actualizarDiagrama(); };

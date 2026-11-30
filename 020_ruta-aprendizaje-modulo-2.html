@@ -697,11 +697,12 @@
                 badgeColor: 'secondary',
                 duracion: '~ 40 min lectura',
                 ra: [
-                    'Caracterizar datos secuenciales colombianos (clima bimodal de Bogotá, modismos como «dar papaya») y por qué exigen memoria temporal.',
-                    'Formular la recurrencia \\(h_t = \\tanh(W_{xh} x_t + W_{hh} h_{t-1} + b_h)\\) y entrenarla con retropropagación a través del tiempo (BPTT).',
-                    'Diagnosticar el desvanecimiento del gradiente y explicar cómo el estado de celda de la LSTM (suma, no multiplicación) lo mitiga.',
-                    'Comparar LSTM (3 compuertas, 2 estados) y GRU (2 compuertas, 1 estado) y elegir según latencia, longitud de secuencia y cómputo.',
-                    'Comprender el cuello de botella del codificador-decodificador y cómo el mecanismo de atención de Bahdanau lo resuelve, anticipando los Transformers.',
+                    'Reconocer datos secuenciales (la lluvia mensual de Bogotá, modismos como «dar papaya») y explicar por qué no cumplen el supuesto de independencia.',
+                    'Calcular un paso de una RNN, \\(h_t = \\tanh(W_{xh} x_t + W_{hh} h_{t-1} + b_h)\\), y explicar la retropropagación a través del tiempo (BPTT).',
+                    'Explicar el desvanecimiento y la explosión del gradiente, y aplicar el recorte de la norma.',
+                    'Calcular un paso de una LSTM y explicar qué hace cada compuerta.',
+                    'Comparar la LSTM y la GRU por sus parámetros y por la evidencia disponible.',
+                    'Explicar el cuello de botella del esquema codificador-decodificador y calcular los pesos de atención.',
                 ],
                 analogia: {
                     titulo: 'Analogías locales: el teléfono roto, el mensajero y el examen con apuntes abiertos',
@@ -709,16 +710,16 @@
                         <div>
                             <Box type="warn" label="El teléfono roto (desvanecimiento del gradiente)">
                                 <p>
-                                    Como en el juego del <strong>teléfono roto</strong>: una frase susurrada de oído en oído por una fila
-                                    de 50 personas (los pasos temporales) se distorsiona un poco en cada relevo y llega irreconocible.
-                                    Como nadie sabe en qué oído se torció, la corrección (el gradiente) tampoco alcanza a las primeras
-                                    personas de la fila. Así se desvanece el gradiente en una RNN simple.
+                                    En el juego del <strong>teléfono roto</strong>, una frase se susurra de oído en oído a lo largo de
+                                    una fila (los pasos de la secuencia) y se deforma un poco en cada relevo. Si el último jugador quiere
+                                    avisar al primero qué debe corregir, el aviso pasa por los mismos relevos y llega debilitado: eso le
+                                    ocurre al gradiente en una RNN simple.
                                 </p>
                             </Box>
                             <Box type="info" label="El mensajero de una sola frase (cuello de botella)">
                                 <p>
                                     El esquema seq2seq obliga a comprimir todo el mensaje en un único vector de contexto, como un
-                                    mensajero que solo puede memorizar una frase: en mensajes largos, conserva el final y olvida el inicio.
+                                    mensajero que solo puede memorizar una frase: en mensajes largos, entrega un resumen que pierde detalles.
                                 </p>
                             </Box>
                             <Box type="tip" label="El examen con apuntes abiertos (atención)">
@@ -733,38 +734,38 @@
                 },
                 mcq: [
                     {
-                        pregunta: 'En una unidad de una LSTM, la compuerta de olvido vale \\(f_t \\approx 0.98\\) en cada paso. Por la ruta directa de la cinta, ¿qué fracción del gradiente que llega a \\(C_t\\) alcanza a \\(C_{t-50}\\)?',
+                        pregunta: 'En una unidad de una LSTM, la compuerta de olvido vale \\(f_t \\approx 0{,}98\\) en cada paso. Por el camino directo del estado de celda, ¿qué fracción del gradiente que llega a \\(C_t\\) alcanza a \\(C_{t-50}\\)?',
                         opciones: [
                             { texto: 'Toda (1): la actualización es una suma, así que el gradiente cruza intacto.', correcta: false,
                               justificacion: 'La suma evita multiplicar por \\(W_{hh}\\) y por la derivada de tanh, pero no por la compuerta de olvido: \\(\\partial C_t/\\partial C_{t-1} = \\operatorname{diag}(f_t)\\).' },
                             { texto: 'Cerca de 0,98, porque solo cuenta la compuerta del último paso.', correcta: false,
                               justificacion: 'Cada paso aporta su propio factor \\(f\\): en 50 pasos los factores se multiplican entre sí, no se queda solo el último.' },
-                            { texto: 'Prácticamente nada, como en una RNN simple.', correcta: false,
-                              justificacion: 'En una RNN simple cada paso multiplica por \\(W_{hh}\\) y por \\(1-h^2\\), y el producto suele hundirse. En la cinta solo interviene \\(f\\), y con \\(f \\approx 0.98\\) la señal se conserva en buena parte.' },
+                            { texto: 'Casi nada, porque el gradiente decae igual que en una RNN simple.', correcta: false,
+                              justificacion: 'En una RNN simple cada paso multiplica por \\(W_{hh}\\) y por \\(1-h^2\\), y el producto suele hundirse. En el estado de celda solo interviene \\(f\\), y con \\(f \\approx 0{,}98\\) la señal se conserva en buena parte.' },
                             { texto: 'Alrededor de 0,36, porque se multiplica por \\(f\\) en cada uno de los 50 pasos.', correcta: true,
-                              justificacion: '\\(0.98^{50} \\approx 0.36\\). La cinta mitiga el desvanecimiento: el gradiente sigue multiplicándose, pero solo por las compuertas de olvido, que la red puede mantener cerca de 1.' },
+                              justificacion: '\\(0{,}98^{50} \\approx 0{,}36\\). El diseño alivia el desvanecimiento: el gradiente sigue multiplicándose, pero solo por las compuertas de olvido, que la red puede aprender a mantener cerca de 1.' },
                         ],
                     },
                     {
-                        pregunta: 'Una pasarela de borde (tipo Raspberry Pi) predice la humedad de un invernadero cada 10 minutos con dependencias de pocas horas. ¿Qué argumento justifica probar primero una GRU?',
+                        pregunta: 'Una pasarela de borde (tipo Raspberry Pi), con poca memoria, predice la humedad de un invernadero cada 10 minutos. Entre una LSTM y una GRU del mismo tamaño de estado, ¿qué propiedad de la GRU pesa en ese equipo?',
                         opciones: [
                             { texto: 'Su estado de celda separado del oculto la hace más precisa en secuencias muy largas.', correcta: false,
                               justificacion: 'Eso describe a la LSTM: es ella la que tiene dos estados (\\(C_t\\) y \\(h_t\\)). La GRU los fusiona en uno solo.' },
-                            { texto: 'Tiene menos parámetros por unidad y cuesta menos cómputo por paso.', correcta: true,
-                              justificacion: 'Con dos compuertas y un solo estado, la GRU es más liviana y en muchas tareas rinde comparable a la LSTM (Chung et al., 2014). Aun así, conviene comparar ambas con los datos propios.' },
+                            { texto: 'Tiene tres bloques de pesos en lugar de cuatro: tres cuartas partes de los parámetros.', correcta: true,
+                              justificacion: 'Con dos compuertas y un candidato, la GRU tiene tres bloques de pesos; la LSTM, cuatro. En rendimiento la evidencia no da un ganador (Chung et al., 2014, no pudieron concluir cuál es mejor), así que conviene comparar ambas con los datos propios.' },
                             { texto: 'No sufre desvanecimiento porque reemplaza tanh por ReLU en el candidato.', correcta: false,
-                              justificacion: 'La GRU conserva tanh en el candidato \\(\\tilde{h}_t\\). Mitiga el desvanecimiento con su compuerta de actualización, que interpola entre el pasado y el candidato.' },
+                              justificacion: 'La GRU conserva tanh en el candidato \\(\\tilde{h}_t\\). Alivia el desvanecimiento con su compuerta de actualización, que combina el estado anterior y el candidato.' },
                             { texto: 'Se entrena sin BPTT, porque solo mira el paso anterior.', correcta: false,
                               justificacion: 'Toda red recurrente, la GRU incluida, se entrena con retropropagación a través del tiempo: el estado de cada paso depende de toda la historia.' },
                         ],
                     },
                     {
-                        pregunta: 'Un traductor seq2seq sin atención traduce bien frases de 8 palabras, pero en las de 40 olvida el comienzo. Al añadir la atención de Bahdanau, ¿qué recibe el decodificador en cada paso?',
+                        pregunta: 'Un traductor seq2seq sin atención traduce bien frases de 8 palabras y mal las de 40 (caso ilustrativo). Al añadir la atención de Bahdanau, ¿qué recibe el decodificador en cada paso?',
                         opciones: [
                             { texto: 'El mismo vector de contexto, pero de mayor dimensión para que quepa la frase.', correcta: false,
-                              justificacion: 'Agrandar el vector fijo aplaza el problema, pero no lo resuelve: toda la frase sigue comprimida en un único resumen.' },
+                              justificacion: 'Agrandar el vector fijo aplaza el problema: toda la frase sigue resumida en un único vector, calculado una sola vez.' },
                             { texto: 'Solo el último estado del codificador, leído de derecha a izquierda.', correcta: false,
-                              justificacion: 'Invertir el orden de lectura (Sutskever et al., 2014) ayuda en parte, pero el decodificador seguiría dependiendo de un solo vector.' },
+                              justificacion: 'Sutskever et al. (2014) invertían la frase de entrada y les funcionaba bien, pero eso no es la atención: el decodificador sigue dependiendo de un solo vector.' },
                             { texto: 'Un contexto nuevo: la suma ponderada de todos los estados del codificador.', correcta: true,
                               justificacion: '\\(c_t = \\sum_i \\alpha_{t,i} h_i\\): en cada paso los pesos \\(\\alpha_{t,i}\\) (una softmax) resaltan las palabras de entrada pertinentes, como un resaltador sobre los apuntes.' },
                             { texto: 'Todos los estados del codificador con el mismo peso \\(1/T\\), para no favorecer ninguna palabra.', correcta: false,
@@ -1214,7 +1215,7 @@
             { t: 'Atención (*attention*)', d: 'Mecanismo que asigna pesos a cada parte de la entrada para procesar el contexto globalmente, rompiendo la necesidad de procesar los datos en orden secuencial. Analogía: el examen con apuntes abiertos.' },
             { t: 'Autoatención (*self-attention*)', d: 'Variante de la atención donde cada *token* relaciona su importancia con todos los demás dentro de la misma secuencia. Es la clave para desambiguar palabras polisémicas como «vaina».' },
             { t: 'Autocodificador (AE, *autoencoder*)', d: 'Red de aprendizaje no supervisado que comprime la entrada a un código latente (cuello de botella) y la reconstruye. Útil para eliminar ruido, comprimir y detectar anomalías. Analogía: TransMilenio.' },
-            { t: 'BPTT (retropropagación a través del tiempo)', d: 'Algoritmo de entrenamiento de las RNN que «desenrolla» la red a través de los pasos de tiempo; computacionalmente costoso y propenso al desvanecimiento del gradiente.' },
+            { t: 'BPTT (retropropagación a través del tiempo)', d: 'Retropropagación aplicada a la red desenrollada en el tiempo; su costo crece con la longitud de la secuencia, y el gradiente puede desvanecerse o explotar.' },
             { t: 'Cuello de botella (*bottleneck*)', d: 'Capa central del autocodificador, de menor dimensión, que fuerza a la red a comprimir la información conservando solo lo esencial. Analogía: el bus articulado de TransMilenio.' },
             { t: 'CNN (red neuronal convolucional)', d: 'Red diseñada para datos con estructura de rejilla (imágenes). Usa conexiones locales y pesos compartidos inspirados en la corteza visual para extraer características jerárquicamente.' },
             { t: 'Compuerta (*gate*)',     d: 'Estructura sigmoide dentro de las celdas LSTM/GRU que regula el flujo de información como una válvula, con valores entre 0 (cerrada) y 1 (abierta).' },
@@ -1225,16 +1226,16 @@
             { t: '*Embedding* (vector de representación)', d: 'Representación de un concepto (palabra, imagen) como un vector en un espacio continuo donde la distancia geométrica refleja similitud semántica.' },
             { t: 'Equilibrio de Nash',   d: 'Estado de un juego en que ningún jugador mejora cambiando unilateralmente su estrategia. En una GAN se alcanza cuando \\(D(x)=1/2\\) y explica la fragilidad del entrenamiento.' },
             { t: 'Espacio latente',      d: 'Espacio vectorial comprimido donde se mapean las características fundamentales de los datos; navegarlo permite manipular conceptos de alto nivel. Analogía: el ajiaco santafereño (VAE).' },
-            { t: 'Estado de la celda (*cell state*)', d: 'Componente central de la LSTM: una «cinta transportadora» con interacciones lineales (sumas) que mitiga el desvanecimiento del gradiente; el gradiente la cruza casi intacto mientras la compuerta de olvido esté abierta.' },
+            { t: 'Estado de la celda (*cell state*)', d: 'Memoria interna de la LSTM, la «cinta transportadora» de la analogía: se actualiza por suma, y por ese camino el gradiente solo se multiplica por la compuerta de olvido.' },
             { t: 'Ajuste fino (*fine-tuning*)', d: 'Estrategia de aprendizaje por transferencia que descongela y reentrena las últimas capas con una tasa de aprendizaje baja. Apropiada cuando el conjunto de datos es grande o muy distinto de ImageNet.' },
             { t: 'Extracción de características (*feature extraction*)', d: 'Estrategia de aprendizaje por transferencia que congela los pesos de la red preentrenada y solo entrena un clasificador final nuevo. Apropiada con conjuntos de datos pequeños y similares a ImageNet.' },
             { t: 'GAN',                  d: 'Red generativa antagónica (Goodfellow et al., 2014): un generador y un discriminador compiten en un juego minimax. Analogía: la piquería vallenata.' },
-            { t: 'GRU (gated recurrent unit)', d: 'Arquitectura recurrente simplificada (2014): fusiona estado de celda y oculto y combina olvido y entrada en una compuerta de actualización. Con menos parámetros por unidad, cada paso cuesta menos cómputo que en la LSTM.' },
+            { t: 'GRU (gated recurrent unit)', d: 'Unidad recurrente con compuertas (Cho et al., 2014): un estado y dos compuertas, la de reinicio y la de actualización. Tiene tres cuartas partes de los parámetros de una LSTM del mismo tamaño.' },
             { t: 'ImageNet',             d: 'Base de datos con más de 14 millones de imágenes anotadas; base de la mayoría de modelos preentrenados usados en el aprendizaje por transferencia.' },
             { t: 'Invarianza a la traslación', d: 'Capacidad de reconocer un objeto sin importar su posición en la imagen. Los pesos compartidos dan equivarianza (el mapa se desplaza con el objeto); el *pooling* aporta una invarianza aproximada y local a pequeñas traslaciones.' },
             { t: 'Juego minimax',        d: 'Formulación que gobierna el entrenamiento de la GAN: \\(\\min_G \\max_D V(D,G)\\). Es de suma cero y su solución es un equilibrio de Nash.' },
             { t: 'Destilación del conocimiento (*knowledge distillation*)', d: 'Entrenar un modelo pequeño («estudiante») para imitar las salidas suaves de uno grande («maestro»), logrando un modelo ligero con desempeño cercano. Analogía: el guardaparques novato que aprende del rastreador veterano.' },
-            { t: 'LSTM (long short-term memory)', d: 'Arquitectura recurrente (1997) con celda de memoria y tres compuertas sigmoides (olvido, entrada y salida) que aprende dependencias a largo plazo; la compuerta de olvido, hoy estándar, la añadieron Gers et al. (2000).' },
+            { t: 'LSTM (long short-term memory)', d: 'Arquitectura recurrente (1997) con celda de memoria y compuertas sigmoides; la versión habitual tiene tres (olvido, entrada y salida), y la de olvido la añadieron Gers et al. (2000). Alivia el desvanecimiento del gradiente.' },
             { t: 'Colapso de modos (*mode collapse*)', d: 'Patología de la GAN en que el generador repite unas pocas muestras que engañan al discriminador, ignorando la diversidad de los datos.' },
             { t: 'Relleno (*padding*)',    d: 'Píxeles (usualmente ceros) añadidos al borde de la imagen antes de la convolución para conservar dimensiones y no perder información de los bordes.' },
             { t: '*Pooling* (submuestreo)', d: 'Submuestreo que reduce el tamaño espacial (p. ej., el *max pooling* toma el máximo de cada región), aportando invarianza aproximada a pequeñas traslaciones.' },

@@ -2408,8 +2408,8 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                 <PieFigura n="2.2.3" className="mt-2" fuente={<>elaboración propia{cita ? <>; la «cinta» del estado de la celda retoma la metáfora de {cita}</> : null}.</>}>
                     La LSTM como <strong>tuberías y válvulas</strong>: la memoria C recorre la tubería principal sufriendo solo
                     <strong> dos interacciones lineales</strong> —la válvula de olvido la multiplica (⊙ por f<sub>t</sub>) y se le suma (+) la
-                    <strong> memoria nueva</strong> (i<sub>t</sub> ⊙ C̃<sub>t</sub>)—, lo que preserva el gradiente. La válvula de salida (o<sub>t</sub>)
-                    decide cuánta memoria, filtrada por tanh, se expone como estado oculto h<sub>t</sub>. Las tres válvulas σ y la memoria
+                    <strong> memoria nueva</strong> (i<sub>t</sub> ⊙ C̃<sub>t</sub>)—: por ese camino, el gradiente solo se multiplica por f<sub>t</sub>. La válvula de salida (o<sub>t</sub>)
+                    decide cuánta memoria, filtrada por tanh, se entrega como estado oculto h<sub>t</sub>, que es la salida y también el h<sub>t−1</sub> del paso siguiente. Las tres válvulas σ y la memoria
                     candidata reciben las mismas entradas: x<sub>t</sub> y h<sub>t−1</sub>.
                 </PieFigura>
             </div>
@@ -2419,24 +2419,25 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
         /* ============================================================
            DIAGRAMA SVG: mecanismo de atención (Bahdanau)
            Mapa de calor de los pesos α que alinean la secuencia de
-           entrada (wayuunaiki) con la de salida (español).
+           entrada (inglés) con la de salida (español).
            Regla: dentro de <text> NO se usan delimitadores MathJax;
            solo texto nativo, <tspan baselineShift="sub"> y Unicode.
         ============================================================ */
         const AtencionSVG = () => {
-            const entradaLbl = ['h₁', 'h₂', 'h₃'];            // estados del encoder h_i
-            const salida = ['Yo', 'soy', 'wayuu'];            // posiciones de salida y_t
+            const entradaLbl = ['h1', 'h2', 'h3'];            // estados del codificador h_i (el subíndice se dibuja con tspan)
+            const entradaPal = ['the', 'green', 'house'];     // palabras de entrada (inglés)
+            const salida = ['la', 'casa', 'verde'];           // posiciones de salida y_t
             // Matriz de pesos α[t][i] (filas = salida t, columnas = entrada i); cada fila suma ≈ 1.
             const alpha = [
-                [0.80, 0.15, 0.05],
-                [0.70, 0.20, 0.10],
+                [0.85, 0.05, 0.10],
                 [0.05, 0.10, 0.85],
+                [0.05, 0.85, 0.10],
             ];
             const cel = 64;
             const gx = 200, gy = 90; // origen de la rejilla de pesos
             const tono = (v) => `rgba(61,0,141,${(0.12 + 0.82 * v).toFixed(3)})`; // morado USTA con opacidad ∝ α
             const [ref, angosto] = useDiagramaAngosto(476);
-            const aria = 'Mapa de calor de los pesos de atención que alinean cada palabra de salida con las palabras de entrada relevantes.';
+            const aria = 'Mapa de calor de pesos de atención ilustrativos para traducir «the green house» como «la casa verde». Cada fila suma 1. «la» pone 0,85 sobre «the»; «casa», 0,85 sobre «house»; «verde», 0,85 sobre «green»: la alineación no sigue el orden de la entrada.';
             const titulo = 'Cada fila corresponde a una palabra generada (salida) y cada columna a un estado del codificador (entrada); la intensidad de la celda es el peso de atención α que indica dónde mira el decodificador.';
             const nc = 60, ngx = 118, ngy = 104; // variante angosta
             return (
@@ -2446,11 +2447,13 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <svg viewBox="0 0 320 368" className="w-full block mx-auto" style={SVG_MOVIL} role="img" aria-label={aria}>
                         <title>{titulo}</title>
                         <text x={ngx + (3 * nc) / 2} y="22" textAnchor="middle" fontSize="14" fill="#3D008D" fontWeight="bold">Pesos de atención α</text>
-                        <text x={ngx + (3 * nc) / 2} y="41" textAnchor="middle" fontSize="12" fill="#64748B" fontStyle="italic">entrada (codificador) ↔</text>
-                        <text x={ngx + (3 * nc) / 2} y="57" textAnchor="middle" fontSize="12" fill="#64748B" fontStyle="italic">salida (decodificador)</text>
+                        <text x={ngx + (3 * nc) / 2} y="41" textAnchor="middle" fontSize="12" fill="#64748B" fontStyle="italic">columnas: entrada · filas: salida</text>
                         {/* h₁…h₃ con subíndice en tspan: los dígitos subíndice Unicode quedan diminutos a este tamaño */}
                         {entradaLbl.map((h, j) => (
-                            <text key={`ncol-${j}`} x={ngx + j * nc + nc / 2} y={ngy - 14} textAnchor="middle" fontSize="15" fill="#0E7490" fontWeight="bold">h<tspan baselineShift="sub" fontSize="12">{j + 1}</tspan></text>
+                            <g key={`ncol-${j}`}>
+                                <text x={ngx + j * nc + nc / 2} y={ngy - 28} textAnchor="middle" fontSize="15" fill="#0E7490" fontWeight="bold">h<tspan baselineShift="sub" fontSize="12">{j + 1}</tspan></text>
+                                <text x={ngx + j * nc + nc / 2} y={ngy - 9} textAnchor="middle" fontSize="12" fill="#64748B" fontStyle="italic">«{entradaPal[j]}»</text>
+                            </g>
                         ))}
                         {alpha.map((fila, t) => fila.map((v, i) => (
                             <g key={`na-${t}-${i}`}>
@@ -2476,12 +2479,15 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                         aria-label={aria}>
                         <title>{titulo}</title>
 
-                        <text x={gx + (3 * cel) / 2} y="40" textAnchor="middle" fontSize="13" fill="#3D008D" fontWeight="bold">Pesos de atención α</text>
-                        <text x={gx + (3 * cel) / 2} y="58" textAnchor="middle" fontSize="11" fill="#64748B" fontStyle="italic">entrada (codificador) ↔ salida (decodificador)</text>
+                        <text x={gx + (3 * cel) / 2} y="24" textAnchor="middle" fontSize="13" fill="#3D008D" fontWeight="bold">Pesos de atención α</text>
+                        <text x={gx + (3 * cel) / 2} y="42" textAnchor="middle" fontSize="11" fill="#64748B" fontStyle="italic">columnas: entrada (codificador) · filas: salida (decodificador)</text>
 
                         {/* Encabezados de columna: estados del encoder h_i */}
                         {entradaLbl.map((h, j) => (
-                            <text key={`col-${j}`} x={gx + j * cel + cel / 2} y={gy - 10} textAnchor="middle" fontSize="12" fill="#0E7490" fontWeight="bold">{h}</text>
+                            <g key={`col-${j}`}>
+                                <text x={gx + j * cel + cel / 2} y={gy - 24} textAnchor="middle" fontSize="13" fill="#0E7490" fontWeight="bold">h<tspan baselineShift="sub" fontSize="9">{j + 1}</tspan></text>
+                                <text x={gx + j * cel + cel / 2} y={gy - 8} textAnchor="middle" fontSize="11" fill="#64748B" fontStyle="italic">«{entradaPal[j]}»</text>
+                            </g>
                         ))}
 
                         {/* Celdas del mapa de calor */}
@@ -2514,9 +2520,9 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     </div>
                     {!angosto && <AvisoDesplazar />}
                     <PieFigura n="2.2.5" className="mt-2" fuente="elaboración propia (pesos ilustrativos, no calculados).">
-                        Mapa de alineamiento de una traducción del wayuunaiki al español: al generar «wayuu», el decodificador vuelca el
-                        85 % de su atención sobre el tercer estado del codificador; el contexto dinámico c<sub>t</sub> recupera selectivamente
-                        la información pertinente.
+                        Pesos de atención ilustrativos para traducir «the green house» como «la casa verde». Al generar «casa», el
+                        decodificador pone 0,85 de su atención en el tercer estado del codificador («house»), y al generar «verde», en el
+                        segundo («green»): la alineación no tiene por qué seguir el orden de la entrada. Cada fila suma 1.
                     </PieFigura>
                 </div>
             );
@@ -2616,20 +2622,22 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                 { x: 700, label: '5' },
             ];
             const backArrows = [
-                { from: 4, to: 3, color: '#ED1E79', mag: '1,0' },
-                { from: 3, to: 2, color: '#A855C7', mag: '0,25' },
-                { from: 2, to: 1, color: '#94A3B8', mag: '0,06' },
-                { from: 1, to: 0, color: '#CBD5E1', mag: '0,016' },
+                { from: 4, to: 3, color: '#ED1E79', mag: '× 0,25' },
+                { from: 3, to: 2, color: '#A855C7', mag: '× 0,25' },
+                { from: 2, to: 1, color: '#94A3B8', mag: '× 0,25' },
+                { from: 1, to: 0, color: '#94A3B8', mag: '× 0,25' },
             ];
+            // valor de ∂L/∂h en cada nodo (h1…h5), con el factor ilustrativo de 0,25 por paso
+            const valores = ['0,004', '0,016', '0,063', '0,25', '1'];
             const [ref, angosto] = useDiagramaAngosto(646);
-            const aria = 'Desvanecimiento del gradiente en una RNN desenrollada de cinco pasos. La retropropagación viaja de derecha a izquierda y su color se desvanece de rosa intenso a gris claro, mientras la magnitud del gradiente decae exponencialmente, con un factor ilustrativo de 0,25 por paso: 1,0; 0,25; 0,06; 0,016 y 0,004.';
+            const aria = 'Desvanecimiento del gradiente en una RNN desenrollada de cinco pasos, con un factor ilustrativo de 0,25 por paso. El gradiente vale 1 en h5, 0,25 en h4, 0,063 en h3, 0,016 en h2 y 0,004 en h1. La magnitud del gradiente decae exponencialmente, con un factor ilustrativo de 0,25 por paso: 1,0; 0,25; 0,06; 0,016 y 0,004.';
             const titulo = 'El gradiente parte con magnitud 1,0 en el último paso y se desvanece exponencialmente al retroceder en el tiempo, perdiendo casi toda su intensidad antes de alcanzar los primeros pasos.';
             const nnx = [46, 104, 162, 220, 278]; // variante angosta: misma cadena horizontal, nodos más juntos
             return (
                 <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4">
                     <div ref={ref} className="overflow-x-auto">
                     {angosto ? (
-                    <svg viewBox="0 0 320 200" className="w-full block mx-auto" style={SVG_MOVIL} role="img" aria-label={aria}>
+                    <svg viewBox="0 0 320 212" className="w-full block mx-auto" style={SVG_MOVIL} role="img" aria-label={aria}>
                         <title>{titulo}</title>
                         <g transform="translate(0 -60)">
                         <line x1="14" y1="150" x2="306" y2="150" stroke="#15803D" strokeWidth="3" />
@@ -2638,6 +2646,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                                 <circle cx={nnx[k]} cy="150" r="18" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
                                 <text x={nnx[k]} y={155} textAnchor="middle" fontSize="14" fill="#3D008D" fontWeight="bold">h<tspan baselineShift="sub" fontSize="12">{n.label}</tspan></text>
                                 <text x={nnx[k]} y={186} textAnchor="middle" fontSize="12" fill="#475569">paso {n.label}</text>
+                                <text x={nnx[k]} y={203} textAnchor="middle" fontSize="12" fill="#B91C1C" fontWeight="bold">{valores[k]}</text>
                             </g>
                         ))}
                         {backArrows.map((a, i) => {
@@ -2650,17 +2659,16 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                                     <path d={`M ${xs - 12} 134 C ${xs - 12} ${yTop}, ${xe + 12} ${yTop}, ${xe + 12} 134`} fill="none" stroke={a.color} strokeWidth={4 - i * 0.6} />
                                     <polygon points={`${xe + 12},136 ${xe + 6},125 ${xe + 18},125`} fill={a.color} />
                                     <rect x={xMid - 23} y={yTop - 24} width="46" height="21" rx="6" fill="#FFFFFF" stroke={a.color} strokeWidth="1.4" />
-                                    <text x={xMid} y={yTop - 9} textAnchor="middle" fontSize="12" fill={a.color} fontWeight="bold">{a.mag}</text>
+                                    <text x={xMid} y={yTop - 9} textAnchor="middle" fontSize="12" fill="#475569" fontWeight="bold">{a.mag}</text>
                                 </g>
                             );
                         })}
-                        <text x={nnx[4] + 12} y={110} textAnchor="middle" fontSize="12" fill="#ED1E79" fontWeight="bold">∂L (1,0)</text>
+                        <text x={nnx[4] + 12} y={110} textAnchor="middle" fontSize="12" fill="#BE185D" fontWeight="bold">∂L</text>
                         <line x1={nnx[4] + 12} y1={115} x2={nnx[4] + 12} y2={130} stroke="#ED1E79" strokeWidth="3" />
                         <polygon points={`${nnx[4] + 12},137 ${nnx[4] + 6},125 ${nnx[4] + 18},125`} fill="#ED1E79" />
-                        <text x="18" y="118" textAnchor="middle" fontSize="12" fill="#CBD5E1" fontWeight="bold">0,004</text>
-                        <rect x="14" y="204" width="292" height="46" rx="14" fill="#FCE9F3" stroke="#ED1E79" strokeWidth="1.4" />
-                        <text x="160" y="223" textAnchor="middle" fontSize="12" fill="#B91C1C" fontWeight="bold">∂L/∂h decae exponencialmente</text>
-                        <text x="160" y="240" textAnchor="middle" fontSize="12" fill="#B91C1C" fontWeight="bold">al retroceder en el tiempo</text>
+                        <rect x="14" y="216" width="292" height="46" rx="14" fill="#FCE9F3" stroke="#ED1E79" strokeWidth="1.4" />
+                        <text x="160" y="235" textAnchor="middle" fontSize="12" fill="#B91C1C" fontWeight="bold">Bajo cada paso: valor de ∂L/∂h,</text>
+                        <text x="160" y="252" textAnchor="middle" fontSize="12" fill="#B91C1C" fontWeight="bold">que decae al retroceder en el tiempo</text>
                         </g>
                     </svg>
                     ) : (
@@ -2673,6 +2681,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                                 <circle cx={n.x} cy="150" r="22" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
                                 <text x={n.x} y={147} textAnchor="middle" fontSize="12" fill="#3D008D" fontWeight="bold">h<tspan baselineShift="sub" fontSize="9">{n.label}</tspan></text>
                                 <text x={n.x} y={162} textAnchor="middle" fontSize="9" fill="#475569">paso {n.label}</text>
+                                <text x={n.x} y={194} textAnchor="middle" fontSize="13" fill="#B91C1C" fontWeight="bold">{valores[Number(n.label) - 1]}</text>
                             </g>
                         ))}
                         {backArrows.map((a, i) => {
@@ -2685,21 +2694,21 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                                     <path d={`M ${xs - 18} 132 C ${xs - 18} ${yTop}, ${xe + 18} ${yTop}, ${xe + 18} 132`} fill="none" stroke={a.color} strokeWidth={4 - i * 0.6} />
                                     <polygon points={`${xe + 18},134 ${xe + 11},122 ${xe + 25},122`} fill={a.color} />
                                     <rect x={xMid - 24} y={yTop - 22} width="48" height="20" rx="6" fill="#FFFFFF" stroke={a.color} strokeWidth="1.4" />
-                                    <text x={xMid} y={yTop - 8} textAnchor="middle" fontSize="11" fill={a.color} fontWeight="bold">{a.mag}</text>
+                                    <text x={xMid} y={yTop - 8} textAnchor="middle" fontSize="11" fill="#475569" fontWeight="bold">{a.mag}</text>
                                 </g>
                             );
                         })}
-                        <text x={nodes[4].x} y={108} textAnchor="middle" fontSize="11" fill="#ED1E79" fontWeight="bold">∂L (1,0)</text>
+                        <text x={nodes[4].x} y={108} textAnchor="middle" fontSize="11" fill="#BE185D" fontWeight="bold">∂L</text>
                         <line x1={nodes[4].x} y1={113} x2={nodes[4].x} y2={129} stroke="#ED1E79" strokeWidth="3" />
                         <polygon points={`${nodes[4].x},131 ${nodes[4].x - 6},119 ${nodes[4].x + 6},119`} fill="#ED1E79" />
-                        <text x="44" y="118" textAnchor="middle" fontSize="11" fill="#CBD5E1" fontWeight="bold">0,004</text>
+                        <text x="34" y="194" textAnchor="middle" fontSize="11" fill="#B91C1C" fontWeight="bold">∂L/∂h:</text>
                         <rect x="180" y="232" width="400" height="30" rx="14" fill="#FCE9F3" stroke="#ED1E79" strokeWidth="1.4" />
                         <text x="380" y="251" textAnchor="middle" fontSize="12" fill="#B91C1C" fontWeight="bold">∂L/∂h decae exponencialmente al retroceder en el tiempo</text>
                     </svg>
                     )}
                     </div>
                     {!angosto && <AvisoDesplazar />}
-                    <PieFigura n="2.2.2" className="mt-2" fuente="elaboración propia (factor ilustrativo).">Desvanecimiento del gradiente: al retropropagar de derecha a izquierda, ∂L/∂h<sub>t</sub> decae exponencialmente; con un factor ilustrativo de 0,25 por paso, 1,0 → 0,25 → 0,06 → 0,016 → 0,004, lo que impide aprender dependencias de largo plazo.</PieFigura>
+                    <PieFigura n="2.2.2" className="mt-2" fuente="elaboración propia (factor ilustrativo).">Desvanecimiento del gradiente: al retropropagar de derecha a izquierda, el valor de ∂L/∂h<sub>t</sub> que se lee bajo cada paso se multiplica por el mismo factor en cada flecha. Con un factor ilustrativo de 0,25 por paso, pasa de 1 en h<sub>5</sub> a 0,004 en h<sub>1</sub>. El factor real no es constante: depende de los pesos y de los estados, y en el explorador de la sección 4 ronda 0,8.</PieFigura>
                 </div>
             );
         };
@@ -2852,7 +2861,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                 )}
                 </div>
                 {!angosto && <AvisoDesplazar />}
-                <PieFigura n="2.2.4" className="mt-2">Celda GRU: un único estado h<sub>t</sub> y dos compuertas (reinicio r, actualización z), alimentadas por x<sub>t</sub> y h<sub>t−1</sub>; el candidato h̃<sub>t</sub> recibe x<sub>t</sub> y r<sub>t</sub> ⊙ h<sub>t−1</sub>. El estado final es la interpolación h<sub>t</sub> = z<sub>t</sub> ⊙ h<sub>t−1</sub> + (1−z<sub>t</sub>) ⊙ h̃<sub>t</sub>{cita ? <>, la forma de {cita} y de PyTorch</> : null}, notablemente más simple que la LSTM.</PieFigura>
+                <PieFigura n="2.2.4" className="mt-2">Celda GRU: un único estado h<sub>t</sub> y dos compuertas (reinicio r, actualización z), alimentadas por x<sub>t</sub> y h<sub>t−1</sub>; el candidato h̃<sub>t</sub> recibe x<sub>t</sub> y r<sub>t</sub> ⊙ h<sub>t−1</sub>. El estado final es la interpolación h<sub>t</sub> = z<sub>t</sub> ⊙ h<sub>t−1</sub> + (1−z<sub>t</sub>) ⊙ h̃<sub>t</sub>{cita ? <>, la forma de {cita}</> : null}: un estado y una compuerta menos que la LSTM de la Figura 2.2.3.</PieFigura>
             </div>
             );
         };
@@ -2866,244 +2875,403 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <SectionHeader title="Capítulo 2.2 — Modelos secuenciales (RNN, LSTM, GRU) y atención" icon={Icons.Repeat} />
 
                     <p>
-                        Mientras que las redes convolucionales asumen una rejilla espacial estática, una enorme porción de los datos
-                        relevantes para Colombia es <strong>secuencial</strong>: el clima de los Andes, el habla del español
-                        colombiano, las transacciones bancarias y los pedidos de domicilios suceden <em>en el tiempo</em>, y el
-                        significado de cada elemento depende de lo que vino antes. Este capítulo recorre por qué las redes
-                        recurrentes (<strong>RNN</strong>) capturan esa memoria pero colapsan en secuencias largas, cómo la
-                        <strong> LSTM</strong> y la <strong>GRU</strong> rescatan el gradiente con compuertas, y cómo el
-                        <strong> mecanismo de atención</strong> de Bahdanau rompió el cuello de botella del esquema
-                        codificador-decodificador (<em>encoder-decoder</em>), abriendo la puerta a los Transformers del <strong>Capítulo 2.3 §6</strong>.
+                        Las redes convolucionales del Capítulo 2.1 trabajan sobre una rejilla. Muchos datos, en cambio, llegan
+                        como una <strong>secuencia</strong>: la lluvia de cada mes, las palabras de una frase, las transacciones de
+                        una cuenta. Su orden importa, y lo que significa cada elemento depende de los anteriores. Este capítulo
+                        presenta las redes recurrentes (<strong>RNN</strong>), explica por qué les cuesta aprender dependencias
+                        largas, muestra cómo la <strong>LSTM</strong> y la <strong>GRU</strong> alivian ese problema con compuertas y
+                        termina con el <strong>mecanismo de atención</strong>, que prepara la llegada de los Transformers del{' '}
+                        <strong>Capítulo 2.3 §6</strong>.
+                    </p>
+                    <Box type="info" label="Resultados de aprendizaje del capítulo">
+                        <p>Al terminar el capítulo se espera poder:</p>
+                        <ul>
+                            <li><strong>Reconocer</strong> datos secuenciales y explicar por qué no cumplen el supuesto de independencia.</li>
+                            <li><strong>Calcular</strong> un paso de una RNN y explicar la retropropagación a través del tiempo.</li>
+                            <li><strong>Explicar</strong> el desvanecimiento y la explosión del gradiente, y <strong>aplicar</strong> el recorte.</li>
+                            <li><strong>Calcular</strong> un paso de una LSTM y explicar qué hace cada compuerta.</li>
+                            <li><strong>Comparar</strong> la LSTM y la GRU por sus parámetros y por la evidencia disponible.</li>
+                            <li><strong>Explicar</strong> el cuello de botella del esquema codificador-decodificador y <strong>calcular</strong> los pesos de atención.</li>
+                        </ul>
+                    </Box>
+                    <p className="text-sm text-gray-600">
+                        Notación del capítulo: {String.raw`\(x_t\)`} es la entrada del paso {String.raw`\(t\)`} (los pasos se cuentan
+                        desde 1), {String.raw`\(h_t\)`} el estado oculto y {String.raw`\(C_t\)`} el estado de celda de la LSTM. La{' '}
+                        {String.raw`\(c\)`} minúscula se reserva para el vector de contexto de la sección 6. Los decimales se
+                        escriben con coma.
                     </p>
 
                     {/* ============== 1. Fenomenología de los datos secuenciales ============== */}
-                    <h3>1. La naturaleza secuencial del dato colombiano</h3>
+                    <h3>1. Datos secuenciales</h3>
                     <p>
-                        En el aprendizaje supervisado clásico se asume que las muestras son <em>independientes e idénticamente
-                        distribuidas</em>. La realidad, sin embargo, es dependiente del contexto histórico. Dos dominios lo ilustran
-                        con nitidez.
+                        Buena parte del aprendizaje supervisado supone que los ejemplos son independientes entre sí y que provienen
+                        de una misma distribución <Cita k="goodfellow2016deep" p="§5.2, p. 109" />. En una secuencia, ese supuesto no
+                        vale para sus elementos: puede seguir suponiéndose que las secuencias completas (un documento, la historia
+                        clínica de un paciente) son independientes unas de otras, pero no que lo sean los datos que llegan en cada
+                        paso <Cita k="zhang2023dive" p="§9.1" />. Dos ejemplos lo muestran.
                     </p>
-                    <h4>Series hidrometeorológicas</h4>
+                    <h4>La lluvia de Bogotá</h4>
                     <p>
-                        La ubicación ecuatorial y la trisección de los Andes generan en Colombia regímenes de lluvia bimodales y
-                        unimodales que no caben en el patrón de cuatro estaciones. La precipitación de Bogotá sigue un
-                        régimen bimodal. En la estación El Dorado Catam, las normales climatológicas 1991–2020 del IDEAM dan
-                        unos 33 mm en enero, el mes más seco, y de 107 a 117 mm en las temporadas lluviosas (abril-mayo y
-                        octubre-noviembre), cuando llueve 12 o 13 días al mes, frente a unos 5 en enero <Cita k="ideam2026normales" />.
-                        Así, el estado del clima en un mes <em>t</em> está correlacionado no
-                        solo con <em>t−1</em>, sino con la estacionalidad de <em>t−12</em>. Un modelo de riego de precisión para
-                        café o flores que ignore la secuencia de lluvias de los meses previos (y, a escala diaria, de las últimas
-                        semanas) recomendaría riegos innecesarios.
+                        En la estación El Dorado Catam, las normales climatológicas 1991–2020 del IDEAM dan 32,9 mm de lluvia en
+                        enero, el valor más bajo del año, y entre 107 y 117 mm en abril, mayo, octubre y noviembre. En esos cuatro
+                        meses llueve entre 12 y 13,5 días (con 1 mm o más), frente a 4,9 días en enero{' '}
+                        <Cita k="ideam2026normales" p="hoja «Precipitación»" />. El año tiene, entonces, dos temporadas de lluvia, y
+                        el patrón se repite cada doce meses: para anticipar la lluvia de un mes sirve el mes anterior, pero también
+                        el mismo mes de otros años. Un modelo que reciba cada mes como un dato suelto, sin su historia, no puede
+                        aprovechar esa regularidad.
                     </p>
-                    <h4>Lenguaje natural: el español colombiano</h4>
+                    <h4>El español colombiano</h4>
                     <p>
-                        Una «bolsa de palabras» que ignora el orden pierde el significado pragmático. «No <strong>dar papaya</strong>»
-                        no habla de fruta sino de evitar riesgos; «<strong>hacer una vaca</strong>» es una colecta, no un bovino. El
-                        modelo debe procesar <Termino def={<><em>Token</em>: unidad mínima en que se segmenta el texto (palabra, subpalabra o carácter) antes de pasar por la red.</>}><em>token</em></Termino> a{' '}
-                        <em>token</em> manteniendo un «estado mental» que evolucione con la oración.
+                        En un texto, las unidades que el modelo recibe una tras otra se llaman <em>tokens</em>: son las unidades
+                        indivisibles en que se parte el texto, y qué se toma como <em>token</em> (una palabra, un carácter) es una
+                        decisión de diseño <Cita k="zhang2023dive" p="§9.2.2" />. El sentido de una expresión no es la suma del
+                        sentido de sus <em>tokens</em>. «No <strong>dar papaya</strong>» no habla de fruta, y «<strong>hacer una
+                        vaca</strong>» no habla de ganado: cada palabra se entiende por las que la acompañan. Un modelo que lea{' '}
+                        <em>token</em> a <em>token</em> necesita, por eso, conservar algo de lo que ya leyó.
                     </p>
                     <div className="overflow-x-auto my-4">
                         <table>
                             <thead>
-                                <tr><th>Expresión</th><th>Sentido literal (sin secuencia)</th><th>Sentido pragmático (con secuencia)</th></tr>
+                                <tr><th>Expresión</th><th>Lectura palabra por palabra</th><th>Sentido en contexto</th></tr>
                             </thead>
                             <tbody>
-                                <tr><td><strong>«No dar papaya»</strong></td><td>No entregar una fruta</td><td>Evitar exponerse a un riesgo</td></tr>
-                                <tr><td><strong>«Estar moscas»</strong></td><td>Presencia de insectos</td><td>Estar alerta y atento</td></tr>
-                                <tr><td><strong>«Hacer una vaca»</strong></td><td>Acción sobre un bovino</td><td>Colecta de dinero entre amigos</td></tr>
-                                <tr><td><strong>«Tener un filo»</strong></td><td>Objeto cortante</td><td>Tener mucha hambre</td></tr>
+                                <tr><td><strong>«No dar papaya»</strong></td><td>No entregar una fruta</td><td>No exponerse a un riesgo</td></tr>
+                                <tr><td><strong>«Estar moscas»</strong></td><td>Que haya insectos</td><td>Estar alerta</td></tr>
+                                <tr><td><strong>«Hacer una vaca»</strong></td><td>Fabricar un bovino</td><td>Reunir dinero entre varios</td></tr>
+                                <tr><td><strong>«Tener filo»</strong></td><td>Estar afilado</td><td>Tener mucha hambre</td></tr>
                             </tbody>
                         </table>
-                        <p className="text-xs text-gray-500 italic">Ambigüedad semántica y dependencia secuencial en modismos colombianos.</p>
+                        <p className="text-xs text-gray-500 italic">Modismos del español colombiano: el sentido depende del contexto. Ejemplos del curso.</p>
                     </div>
 
                     {/* ============== 2. RNN y desvanecimiento del gradiente ============== */}
-                    <h3>2. Redes recurrentes (RNN): memoria y su talón de Aquiles</h3>
+                    <h3>2. Redes recurrentes (RNN): una memoria con un límite</h3>
                     <p>
-                        Una <Termino def="Recurrent Neural Network: red que reutiliza el mismo bloque en cada paso temporal, propagando un estado oculto que actúa como memoria.">RNN</Termino> es
-                        una serie de copias de la misma red, cada una pasando un mensaje a su sucesora <Cita k="olah2015understanding" />. En el instante {String.raw`\(t\)`} recibe
-                        la entrada {String.raw`\(x_t\)`} y el estado oculto previo {String.raw`\(h_{t-1}\)`}, y calcula el nuevo estado, que es la memoria
-                        acumulada <Cita k="elman1990finding, goodfellow2016deep@cap. 10" />:
+                        Las redes recurrentes son una familia de redes neuronales para procesar datos
+                        secuenciales <Cita k="goodfellow2016deep" p="cap. 10, p. 367" />. Su idea central es guardar un{' '}
+                        <strong>estado oculto</strong> {String.raw`\(h_t\)`} que resume la secuencia hasta el paso {String.raw`\(t\)`}:
+                        en cada paso, el estado nuevo se calcula con la entrada actual {String.raw`\(x_t\)`} y el estado
+                        anterior {String.raw`\(h_{t-1}\)`} <Cita k="zhang2023dive" p="§9.4" />. Ese resumen, en general, pierde
+                        información, porque guarda en un vector de tamaño fijo una secuencia de longitud
+                        arbitraria <Cita k="goodfellow2016deep" p="§10.1, p. 370" />. Con una tangente hiperbólica como activación
+                        y una salida de clasificación, las ecuaciones son{' '}
+                        <Cita k="goodfellow2016deep" p="§10.2, p. 374, ec. 10.8–10.11" />:
                     </p>
-                    <Eq>{String.raw`$$ h_t = \tanh\!\big(W_{xh}\, x_t + W_{hh}\, h_{t-1} + b_h\big) \qquad \hat{y}_t = \mathrm{softmax}\!\big(W_{hy}\, h_t + b_y\big) $$`}</Eq>
+                    <Eq>{String.raw`$$ h_t = \tanh\!\big(W_{xh}\, x_t + W_{hh}\, h_{t-1} + b_h\big) $$`}</Eq>
+                    <Eq>{String.raw`$$ \hat{y}_t = \mathrm{softmax}\!\big(W_{hy}\, h_t + b_y\big) $$`}</Eq>
+                    <p>
+                        Las matrices {String.raw`\(W_{xh}\)`}, {String.raw`\(W_{hh}\)`} y {String.raw`\(W_{hy}\)`} conectan la entrada
+                        con el estado, el estado con el estado siguiente y el estado con la salida (Goodfellow et al. las
+                        llaman {String.raw`\(U\)`}, {String.raw`\(W\)`} y {String.raw`\(V\)`}). Son <strong>las mismas en todos los
+                        pasos</strong>, de modo que el número de parámetros no crece con la longitud de la
+                        secuencia <Cita k="zhang2023dive" p="§9.4.2" />. La Figura 2.2.1 muestra la red «desenrollada»: una copia del
+                        mismo bloque por cada paso. En PyTorch, la capa <code>nn.RNN</code> calcula la recurrencia de {String.raw`\(h_t\)`} (sin
+                        la capa de salida) y usa la tangente hiperbólica por
+                        defecto <Cita k="pytorch_nn" p="nn.RNN" />.
+                    </p>
 
                     <RNNUnrolledSVG />
 
+                    <Reto titulo="Reto práctico 1 · Dos pasos de una RNN" solucion={<>
+                        <p>{String.raw`\(h_1 = \tanh(0{,}5\cdot 1 + 0{,}8\cdot 0) = \tanh(0{,}5) \approx 0{,}462\)`}.</p>
+                        <p>{String.raw`\(h_2 = \tanh(0{,}5\cdot(-1) + 0{,}8\cdot 0{,}462)\)`}{' '}{String.raw`\(= \tanh(-0{,}130) \approx -0{,}130\)`}.</p>
+                        <p>El segundo estado no es {String.raw`\(\tanh(-0{,}5)\approx -0{,}462\)`}, que es lo que daría la entrada sola: el
+                        término {String.raw`\(W_{hh}\,h_1\)`} arrastra lo que la red vio en el primer paso.</p>
+                    </>}>
+                        Una RNN con un solo número por estado tiene {String.raw`\(W_{xh} = 0{,}5\)`}, {String.raw`\(W_{hh} = 0{,}8\)`},{' '}
+                        {String.raw`\(b_h = 0\)`} y parte de {String.raw`\(h_0 = 0\)`}. Recibe {String.raw`\(x_1 = 1\)`} y
+                        después {String.raw`\(x_2 = -1\)`}. Se pide calcular {String.raw`\(h_1\)`} y {String.raw`\(h_2\)`}.
+                    </Reto>
+
+                    <h4>Retropropagación a través del tiempo</h4>
                     <p>
-                        El entrenamiento usa <strong>retropropagación a través del tiempo</strong> (BPTT), descrita por <Cita k="werbos1990backpropagation" n />: como los pesos se comparten
-                        en todos los pasos, el gradiente total es la suma de los gradientes de cada paso. El problema aparece en el
-                        término {String.raw`\(\partial h_t / \partial h_k\)`}, que se expande como un producto de matrices jacobianas:
+                        Para entrenar la red no hace falta un algoritmo especial: se aplica la retropropagación al grafo
+                        desenrollado <Cita k="goodfellow2016deep" p="§10.2.2, pp. 378–379" />. El procedimiento se llama{' '}
+                        <strong>retropropagación a través del tiempo</strong> (BPTT, por su sigla en
+                        inglés) <Cita k="zhang2023dive" p="§9.7" />. Como los parámetros se comparten, el gradiente respecto de una
+                        matriz reúne la contribución de todos los pasos en que esa matriz
+                        interviene <Cita k="goodfellow2016deep" p="§10.2.2, pp. 379–380" />. El costo crece con la longitud: el tiempo
+                        de cómputo es proporcional al número de pasos y no se reduce paralelizando, porque cada paso necesita el
+                        anterior, y la memoria también, porque hay que guardar los estados del paso hacia
+                        adelante <Cita k="goodfellow2016deep" p="§10.2, p. 376" />.
                     </p>
-                    <Eq>{String.raw`$$ \frac{\partial h_t}{\partial h_k} = \prod_{j=k+1}^{t} \frac{\partial h_j}{\partial h_{j-1}} = \prod_{j=k+1}^{t} \mathrm{diag}\!\big(1-h_j^{2}\big)\, W_{hh} $$`}</Eq>
+                    <p>
+                        El problema aparece al medir cuánto influye un estado lejano {String.raw`\(h_k\)`} sobre uno
+                        posterior {String.raw`\(h_t\)`}. Por la regla de la cadena, esa influencia es un producto de jacobianos, uno
+                        por cada paso intermedio; para la RNN de arriba:
+                    </p>
+                    <Eq>{String.raw`$$ \frac{\partial h_t}{\partial h_k} = \prod_{j=k+1}^{t} \frac{\partial h_j}{\partial h_{j-1}} $$`}</Eq>
+                    <Eq>{String.raw`$$ \frac{\partial h_j}{\partial h_{j-1}} = \mathrm{diag}\!\big(1-h_j^{2}\big)\, W_{hh} $$`}</Eq>
                     <p className="text-xs text-gray-500 italic">
-                        Cada factor es el jacobiano {String.raw`\(\partial h_j/\partial h_{j-1}\)`} (como {String.raw`\(h_j=\tanh(\cdot)\)`}, su derivada es {String.raw`\(1-h_j^2\)`}); el producto se ordena de {String.raw`\(j=t\)`}, a la izquierda, a {String.raw`\(j=k+1\)`}. Con la convención de gradiente (vectores columna) cada factor aparece traspuesto, {String.raw`\(W_{hh}^{\top}\,\mathrm{diag}(1-h_j^2)\)`}, y el orden se invierte; la norma —y por tanto el argumento del desvanecimiento— es la misma.
+                        Derivación propia a partir de la ecuación de {String.raw`\(h_t\)`}: la derivada de la tangente hiperbólica
+                        es {String.raw`\(1-h_j^2\)`}. Pascanu et al. escriben el mismo producto para su forma de la red, con la matriz
+                        traspuesta <Cita k="pascanu2013difficulty" p="§1.1, ec. 5" />.
                     </p>
                     <p>
-                        Como la derivada de {String.raw`\(\tanh\)`} está acotada en {String.raw`\((0,\,1]\)`}, si el mayor valor singular de
-                        {String.raw` \(W_{hh}\)`} es menor que 1 (condición suficiente), el producto de {String.raw`\(t-k\)`} matrices tiende
-                        <strong> exponencialmente a cero</strong>: el <strong>desvanecimiento del gradiente</strong> <Cita k="bengio1994learning, pascanu2013difficulty" />. La red aprende
-                        dependencias cortas, pero olvida las largas.
+                        Igual que un producto de {String.raw`\(t-k\)`} números puede encogerse hasta cero o crecer sin límite, también
+                        puede hacerlo, en alguna dirección, este producto de matrices <Cita k="pascanu2013difficulty" p="§2.1" />. Pascanu et al. demuestran
+                        una condición <strong>suficiente</strong> para que el gradiente se desvanezca: que el mayor autovalor de la
+                        matriz recurrente, en valor absoluto, sea menor que {String.raw`\(1/\gamma\)`}, donde {String.raw`\(\gamma\)`} es
+                        una cota de la derivada de la activación ({String.raw`\(\gamma = 1\)`} para la tangente hiperbólica); en ese
+                        caso, las contribuciones de largo plazo tienden a cero exponencialmente
+                        con {String.raw`\(t-k\)`} <Cita k="pascanu2013difficulty" p="§2.1, ec. 6–7" />. Es
+                        el <strong>desvanecimiento del gradiente</strong> (Figura 2.2.2).
                     </p>
 
                     <VanishingGradientSVG />
 
-                    <Box type="tip" label="Analogía local — el teléfono roto">
-                        Como en el juego del <strong>teléfono roto</strong>: una frase —«aumentar la producción de café suave»— se
-                        susurra de oído en oído a lo largo de una fila de 50 personas (los pasos temporales) y en cada relevo se
-                        distorsiona un poco; al final llega irreconocible (la señal hacia adelante se <strong>desvanece</strong>). Y como
-                        nadie puede rastrear en qué oído se torció el mensaje para enmendarlo, la <em>corrección</em> (el gradiente)
-                        tampoco alcanza a las primeras personas de la fila: la red ajusta bien lo reciente, pero no las dependencias de
-                        largo plazo.
+                    <p>
+                        La consecuencia no es que las dependencias largas sean imposibles de aprender, sino que la señal que las
+                        enseña es exponencialmente más débil que la de las dependencias cortas, y aprenderlas puede tomar muchísimo
+                        tiempo <Cita k="goodfellow2016deep" p="§10.7, pp. 396–398" />. Bengio et al. mostraron que la dificultad
+                        crece con la duración de las dependencias <Cita k="bengio1994learning" p="resumen" />.
+                    </p>
+                    <Box type="tip" label="Analogía — el teléfono roto">
+                        En el juego del <strong>teléfono roto</strong>, una frase se susurra de oído en oído a lo largo de una fila
+                        y en cada relevo se deforma un poco. La analogía tiene dos mitades. Hacia adelante, el mensaje llega
+                        cambiado al final de la fila: el estado oculto resume con pérdida. Hacia atrás, si el último jugador quiere
+                        avisar al primero qué debe corregir, el aviso también pasa por todos los relevos y llega debilitado: eso es
+                        lo que le ocurre al gradiente. La segunda mitad es la que este apartado describe.
                     </Box>
-                    <Box type="warn" label="El olvido en dos dominios">
-                        <strong>Clima:</strong> una RNN predice la lluvia de mañana a partir de la de hoy, pero no captura el ciclo de
-                        «El Niño», que depende de temperaturas oceánicas de hace meses. <strong>Lenguaje:</strong> en «Los
-                        estudiantes… que estudiaron toda la noche, están…», la RNN olvida el sujeto plural y rompe la concordancia.
+                    <Box type="warn" label="Dos ejemplos ilustrativos">
+                        <strong>Clima:</strong> a una RNN simple le resulta fácil relacionar la lluvia de un mes con la del
+                        anterior, y difícil relacionarla con lo que ocurrió un año antes. <strong>Lenguaje:</strong> en «Los
+                        estudiantes que estudiaron toda la noche en la biblioteca <em>están</em> cansados», el verbo concuerda con
+                        un sujeto que quedó ocho palabras atrás; cuanto más larga la oración intermedia, más débil la señal que
+                        enseña esa concordancia.
                     </Box>
 
                     <h4>La otra cara: la explosión del gradiente</h4>
                     <p>
-                        El mismo producto de jacobianas explica el fenómeno opuesto. Si el mayor valor singular de
-                        {String.raw` \(W_{hh}\)`} <strong>supera</strong> 1, el producto de {String.raw`\(t-k\)`} matrices
-                        <strong> puede</strong> crecer <strong>exponencialmente</strong>: el <strong>gradiente explota</strong>, las actualizaciones se
-                        vuelven enormes y la pérdida diverge (suelen aparecer valores <span className="inline-code">NaN</span>).
-                        Es la imagen especular del desvanecimiento: con {String.raw`\(\lVert W_{hh}\rVert < 1\)`} la señal se
-                        diluye y con {String.raw`\(\lVert W_{hh}\rVert > 1\)`} puede amplificarse sin control; esa es la condición necesaria de la explosión <Cita k="pascanu2013difficulty" />.
+                        El mismo producto puede crecer en lugar de encogerse. Para que el gradiente <strong>explote</strong> es{' '}
+                        <strong>necesario</strong> que el mayor autovalor de la matriz recurrente supere{' '}
+                        {String.raw`\(1/\gamma\)`} <Cita k="pascanu2013difficulty" p="§2.1" />; es condición necesaria, no suficiente.
+                        Los dos problemas no son igual de frecuentes: el gradiente se desvanece la mayor parte de las veces y
+                        explota pocas, pero con mucho daño para la optimización <Cita k="goodfellow2016deep" p="§10.7, p. 396" />.
+                        Un gradiente muy grande puede lanzar los parámetros lejos, a una región donde la pérdida es mayor, y deshacer
+                        buena parte de lo aprendido <Cita k="goodfellow2016deep" p="§10.11.1, p. 409" />.
                     </p>
-                    <Box type="warn" label={<>Remedio estándar — recorte de gradiente (<em>gradient clipping</em>)</>}>
-                        El <strong>recorte de gradiente</strong> <Cita k="pascanu2013difficulty" /> acota la norma del gradiente a un umbral {String.raw`\(\tau\)`} antes de cada actualización: si
-                        {String.raw` \(\lVert g\rVert > \tau\)`}, se reescala
-                        {String.raw` \(g \leftarrow \tau\, g/\lVert g\rVert\)`}, conservando la <em>dirección</em> del gradiente
-                        pero limitando su <em>magnitud</em>. Es la salvaguarda habitual al entrenar redes recurrentes con
-                        secuencias largas: barata, sencilla y muy eficaz frente a la divergencia. El desvanecimiento, en cambio,
-                        no se corrige recortando: exige el rediseño arquitectónico que introduce la LSTM.
+                    <Box type="warn" label={<>Remedio habitual — recorte de gradiente (<em>gradient clipping</em>)</>}>
+                        <p>
+                            El <strong>recorte de la norma</strong> fija un umbral {String.raw`\(\tau\)`} y, antes de actualizar los
+                            parámetros, reescala el gradiente {String.raw`\(g\)`} cuando su norma lo
+                            alcanza <Cita k="pascanu2013difficulty" p="§3.2, algoritmo 1" />:
+                        </p>
+                        <Eq>{String.raw`$$ \text{si } \lVert g\rVert \ge \tau:\qquad g \leftarrow \frac{\tau}{\lVert g\rVert}\, g $$`}</Eq>
+                        <p>
+                            Como todo el gradiente se multiplica por un mismo factor, el paso conserva su dirección y solo cambia su
+                            tamaño <Cita k="goodfellow2016deep" p="§10.11.1, p. 410" />. El umbral es un hiperparámetro
+                            más <Cita k="pascanu2013difficulty" p="§3.2" />. En PyTorch lo hace la función{' '}
+                            <code>clip_grad_norm_</code>, de <code>torch.nn.utils</code>, que calcula la norma de los
+                            gradientes de todos los parámetros como si fueran un solo
+                            vector <Cita k="pytorch_nn" p="clip_grad_norm_" />.
+                        </p>
+                        <p>
+                            El recorte ayuda con la explosión, pero <strong>no con el
+                            desvanecimiento</strong> <Cita k="goodfellow2016deep" p="§10.11.2, p. 411" />. Para tratar el desvanecimiento,
+                            Pascanu et al. proponen un término de regularización <Cita k="pascanu2013difficulty" p="§3.3" />; la otra
+                            vía, que es la de este capítulo, es cambiar la arquitectura, como hace la LSTM.
+                        </p>
                     </Box>
+                    <Reto titulo="Reto práctico 2 · Recortar un gradiente" solucion={<>
+                        <p>{String.raw`\(\lVert g\rVert = \sqrt{3^2 + 4^2} = 5\)`}, que supera el umbral. El gradiente recortado
+                        es {String.raw`\(g \leftarrow \tfrac{1}{5}\,(3,\ 4) = (0{,}6;\ 0{,}8)\)`}, de norma 1.</p>
+                        <p>La proporción entre las dos componentes (3 a 4) no cambia: se conserva la dirección. Si el gradiente
+                        fuera {String.raw`\((0{,}3;\ 0{,}4)\)`}, de norma 0,5, el recorte lo dejaría igual.</p>
+                    </>}>
+                        El gradiente de un modelo con dos parámetros es {String.raw`\(g = (3,\ 4)\)`} y el umbral
+                        es {String.raw`\(\tau = 1\)`}. Se pide calcular el gradiente recortado y decir qué se conserva.
+                    </Reto>
 
                     {/* ============== 3. LSTM ============== */}
-                    <h3>3. LSTM: ingeniería de la memoria persistente</h3>
+                    <h3>3. LSTM: una memoria con compuertas</h3>
                     <p>
-                        Para mantener dependencias largas, <Cita k="hochreiter1997long" n /> introdujeron la <strong>Long Short-Term
-                        Memory</strong> (LSTM). Su innovación es separar la memoria en dos canales: el <strong>estado de celda</strong>
-                        {String.raw` \(C_t\)`} —memoria de largo plazo, una «cinta transportadora» con interacciones lineales, en la
-                        metáfora de <Cita k="olah2015understanding" n />— y el <strong>estado oculto</strong> {String.raw`\(h_t\)`} (memoria de corto plazo y salida
-                        filtrada). El flujo se regula con tres <strong>compuertas</strong> sigmoides que emiten valores entre 0
-                        (cerrar/olvidar) y 1 (abrir/recordar). La compuerta de olvido, hoy estándar, la introdujeron <Cita k="gers2000learning" n />:
-                        la LSTM original de 1997 solo tenía compuertas de entrada y de salida.
+                        La <strong>memoria larga de corto plazo</strong> (LSTM, <em>long short-term memory</em>) fue una de las
+                        primeras técnicas para tratar el desvanecimiento del gradiente, y una de las de más
+                        éxito <Cita k="zhang2023dive" p="§10.1" />. Hochreiter y Schmidhuber la presentaron en 1997: su celda de
+                        memoria se construye alrededor de una unidad lineal conectada consigo misma con peso fijo, a la que llamaron{' '}
+                        <em>carrusel de error constante</em>, y dos compuertas multiplicativas, de entrada y de salida, que abren y
+                        cierran el acceso a ella <Cita k="hochreiter1997long" p="pp. 1 y 6" />. La <strong>compuerta de
+                        olvido</strong>, que permite a la celda aprender a reiniciarse, la añadieron Gers et
+                        al. <Cita k="gers2000learning" p="resumen" />. La versión con las tres compuertas es la que se usa hoy y la
+                        que sigue este capítulo.
+                    </p>
+                    <p>
+                        La celda guarda dos vectores: el <strong>estado de celda</strong> {String.raw`\(C_t\)`}, que es la memoria
+                        interna, y el <strong>estado oculto</strong> {String.raw`\(h_t\)`}, que es el único de los dos que pasa a la capa de
+                        salida <Cita k="zhang2023dive" p="§10.1, resumen" />. Los dos pasan al paso siguiente. Las tres compuertas son capas con
+                        activación sigmoide <Cita k="zhang2023dive" p="§10.1.1.2" />. Cada una de sus componentes es, por tanto, un número
+                        entre 0 y 1: una compuerta regula, no conmuta. La Figura 2.2.3 muestra la celda completa.
                     </p>
 
-                    <LSTMCellSVG cita={<Cita k="olah2015understanding" n />} />
+                    <LSTMCellSVG cita={<Cita k="olah2015understanding" p="«The Core Idea Behind LSTMs»" n />} />
 
                     <h4>Compuerta de olvido</h4>
-                    <p>Decide qué información del estado anterior {String.raw`\(C_{t-1}\)`} es irrelevante y debe descartarse:</p>
+                    <p>Decide cuánto del estado anterior {String.raw`\(C_{t-1}\)`} se conserva:</p>
                     <Eq>{String.raw`$$ f_t = \sigma\!\big(W_{xf}\, x_t + W_{hf}\, h_{t-1} + b_f\big) $$`}</Eq>
 
-                    <h4>Compuerta de entrada y candidatos</h4>
-                    <p>El filtro de selección {String.raw`\(i_t\)`} decide qué se actualiza y el generador {String.raw`\(\tilde{C}_t\)`} crea los nuevos valores candidatos:</p>
-                    <Eq>{String.raw`$$ i_t = \sigma\!\big(W_{xi}\, x_t + W_{hi}\, h_{t-1} + b_i\big) \qquad \tilde{C}_t = \tanh\!\big(W_{xc}\, x_t + W_{hc}\, h_{t-1} + b_c\big) $$`}</Eq>
+                    <h4>Compuerta de entrada y candidato</h4>
+                    <p>
+                        La compuerta {String.raw`\(i_t\)`} decide cuánto del valor nuevo se añade, y el
+                        candidato {String.raw`\(\tilde{C}_t\)`}, con tangente hiperbólica, es ese valor nuevo:
+                    </p>
+                    <Eq>{String.raw`$$ i_t = \sigma\!\big(W_{xi}\, x_t + W_{hi}\, h_{t-1} + b_i\big) $$`}</Eq>
+                    <Eq>{String.raw`$$ \tilde{C}_t = \tanh\!\big(W_{xc}\, x_t + W_{hc}\, h_{t-1} + b_c\big) $$`}</Eq>
 
                     <h4>Actualización del estado de celda</h4>
-                    <p>El paso clave: el nuevo estado se obtiene por <strong>suma</strong>, no por multiplicación encadenada.</p>
+                    <p>El estado nuevo es una <strong>suma</strong>: lo que se conserva del anterior más lo que se añade.</p>
                     <Eq>{String.raw`$$ C_t = f_t \odot C_{t-1} + i_t \odot \tilde{C}_t $$`}</Eq>
-                    <Box type="tip" label="Analogía local — la cinta transportadora">
-                        El estado de celda {String.raw`\(C_t\)`} es una cinta transportadora que recorre toda la secuencia: en cada
-                        estación (cada paso temporal), la compuerta de olvido le quita parte de la carga y la de entrada le suma piezas
-                        nuevas, pero la cinta no se reemplaza. Por eso la información viaja lejos sin degradarse. La metáfora es de{' '}
-                        <Cita k="olah2015understanding" n />.
-                    </Box>
-                    <Box type="info" label="Por qué la suma protege el gradiente">
-                        Por la ruta directa de la cinta, {String.raw`\(\partial C_t/\partial C_{t-1}=\mathrm{diag}(f_t)\)`}: no intervienen
-                        ni {String.raw`\(W_{hh}\)`} ni la derivada de tanh, solo la compuerta de olvido. Mientras la red mantenga
-                        {String.raw` \(f_t\approx 1\)`}, el gradiente cruza muchos pasos casi intacto. Es el <em>carrusel de error
-                        constante</em> de <Cita k="hochreiter1997long" n />, que en su versión original fijaba ese factor en 1. Si
-                        {String.raw` \(f_t\)`} se cierra, la cinta olvida a propósito, y con ella el gradiente. Por eso la LSTM puede
-                        recordar el sujeto plural del inicio de una oración larga («Los estudiantes… que estudiaron toda la noche…»)
-                        para concordar el verbo al final.
-                    </Box>
 
                     <h4>Compuerta de salida</h4>
-                    <p>Decide qué parte del estado interno {String.raw`\(C_t\)`} se expone como salida {String.raw`\(h_t\)`}:</p>
-                    <Eq>{String.raw`$$ o_t = \sigma\!\big(W_{xo}\, x_t + W_{ho}\, h_{t-1} + b_o\big) \qquad h_t = o_t \odot \tanh(C_t) $$`}</Eq>
+                    <p>Decide cuánto del estado de celda se entrega como estado oculto:</p>
+                    <Eq>{String.raw`$$ o_t = \sigma\!\big(W_{xo}\, x_t + W_{ho}\, h_{t-1} + b_o\big) $$`}</Eq>
+                    <Eq>{String.raw`$$ h_t = o_t \odot \tanh(C_t) $$`}</Eq>
+                    <p>
+                        Las ecuaciones y los nombres de los pesos son los de <Cita k="zhang2023dive" p="§10.1.1" n />, con vectores
+                        columna. El símbolo {String.raw`\(\odot\)`} es el producto elemento a elemento. PyTorch escribe las mismas
+                        ecuaciones en <code>nn.LSTM</code>, con algunas diferencias de forma: nombra de otro modo los pesos, llama {String.raw`\(g_t\)`} al
+                        candidato y guarda dos sesgos por bloque, uno junto a los pesos de la entrada y otro junto a los del
+                        estado <Cita k="pytorch_nn" p="nn.LSTM" />.
+                    </p>
+                    <Box type="tip" label="Analogía — la cinta transportadora">
+                        Olah compara el estado de celda con una <strong>cinta transportadora</strong> que recorre toda la cadena con
+                        solo algunas interacciones lineales menores <Cita k="olah2015understanding" p="«The Core Idea Behind LSTMs»" />.
+                        En cada paso, la compuerta de olvido retira parte de la carga y la de entrada añade carga nueva; la cinta no
+                        se sustituye.
+                    </Box>
+                    <Box type="info" label="Por qué la suma alivia el desvanecimiento">
+                        <p>
+                            Por el camino directo del estado de celda, la derivada de un paso es solo la compuerta de
+                            olvido: {String.raw`\(\partial C_t/\partial C_{t-1} = \mathrm{diag}(f_t)\)`}. En ese camino no aparecen la
+                            matriz recurrente ni la derivada de la tangente hiperbólica (derivación propia a partir de la ecuación
+                            de {String.raw`\(C_t\)`}). Si la red mantiene {String.raw`\(f_t\)`} cerca de 1, el gradiente atraviesa muchos
+                            pasos casi sin cambiar; si la cierra, olvida a propósito, y el gradiente con ella.
+                        </p>
+                        <p>
+                            Esto <strong>alivia</strong> el problema; no lo elimina. D2L lo dice así: en la práctica, el diseño
+                            alivia el desvanecimiento y da modelos mucho más fáciles de entrenar con secuencias
+                            largas <Cita k="zhang2023dive" p="§10.1.1.4" />. Y depende de cómo arranque la compuerta: con la
+                            inicialización habitual vale cerca de 0,5, lo que introduce un factor de 0,5 por paso, y por eso se
+                            recomienda iniciar su sesgo en 1 o 2 <Cita k="jozefowicz2015empirical" p="§2.2" />.
+                        </p>
+                    </Box>
+                    <Reto titulo="Reto práctico 3 · Un paso de una LSTM y veinte pasos de gradiente" solucion={<>
+                        <p>{String.raw`\(C_t = 0{,}9\cdot 0{,}5 + 0{,}2\cdot 0{,}8\)`}{' '}{String.raw`\(= 0{,}45 + 0{,}16 = 0{,}61\)`}.</p>
+                        <p>{String.raw`\(h_t = 0{,}6\cdot\tanh(0{,}61)\)`}{' '}{String.raw`\(\approx 0{,}6\cdot 0{,}544 \approx 0{,}326\)`}. El estado oculto no es el
+                        estado de celda: es una versión acotada y filtrada de él.</p>
+                        <p>Por el camino directo, tras 20 pasos queda {String.raw`\(0{,}9^{20} \approx 0{,}12\)`} del gradiente
+                        con {String.raw`\(f = 0{,}9\)`}, y {String.raw`\(0{,}5^{20} \approx 0{,}000001\)`} con {String.raw`\(f = 0{,}5\)`}.
+                        La compuerta no garantiza la memoria: la hace posible si aprende a quedarse abierta.</p>
+                    </>}>
+                        En una LSTM de un solo número por estado, en cierto paso las compuertas
+                        valen {String.raw`\(f_t = 0{,}9\)`}, {String.raw`\(i_t = 0{,}2\)`} y {String.raw`\(o_t = 0{,}6\)`}; el candidato
+                        es {String.raw`\(\tilde{C}_t = 0{,}8\)`} y el estado anterior, {String.raw`\(C_{t-1} = 0{,}5\)`}. Se pide
+                        calcular {String.raw`\(C_t\)`} y {String.raw`\(h_t\)`}. Después, suponiendo que la compuerta de olvido vale lo mismo
+                        en todos los pasos, se pide calcular qué fracción del gradiente queda tras 20 pasos por el camino directo
+                        con {String.raw`\(f = 0{,}9\)`} y con {String.raw`\(f = 0{,}5\)`}.
+                    </Reto>
 
-                    <CalloutPro tema="info" titulo="Detección de fraude: una anomalía secuencial (caso ilustrativo)" subtitulo="El fraude es una anomalía secuencial, no un evento aislado" icon="fa-shield-halved">
-                        Considérese el sistema antifraude de un banco digital. Una compra de 200.000 pesos es normal. Pero la <em>secuencia</em> consulta de saldo (Bogotá) → compra pequeña
-                        (Bogotá) → compra grande (Miami, una hora después) es físicamente imposible. La LSTM mantiene en {String.raw`\(C_t\)`} el
-                        perfil de comportamiento del usuario; al procesar la transacción de Miami detecta la discrepancia con el estado
-                        previo y dispara una verificación. La <strong>compuerta de olvido</strong> es la que aprende a descartar la
-                        ubicación antigua cuando el cliente se muda, evitando marcar como fraude todas sus nuevas compras legítimas.
+                    <CalloutPro tema="info" titulo="Detección de fraude: una anomalía de secuencia (caso ilustrativo)" subtitulo="Lo extraño no es una compra, sino el orden de varias" icon="fa-shield-halved">
+                        Una compra de 200.000 pesos es normal. La <em>secuencia</em> consulta de saldo en Bogotá → compra pequeña en
+                        Bogotá → compra grande en una tienda de Miami una hora después no lo es, si las compras son presenciales.
+                        Un modelo recurrente entrenado con el historial de cada cliente podría señalar esa transacción porque no
+                        concuerda con lo que resume su estado. Y una compuerta de olvido que aprenda a descartar la ciudad anterior
+                        cuando el cliente se muda evitaría marcar como sospechosas todas sus compras nuevas. El caso es
+                        ilustrativo: muestra para qué sirve cada pieza, no describe un sistema real.
                     </CalloutPro>
 
                     {/* ============== 4. GRU + comparativa ============== */}
-                    <h3>4. GRU: eficiencia y velocidad</h3>
+                    <h3>4. GRU: la misma idea con menos piezas</h3>
                     <p>
-                        <Cita k="cho2014learning" n /> propusieron la <strong>Gated Recurrent Unit</strong> (GRU) como simplificación de la LSTM:
-                        fusiona el estado de celda y el estado oculto en un solo vector, y combina olvido y entrada en una única
-                        <strong> compuerta de actualización</strong> {String.raw`\(z_t\)`}. Una <strong>compuerta de reinicio</strong>
-                        {String.raw` \(r_t\)`} decide cuánto del pasado se ignora al construir el candidato:
+                        Cho et al. propusieron en 2014 una unidad oculta inspirada en la LSTM, pero mucho más simple de calcular y
+                        de implementar <Cita k="cho2014learning" p="§2.3" />. Chung et al. se refieren a ella como <strong>unidad
+                        recurrente con compuertas</strong> (GRU, <em>gated recurrent unit</em>) <Cita k="chung2014empirical" p="§2" />. En la GRU, las tres compuertas de la LSTM se
+                        sustituyen por dos: la de <strong>reinicio</strong> {String.raw`\(r_t\)`} y la
+                        de <strong>actualización</strong> {String.raw`\(z_t\)`} <Cita k="zhang2023dive" p="§10.2.1" /> (Figura 2.2.4):
                     </p>
-                    <Eq>{String.raw`$$ z_t = \sigma\!\big(W_{xz} x_t + W_{hz} h_{t-1} + b_z\big) \qquad r_t = \sigma\!\big(W_{xr} x_t + W_{hr} h_{t-1} + b_r\big) $$`}</Eq>
-                    <Eq>{String.raw`$$ \tilde{h}_t = \tanh\!\big(W_{xh} x_t + W_{hh}\,(r_t \odot h_{t-1}) + b_h\big) \qquad h_t = z_t\odot h_{t-1} + (1 - z_t)\odot \tilde{h}_t $$`}</Eq>
-
-                    <GRUCellSVG cita={<Cita k="cho2014learning" n />} />
-
-                    <p className="text-xs text-gray-500 italic">
-                        Nota de convención: este material sigue a <Cita k="cho2014learning" n />, a PyTorch (<span className="inline-code">nn.GRU</span>)
-                        y a <Cita k="goodfellow2016deep" n p="ec. 10.45" />: {String.raw`\(z_t\)`} pondera la memoria {String.raw`\(h_{t-1}\)`}, de modo que
-                        {String.raw` \(z_t\approx 1\)`} conserva el estado y {String.raw`\(z_t\approx 0\)`} lo reemplaza por el candidato. Otras
-                        fuentes <Cita k="chung2014empirical, olah2015understanding" /> escriben la forma espejo
-                        {String.raw` \(h_t=(1-z_t)\odot h_{t-1}+z_t\odot\tilde{h}_t\)`}; ambas son equivalentes al renombrar
-                        {String.raw` \(z_t\leftrightarrow 1-z_t\)`}. PyTorch, además, aplica el reinicio después de la transformación lineal,
-                        {String.raw` \(\tilde{h}_t=\tanh\big(W_{xh}x_t+b_{xh}+r_t\odot(W_{hh}h_{t-1}+b_{hh})\big)\)`}, y llama {String.raw`\(n_t\)`} al candidato.
+                    <Eq>{String.raw`$$ r_t = \sigma\!\big(W_{xr}\, x_t + W_{hr}\, h_{t-1} + b_r\big) $$`}</Eq>
+                    <Eq>{String.raw`$$ z_t = \sigma\!\big(W_{xz}\, x_t + W_{hz}\, h_{t-1} + b_z\big) $$`}</Eq>
+                    <Eq>{String.raw`$$ \tilde{h}_t = \tanh\!\big(W_{xh}\, x_t + W_{hh}\,(r_t \odot h_{t-1}) + b_h\big) $$`}</Eq>
+                    <Eq>{String.raw`$$ h_t = z_t\odot h_{t-1} + (1 - z_t)\odot \tilde{h}_t $$`}</Eq>
+                    <p>
+                        Como muestran las ecuaciones, la celda guarda un solo estado, {String.raw`\(h_t\)`}. El estado nuevo es una combinación del anterior y del candidato {String.raw`\(\tilde{h}_t\)`}, con pesos que
+                        suman 1. Cuando {String.raw`\(z_t\)`} está cerca de 1 se conserva el estado anterior y la entrada de ese paso
+                        casi no cuenta; cuando está cerca de 0, el estado se sustituye por el
+                        candidato <Cita k="zhang2023dive" p="§10.2.3" />. La compuerta de reinicio decide cuánto del estado anterior
+                        entra en el candidato: cerca de 0, el candidato depende solo de la entrada
+                        actual <Cita k="cho2014learning" p="§2.3, ec. 5–8" />.
                     </p>
 
-                    <p>El estado nuevo es una <strong>interpolación lineal</strong> entre el pasado y el candidato, regulada por {String.raw`\(z_t\)`}. ¿LSTM o GRU?</p>
+                    <GRUCellSVG cita={<Cita k="cho2014learning" p="§2.3" n />} />
 
-                    <Tabs tabs={[
-                        {
-                            label: 'Comparativa LSTM vs GRU',
-                            content: (
-                                <div className="overflow-x-auto">
-                                    <table>
-                                        <thead>
-                                            <tr><th>Característica</th><th>LSTM</th><th>GRU</th></tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr><td><strong>Compuertas / estados</strong></td><td>3 compuertas, 2 estados (C y h)</td><td>2 compuertas, 1 estado (h)</td></tr>
-                                            <tr><td><strong>Parámetros</strong></td><td>Más (mayor huella de memoria)</td><td>Menos (modelo más ligero)</td></tr>
-                                            <tr><td><strong>Velocidad de entrenamiento</strong></td><td>Algo más lenta (4 bloques de pesos)</td><td>Algo más rápida (3 bloques: ≈ 25 % menos cómputo por paso)</td></tr>
-                                            <tr><td><strong>Rendimiento</strong></td><td>Ventaja en tareas que exigen contar o memoria muy larga <Cita k="weiss2018practical" /></td><td>Comparable en muchas tareas <Cita k="chung2014empirical, jozefowicz2015empirical" /></td></tr>
-                                            <tr><td><strong>Mecanismo de olvido</strong></td><td>Explícito (compuerta de olvido)</td><td>Implícito en {String.raw`\(z_t\)`}</td></tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                            )
-                        },
-                        {
-                            label: 'Cuál usar en Colombia',
-                            content: (
-                                <div>
-                                    <p className="!mt-0"><strong>LSTM:</strong> tareas con dependencias muy largas o que exigen contar —por ejemplo, el modelado climático de largo plazo—, donde su memoria explícita puede compensar el mayor costo por paso.</p>
-                                    <p className="!mb-0"><strong>GRU:</strong> empresas emergentes, aplicaciones móviles, computación en el borde agrícola (IoT) y sistemas con reentrenamiento frecuente, como una plataforma de domicilios, donde la ligereza y el menor costo por paso son críticos.</p>
-                                </div>
-                            )
-                        },
-                    ]} />
+                    <Box type="warn" label="Dos convenciones para la misma celda">
+                        <p>
+                            Este capítulo sigue la forma original, en la que {String.raw`\(z_t\)`} multiplica
+                            a {String.raw`\(h_{t-1}\)`} <Cita k="cho2014learning" p="§2.3, ec. 7" />; así la escriben también
+                            Goodfellow et al. <Cita k="goodfellow2016deep" p="§10.10.2, ec. 10.45" /> y PyTorch. Chung et al. escriben
+                            la forma espejo, {String.raw`\(h_t=(1-z_t)\odot h_{t-1}+z_t\odot\tilde{h}_t\)`} <Cita k="chung2014empirical" p="§3.2, ec. 5" />.
+                            Las dos describen la misma celda, con {String.raw`\(z_t\)`} y {String.raw`\(1-z_t\)`} intercambiados; al leer
+                            un artículo o un código conviene mirar cuál usa.
+                        </p>
+                        <p>
+                            PyTorch tiene además una diferencia que sí cambia el cálculo: en <code>nn.GRU</code>, la compuerta de
+                            reinicio se aplica después de multiplicar por la matriz, y el candidato se
+                            llama {String.raw`\(n_t\)`}. La documentación dice que la diferencia es deliberada, por
+                            eficiencia <Cita k="pytorch_nn" p="nn.GRU, nota" />.
+                        </p>
+                    </Box>
 
-                    <CodeBlock title="LSTM vs GRU: huella de parámetros" lang="pytorch" code={`import torch
+                    <h4>¿LSTM o GRU?</h4>
+                    <div className="overflow-x-auto my-4">
+                        <table>
+                            <thead>
+                                <tr><th>Aspecto</th><th>LSTM</th><th>GRU</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr><td><strong>Estados y compuertas</strong></td><td>Dos estados ({String.raw`\(C_t\)`}, {String.raw`\(h_t\)`}) y tres compuertas</td><td>Un estado ({String.raw`\(h_t\)`}) y dos compuertas</td></tr>
+                                <tr><td><strong>Parámetros</strong> (mismos tamaños)</td><td>Cuatro bloques de pesos</td><td>Tres bloques: tres cuartas partes</td></tr>
+                                <tr><td><strong>Qué limita lo que recuerda</strong></td><td>La compuerta de olvido {String.raw`\(f_t\)`}</td><td>La compuerta de actualización {String.raw`\(z_t\)`}</td></tr>
+                            </tbody>
+                        </table>
+                        <p className="text-xs text-gray-500 italic">
+                            Elaboración propia. El número de bloques sale de la forma de los pesos en PyTorch: cuatro veces el tamaño
+                            del estado en <code>nn.LSTM</code> y tres veces en <code>nn.GRU</code> <Cita k="pytorch_nn" p="nn.LSTM y nn.GRU, variables" />.
+                        </p>
+                    </div>
+                    <p>
+                        Sobre cuál rinde más, la evidencia no da un ganador. Chung et al. compararon las dos en música polifónica y
+                        en señales de voz: ambas superaron a la unidad tradicional con tangente hiperbólica, pero no pudieron
+                        concluir cuál de las dos era mejor <Cita k="chung2014empirical" p="§6" />. Jozefowicz et al. encontraron que
+                        la GRU superaba a la LSTM en todas sus tareas menos el modelado de lenguaje, y que una LSTM con un sesgo
+                        grande en la compuerta de olvido superaba a ambas en casi todas <Cita k="jozefowicz2015empirical" p="§4" />.
+                        Hay una diferencia demostrada de otro tipo: con precisión finita y un cómputo acotado por la longitud de la entrada, la LSTM puede contar sin límite y la GRU no <Cita k="weiss2018practical" p="§1" />, aunque en los experimentos ese conteo es
+                        imperfecto <Cita k="weiss2018practical" p="§5, nota 7" />. En costo, la GRU tiende a ser más liviana de
+                        calcular <Cita k="zhang2023dive" p="§10.2, resumen" />.
+                    </p>
+                    <Box type="info" label="Criterio del curso">
+                        Ninguna de las dos es mejor en general, así que la elección se resuelve con datos: se entrenan ambas con el
+                        mismo presupuesto y se comparan en validación. Como punto de partida, la GRU conviene cuando importa el
+                        tamaño del modelo, y la LSTM cuando la tarea exige llevar una cuenta. Lo que no conviene es elegir por
+                        costumbre.
+                    </Box>
+
+                    <CodeBlock title="LSTM y GRU: número de parámetros" lang="pytorch" code={`import torch
 import torch.nn as nn
 
-# Mismo tamaño de entrada y de estado oculto para comparar de forma justa
+# Mismo tamaño de entrada (10) y de estado oculto (20) para las dos
 lstm = nn.LSTM(input_size=10, hidden_size=20, batch_first=True)
 gru  = nn.GRU(input_size=10, hidden_size=20, batch_first=True)
 
-# Se cuentan los parámetros entrenables de cada celda recurrente
 n_lstm = sum(p.numel() for p in lstm.parameters())
 n_gru  = sum(p.numel() for p in gru.parameters())
-print("LSTM:", n_lstm)              # 2560 = 4 * (20*10 + 20*20 + 2*20)
-print("GRU :", n_gru)               # 1920 = 3 * (20*10 + 20*20 + 2*20)
-print("Ratio GRU/LSTM:", n_gru / n_lstm)  # 0.75  -> la GRU usa 3/4
+print("LSTM:", n_lstm)                 # 2560 = 4 * (20*10 + 20*20 + 2*20)
+print("GRU :", n_gru)                  # 1920 = 3 * (20*10 + 20*20 + 2*20)
+print("GRU / LSTM:", n_gru / n_lstm)   # 0.75
 
-# LSTM: 4 conjuntos de pesos (compuertas de entrada, olvido y salida, y candidato)
-# GRU : 3 conjuntos (compuertas de actualización y de reinicio, y candidato)
+# Cada bloque: pesos de la entrada (20*10), pesos del estado (20*20)
+# y los dos sesgos que guarda PyTorch (2*20).
+# Con un solo sesgo por bloque, como en las ecuaciones del capítulo,
+# las dos cuentas bajan, pero la proporción es la misma.
 
 # Secuencia de ejemplo: (lote=1, pasos=5, características=10)
 seq = torch.randn(1, 5, 10)
@@ -3115,146 +3283,218 @@ print(out_gru.shape)   # torch.Size([1, 5, 20])`} />
                     {/* ============== Explorador interactivo RNN/LSTM/GRU ============== */}
                     <h4>Explorador interactivo: RNN, LSTM y GRU paso a paso</h4>
                     <p>
-                        La siguiente herramienta procesa una <strong>misma secuencia</strong> con las tres arquitecturas a la vez y
-                        muestra, en cada paso, cómo se actualizan los estados y qué deciden las compuertas —y por qué la RNN simple
-                        pierde la memoria de los pasos lejanos—. Incluye además un <strong>cuadro comparativo</strong> con los
-                        criterios de uso de cada arquitectura.
+                        La siguiente herramienta procesa una <strong>misma secuencia</strong> con las tres celdas a la vez y muestra,
+                        en cada paso, cómo se actualizan los estados y cuánto vale cada compuerta. Sus pesos son fijos, de
+                        demostración: no están entrenados. Un panel muestra además cuánto queda, en cada celda, de la señal del
+                        primer paso al retroceder por la secuencia.
                     </p>
-                    <AntesDeInteractuar>al avanzar paso a paso, ¿se espera que las compuertas de la LSTM y de la GRU tomen solo los valores 0 y 1, o valores intermedios? Y al alargar la secuencia, ¿cuál de las tres celdas se espera que pierda antes la señal de los primeros pasos?</AntesDeInteractuar>
+                    <p className="text-sm text-gray-600">
+                        Notación de las herramientas, con la compuerta de olvido como ejemplo: donde este capítulo
+                        escribe {String.raw`\(W_{xf}\,x_t + W_{hf}\,h_{t-1}\)`}, el explorador
+                        escribe {String.raw`\(W_f\cdot[h_{t-1},\,x_t]\)`}, con los dos vectores concatenados, y el simulador de más
+                        abajo, {String.raw`\(w_f\,x_t + u_f\,h_{t-1}\)`}. El explorador cuenta los pasos desde 1, como el capítulo; el
+                        simulador, desde 0.
+                    </p>
+                    <AntesDeInteractuar>al alargar la secuencia hasta 20 pasos, ¿qué porcentaje de la señal del primer paso se espera que quede en cada una de las tres celdas? Conviene anotar los tres números antes de mover el control.</AntesDeInteractuar>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-4 overflow-hidden">
-                        <iframe id="rnn-lstm-gru-frame" src="rnn-lstm-gru-interactivo.html"
-                            title="Explorador interactivo RNN vs LSTM vs GRU: procesamiento paso a paso, compuertas y desvanecimiento del gradiente"
+                        <iframe id="rnn-lstm-gru-frame" src="rnn-lstm-gru-interactivo.html?v=20261129"
+                            title="Explorador interactivo RNN, LSTM y GRU: procesamiento paso a paso, compuertas y decaimiento del gradiente"
                             className="w-full rounded-lg" style={{ display: 'block', width: '100%', height: 1200, border: 0 }} loading="lazy"></iframe>
                         <p className="text-xs text-gray-500 italic text-center mt-2 px-2">
-                            Explorador interactivo de las tres celdas recurrentes sobre una misma secuencia (RNN simple, LSTM y GRU).
-                            Fuente: elaboración propia.
+                            Explorador interactivo de las tres celdas recurrentes sobre una misma secuencia (RNN simple, LSTM y GRU),
+                            con pesos de demostración. Fuente: elaboración propia.
                         </p>
                     </div>
+                    <Reto titulo="Después de explorar · lo que muestra la simulación" solucion={<>
+                        <p>Con los pesos de la herramienta, la señal <strong>decae en las tres celdas</strong>. A 20 pasos queda cerca
+                        de 0,4 % en la RNN simple, de 3,3 % en la LSTM y de 1,5 % en la GRU.</p>
+                        <p>La diferencia es de ritmo: las compuertas no eliminan el decaimiento, sino que lo hacen depender de
+                        valores —{String.raw`\(f_t\)`} en la LSTM, {String.raw`\(z_t\)`} en la GRU— que una red entrenada puede aprender
+                        a mantener cerca de 1. En la herramienta esos valores rondan 0,8 en todos los pasos, porque no hay
+                        entrenamiento que los acerque a 1.</p>
+                        <p>La comparación es, además, aproximada: para la RNN se muestra el producto completo y para las otras
+                        dos, solo el camino directo.</p>
+                    </>}>
+                        Con la secuencia en 20 pasos, se pide leer en el panel cuánto queda de la señal del primer paso en cada
+                        celda y compararlo con la predicción.
+                    </Reto>
 
                     {/* ============== Simulador del paso hacia adelante de una LSTM ============== */}
                     <h4>Simulador: el paso hacia adelante de una celda LSTM, número a número</h4>
                     <p>
-                        Tras comparar las tres celdas, la siguiente herramienta se acerca a una única celda LSTM y
-                        muestra su <strong>paso hacia adelante</strong> con detalle: las tres compuertas se «encienden» con su valor
-                        real, el estado de celda <em>C<sub>t</sub></em> avanza por la «cinta transportadora» y, al posar el cursor sobre
-                        cualquier bloque, se observa la <strong>sustitución numérica exacta</strong> (lista para verificar con calculadora).
-                        Incluye dos escenarios guiados —cómo la compuerta de olvido «limpia» la memoria ante un <em>cambio de contexto</em>{' '}
-                        y cómo una señal importante «viaja» casi intacta a través del ruido (el mecanismo que mitiga el desvanecimiento del
-                        gradiente)— y alertas que corrigen los dos errores más comunes: creer que las compuertas son binarias y confundir{' '}
-                        <em>C<sub>t</sub></em> con <em>h<sub>t</sub></em>.
+                        La segunda herramienta se acerca a una sola celda LSTM, con un número por estado, y muestra su{' '}
+                        <strong>paso hacia adelante</strong>: el valor de cada compuerta, el recorrido del estado de celda y, al
+                        señalar cualquier bloque, la sustitución numérica completa, lista para comprobar con calculadora. Trae dos
+                        escenarios guiados, «cambio de contexto» y «puente de dependencia larga», y avisos sobre dos confusiones frecuentes: creer
+                        que las compuertas solo valen 0 o 1, y confundir {String.raw`\(C_t\)`} con {String.raw`\(h_t\)`}.
                     </p>
-                    <AntesDeInteractuar>en el escenario de la señal que viaja a través del ruido, ¿se espera que el estado de celda llegue al último paso exactamente igual, ligeramente reducido o casi borrado? Conviene anotar la predicción y contrastarla con la sustitución numérica de cada paso.</AntesDeInteractuar>
+                    <AntesDeInteractuar>en el escenario «puente de dependencia larga», la celda recibe un dato en el primer paso y después solo ceros. ¿Qué fracción del estado de celda se espera que llegue al último paso? Conviene anotarla antes de elegir el escenario.</AntesDeInteractuar>
                     <div className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm my-4 overflow-hidden">
-                        <iframe id="lstm-forward-frame" src="lstm-forward-interactivo.html"
-                            title="Simulador interactivo del paso hacia adelante de una celda LSTM: compuertas en vivo, cinta del estado de celda y sustitución numérica exacta"
+                        <iframe id="lstm-forward-frame" src="lstm-forward-interactivo.html?v=20261129"
+                            title="Simulador interactivo del paso hacia adelante de una celda LSTM: compuertas, estado de celda y sustitución numérica"
                             className="w-full rounded-lg" style={{ display: 'block', width: '100%', height: 1400, border: 0 }} loading="lazy"></iframe>
                         <p className="text-xs text-gray-500 italic text-center mt-2 px-2">
-                            Simulador del paso hacia adelante de una LSTM escalar, paso a paso, con sustitución numérica exacta. Fuente: elaboración propia.
+                            Simulador del paso hacia adelante de una LSTM escalar, paso a paso, con sustitución numérica. Fuente: elaboración propia.
                         </p>
                     </div>
+                    <Reto titulo="Después de explorar · lo que muestran los dos escenarios" solucion={<>
+                        <p>En «puente de dependencia larga», la compuerta de olvido se mantiene cerca de 1 y el estado de celda pasa
+                        de 0,999 a 0,929: llega con el 93 % de su valor.</p>
+                        <p>En «cambio de contexto», la compuerta de olvido cae a 0,0015 y el estado de celda queda en 0,0003: la
+                        celda borra a propósito.</p>
+                        <p>En el primero las entradas intermedias son exactamente cero; con entradas pequeñas distintas de cero, el
+                        estado ya no se conserva igual, porque la compuerta de entrada también deja pasar algo.</p>
+                    </>}>
+                        Se pide recorrer los dos escenarios y anotar, en cada uno, el valor de la compuerta de olvido y el del estado
+                        de celda en el último paso.
+                    </Reto>
                     <p className="text-sm text-gray-700">
                         Los mismos números se pueden reproducir en Python con el cuaderno{' '}
                         <a className="text-primary underline" href="https://colab.research.google.com/github/JotaMao1985/Deep_Learning_Usta/blob/main/notebooks/08-lab-lstm-forward-paso-a-paso.ipynb" target="_blank" rel="noopener noreferrer">08 · LSTM paso a paso (Colab)</a>,
-                        que implementa la celda a mano y verifica su paridad con <span className="inline-code">nn.LSTMCell</span> de PyTorch.
+                        que implementa la celda a mano y comprueba que coincide con <span className="inline-code">nn.LSTMCell</span> de PyTorch.
                     </p>
 
-                    {/* ============== 5. Caso Rappi ============== */}
-                    <h3>5. Caso ilustrativo: la demanda de última milla de Rappi</h3>
+                    {/* ============== 5. Caso ilustrativo ============== */}
+                    <h3>5. Caso ilustrativo: la demanda de una plataforma de domicilios</h3>
                     <p>
-                        Rappi, el primer «unicornio» colombiano (empresa emergente valorada en más de 1.000 millones de dólares, 2018),
-                        promete con su servicio <em>Turbo</em> entregas ultrarrápidas. En un servicio así, la predicción de demanda no
-                        puede ser un proceso por lotes nocturno: debe ocurrir en tiempo real.
+                        Una plataforma de domicilios que promete entregas en minutos necesita anticipar la demanda de cada zona
+                        con poca antelación. El problema, planteado como ejercicio del curso, es este:
                     </p>
-                    <Box type="warn" label="El problema en tiempo real">
-                        Predecir cuántos pedidos de hamburguesas o cerveza se harán en <strong>Chapinero Alto</strong> en los próximos
-                        20 minutos, a partir de la secuencia de pedidos de la última hora, el clima actual (una lluvia repentina en
-                        Bogotá dispara la demanda) y el tráfico.
+                    <Box type="warn" label="El problema">
+                        Predecir cuántos pedidos habrá en <strong>Chapinero Alto</strong> en los próximos 20 minutos, a partir de
+                        la secuencia de pedidos de la última hora, de si está lloviendo y del estado del tráfico. La predicción
+                        debe estar lista en una fracción de segundo.
                     </Box>
                     <p>
-                        Para este problema, una GRU <strong>sería</strong> una elección razonable por dos razones: <strong>latencia</strong>{' '}
-                        (al ser más ligera, la inferencia es casi instantánea en los servidores de despacho) y <strong>volatilidad de
-                        corto plazo</strong> (lo ocurrido hace 30 minutos pesa más que lo de hace seis meses, justo lo que la GRU captura
-                        bien). La comprensión de pedidos en lenguaje natural, en cambio, corresponde hoy a modelos basados en
-                        Transformers (Capítulo 2.3 §6); la GRU se reserva para la serie numérica de la demanda.
+                        Es un problema de secuencias con dependencias cortas: lo ocurrido hace media hora pesa más que lo de hace
+                        seis meses. Con dependencias así, una RNN simple ya es una candidata, porque el desvanecimiento estorba
+                        sobre todo en las dependencias largas. La GRU y la LSTM son las otras dos. La decisión se toma como en la
+                        sección anterior: se entrenan las tres, se comparan en validación y se mide el tiempo de respuesta de cada
+                        una, que aquí es una restricción y no un detalle.
                     </p>
 
                     {/* ============== 6. Codificador-decodificador y su cuello de botella ============== */}
-                    <h3>6. El cuello de botella del esquema codificador-decodificador</h3>
+                    <h3>6. El esquema codificador-decodificador y su cuello de botella</h3>
                     <p>
-                        Resuelta la memoria dentro de una sola secuencia, surge un reto mayor: la <Termino def="Convertir una secuencia de entrada en otra secuencia de salida, posiblemente de longitud distinta (traducir, resumir, responder).">transducción</Termino> de una
-                        secuencia de entrada en otra de longitud distinta (traducir del <Termino def="Lengua del pueblo wayuu, hablada en La Guajira (Colombia) y el noroeste de Venezuela.">wayuunaiki</Termino> al
-                        español, resumir un documento jurídico, responder en un asistente conversacional o <em>chatbot</em>). <Cita k="sutskever2014sequence" n /> —y, en paralelo, <Cita k="cho2014learning" n />— propusieron la arquitectura
-                        <strong> secuencia a secuencia</strong> (seq2seq), con dos redes recurrentes acopladas:
+                        Hasta aquí, la red entrega una salida por cada entrada o una sola al final. Otras tareas piden convertir
+                        una secuencia en otra de longitud distinta: traducir una frase, responder una pregunta, transcribir
+                        voz <Cita k="goodfellow2016deep" p="§10.4, p. 390" />. La arquitectura más simple para hacerlo, llamada{' '}
+                        <strong>codificador-decodificador</strong> o <strong>secuencia a secuencia</strong> (seq2seq), la propusieron
+                        primero Cho et al. y, poco después y de forma independiente, Sutskever et
+                        al. <Cita k="goodfellow2016deep" p="§10.4, pp. 390–392" />. Tiene dos redes recurrentes:
                     </p>
                     <Pipeline steps={[
-                        { num: '1', title: <>Codificador (<em>encoder</em>)</>, desc: 'Una RNN (LSTM/GRU) lee toda la entrada y la comprime en un solo vector de contexto c.' },
-                        { num: '2', title: 'Vector de contexto c', desc: 'Resumen de tamaño fijo de todo el mensaje: \\(c = h_T\\).' },
-                        { num: '3', title: <>Decodificador (<em>decoder</em>)</>, desc: <>Otra RNN se inicializa con c y genera la salida <em>token</em> por <em>token</em>.</> },
+                        { num: '1', title: <>Codificador (<em>encoder</em>)</>, desc: 'Una red recurrente lee toda la entrada.' },
+                        { num: '2', title: 'Vector de contexto c', desc: 'Resumen de tamaño fijo de la entrada; por lo común, el último estado del codificador.' },
+                        { num: '3', title: <>Decodificador (<em>decoder</em>)</>, desc: <>Otra red recurrente genera la salida <em>token</em> por <em>token</em>, condicionada por c.</> },
                     ]} />
-                    <Eq>{String.raw`$$ c = h_T = \mathrm{Codificador}(x_1, x_2, \ldots, x_T) \qquad P(y_t \mid y_1,\ldots,y_{t-1},\, c) = g(s_t,\, y_{t-1},\, c) $$`}</Eq>
+                    <Eq>{String.raw`$$ c = h_T \qquad s_t = f(s_{t-1},\, y_{t-1},\, c) $$`}</Eq>
+                    <Eq>{String.raw`$$ P(y_t \mid y_1,\ldots,y_{t-1},\, c) = g(s_t,\, y_{t-1},\, c) $$`}</Eq>
                     <p>
-                        donde {String.raw`\(s_t\)`} es el estado oculto del decodificador en el paso {String.raw`\(t\)`} y {String.raw`\(g\)`}, su capa de salida.
-                        El problema estructural: toda la información —tenga la secuencia cinco o quinientas palabras— debe caber en un
-                        <strong> único vector {String.raw`\(c\)`} de tamaño fijo</strong>. En secuencias largas ese vector se satura y
-                        los primeros elementos quedan diluidos, reproduciendo a otra escala el desvanecimiento de información.
+                        Aquí {String.raw`\(h_T\)`} es el último estado del codificador, {String.raw`\(s_t\)`} el estado del
+                        decodificador en el paso {String.raw`\(t\)`}, {String.raw`\(f\)`} su celda recurrente y {String.raw`\(g\)`} su
+                        capa de salida <Cita k="cho2014learning" p="§2.2" />. En el modelo de Sutskever et al., una LSTM de cuatro
+                        capas convierte la frase de entrada en un vector de dimensión fija y otra LSTM genera la traducción a partir
+                        de él <Cita k="sutskever2014sequence" p="resumen y §2" />.
                     </p>
-                    <Box type="tip" label="Analogía local — el resumen en una sola frase">
-                        Un mensajero del centro de Bogotá lleva un recado entre dos oficinas con una regla estricta: solo puede
-                        memorizar <strong>una sola frase</strong>, sin papel. Si le dictan «dígale a don Jaime que la reunión es el
-                        martes», funciona. Pero si le dictan tres párrafos con cifras, proveedores en Barranquilla y condiciones de
-                        pago, se ve forzado a comprimirlo todo en esa única frase y entrega un resumen empobrecido: conserva el final
-                        y olvida el inicio. El vector {String.raw`\(c\)`} es exactamente esa «única frase»: un canal de capacidad fija.
+                    <p>
+                        La limitación está en ese vector. Si su dimensión es pequeña para resumir bien una secuencia larga, se
+                        pierde información <Cita k="goodfellow2016deep" p="§10.4, p. 392" />. Bahdanau et al. conjeturaron que el
+                        vector de longitud fija es un <strong>cuello de botella</strong> <Cita k="bahdanau2015neural" p="resumen" />, y
+                        en sus experimentos el codificador-decodificador básico empeora mucho al crecer la longitud de las
+                        frases <Cita k="bahdanau2015neural" p="§5.1, fig. 2" />. No es un resultado universal: Sutskever et al., que
+                        invertían el orden de las palabras de la frase de entrada, reportaron que su modelo traducía bien las frases
+                        largas <Cita k="sutskever2014sequence" p="§3.7" />.
+                    </p>
+                    <Box type="tip" label="Analogía — el recado en una sola frase">
+                        Un mensajero lleva recados entre dos oficinas con una regla: solo puede memorizar <strong>una
+                        frase</strong>, sin papel. Si le dictan «dígale a don Jaime que la reunión es el martes», funciona. Si le
+                        dictan tres párrafos con cifras, proveedores y condiciones de pago, tiene que comprimirlo todo en esa única
+                        frase y entrega un resumen que pierde detalles. El vector {String.raw`\(c\)`} es esa frase: un canal de
+                        capacidad fija, sea cual sea la longitud del recado.
                     </Box>
 
                     {/* ============== 7. Atención de Bahdanau ============== */}
                     <h3>7. El mecanismo de atención de Bahdanau</h3>
                     <p>
-                        <Cita k="bahdanau2015neural" n /> propusieron una idea a la vez simple y profunda: en lugar de obligar al decodificador a
-                        depender de un único vector estático, se le permite <strong>mirar de regreso a toda la secuencia de entrada</strong>{' '}
-                        en cada paso y decidir dinámicamente qué partes son relevantes. El codificador ya no descarta sus estados
-                        intermedios: conserva todos los {String.raw`\(h_1, h_2, \ldots, h_T\)`}. En cada paso {String.raw`\(t\)`} del decodificador se
-                        construye un <strong>vector de contexto dinámico</strong> {String.raw`\(c_t\)`} como suma ponderada:
+                        La propuesta de Bahdanau et al. es dejar que el decodificador <strong>vuelva a consultar la
+                        entrada</strong> en cada paso, en lugar de depender de un único vector. El codificador entrega una secuencia de anotaciones {String.raw`\(h_1, \ldots, h_T\)`}, una por
+                        palabra de la entrada, y para cada palabra {String.raw`\(t\)`} de la salida se calcula un vector de contexto
+                        propio, {String.raw`\(c_t\)`}, como suma ponderada de ellas <Cita k="bahdanau2015neural" p="§3.1, ec. 5" />:
                     </p>
                     <Eq>{String.raw`$$ c_t = \sum_{i=1}^{T} \alpha_{t,i}\, h_i $$`}</Eq>
                     <p>
-                        Los pesos {String.raw`\(\alpha_{t,i}\)`} indican cuánta atención presta el decodificador al elemento {String.raw`\(i\)`} de la
-                        entrada al producir la salida {String.raw`\(t\)`}. Se obtienen normalizando con softmax una puntuación de afinidad
-                        entre {String.raw`\(s_{t-1}\)`}, el estado oculto del decodificador en el paso anterior, y cada {String.raw`\(h_i\)`}:
+                        Los pesos {String.raw`\(\alpha_{t,i}\)`} salen de aplicar una softmax a una puntuación que compara el estado
+                        anterior del decodificador, {String.raw`\(s_{t-1}\)`}, con cada
+                        anotación {String.raw`\(h_i\)`} <Cita k="bahdanau2015neural" p="§3.1, ec. 6" />:
                     </p>
-                    <Eq>{String.raw`$$ \alpha_{t,i} = \frac{\exp\!\big(\mathrm{score}(s_{t-1},\, h_i)\big)}{\sum_{j=1}^{T}\exp\!\big(\mathrm{score}(s_{t-1},\, h_j)\big)} $$`}</Eq>
-                    <p>En la formulación original (atención <strong>aditiva</strong>), la puntuación es una pequeña red con parámetros aprendibles {String.raw`\(v_a,\, W_a,\, U_a\)`}:</p>
-                    <Eq>{String.raw`$$ \mathrm{score}(s_{t-1},\, h_i) = v_a^{\top}\, \tanh\!\big(W_a\, s_{t-1} + U_a\, h_i\big) $$`}</Eq>
+                    <Eq>{String.raw`$$ \alpha_{t,i} = \frac{\exp(e_{t,i})}{\sum_{j=1}^{T}\exp(e_{t,j})} $$`}</Eq>
+                    <Eq>{String.raw`$$ e_{t,i} = v_a^{\top}\, \tanh\!\big(W_a\, s_{t-1} + U_a\, h_i\big) $$`}</Eq>
+                    <p>
+                        La puntuación es una red pequeña de una capa, con parámetros {String.raw`\(v_a\)`}, {String.raw`\(W_a\)`}{' '}
+                        y {String.raw`\(U_a\)`} <Cita k="bahdanau2015neural" p="apéndice A.1.2" />. Esta forma de puntuar se conoce
+                        como <strong>atención aditiva</strong> <Cita k="zhang2023dive" p="§11.3.4" />. Los pesos indican
+                        qué posiciones de la entrada se consideraron más importantes al generar cada palabra de la salida: son una
+                        alineación suave entre las dos frases <Cita k="bahdanau2015neural" p="§5.2.1" /> (Figura 2.2.5). El artículo usa el índice {String.raw`\(i\)`}{' '}
+                        para la salida y {String.raw`\(j\)`} para la entrada; aquí se usan {String.raw`\(t\)`} e {String.raw`\(i\)`},
+                        para mantener la {String.raw`\(t\)`} de los pasos del resto del capítulo.
+                    </p>
 
                     <AtencionSVG />
 
-                    <Box type="tip" label="Analogía local — el examen con apuntes abiertos">
-                        El seq2seq clásico es un examen de memoria: el estudiante resume todo en una hoja mental (el vector
-                        {String.raw` \(c\)`}) y responde sin volver al texto. La atención es un <strong>examen con apuntes abiertos</strong>:
-                        para cada pregunta el estudiante recorre de nuevo el documento y subraya con resaltador las frases relevantes
-                        para <em>esa</em> pregunta. Los pesos {String.raw`\(\alpha_{t,i}\)`} son justamente la intensidad del resaltador sobre
-                        cada parte del texto.
+                    <p>
+                        En el artículo, el codificador es bidireccional: la anotación de cada palabra junta el estado de una red que
+                        lee la frase de izquierda a derecha y el de otra que la lee al
+                        revés <Cita k="bahdanau2015neural" p="§3.2" />. En sus experimentos de traducción, el modelo con atención superó al codificador-decodificador básico en todos los casos y resistió mejor las
+                        frases largas <Cita k="bahdanau2015neural" p="§5.1" />.
+                    </p>
+                    <Reto titulo="Reto práctico 4 · Los pesos de atención de un paso" solucion={<>
+                        <p>Exponenciales: {String.raw`\(e^{2} \approx 7{,}389\)`}, {String.raw`\(e^{1} \approx 2{,}718\)`}, {String.raw`\(e^{0} = 1\)`}; suma 11,107.</p>
+                        <p>Pesos: {String.raw`\(\alpha \approx (0{,}665;\ 0{,}245;\ 0{,}090)\)`}, que suman 1.</p>
+                        <p>Contexto: {String.raw`\(c_t = 0{,}665\cdot 1 + 0{,}245\cdot 0\)`}{' '}{String.raw`\(+\; 0{,}090\cdot(-1) \approx 0{,}575\)`}.</p>
+                        <p>El contexto se parece a la primera anotación, pero no es igual a ella: la atención reparte, no elige.</p>
+                    </>}>
+                        En un paso del decodificador, las puntuaciones de las tres anotaciones de la entrada
+                        son {String.raw`\(e = (2,\ 1,\ 0)\)`}, y las anotaciones, de un solo número cada una,
+                        son {String.raw`\(h = (1,\ 0,\ -1)\)`}. Se pide calcular los tres pesos de atención y el vector de
+                        contexto {String.raw`\(c_t\)`}.
+                    </Reto>
+                    <Box type="tip" label="Analogía — el examen con apuntes">
+                        El codificador-decodificador básico se parece a un examen de memoria: se estudia el texto, se guarda un
+                        resumen mental y se responde sin volver a mirarlo. La atención se parece a un <strong>examen con
+                        apuntes</strong>: para cada pregunta se vuelve al texto y se resaltan las frases que sirven para{' '}
+                        <em>esa</em> pregunta. Los pesos {String.raw`\(\alpha_{t,i}\)`} son la intensidad del resaltador.
                     </Box>
 
                     {/* ============== 8. Puente a Transformers ============== */}
                     <h3>8. Puente hacia los Transformers</h3>
-                    <CalloutPro tema="info" titulo="De la atención a la autoatención" subtitulo="La pregunta que abrió la era de los Transformers" icon="fa-arrow-right-arrow-left">
-                        El mecanismo de Bahdanau conecta <em>dos</em> secuencias distintas (entrada y salida) y todavía descansa sobre
-                        una red recurrente que procesa los datos paso a paso. La pregunta natural fue: ¿qué ocurre si una secuencia se
-                        «presta atención a sí misma», relacionando cada elemento con todos los demás dentro del mismo texto, y se
-                        elimina por completo la recurrencia? Esa generalización —la <strong>autoatención</strong> (<em>self-attention</em>)— es
-                        el corazón de la arquitectura <strong>Transformer</strong> <Cita k="vaswani2017attention" />, que se desarrolla en el <strong>Capítulo 2.3 §6</strong>{' '}
-                        junto con sus vectores de consulta, clave y valor (<em>query</em>, <em>key</em> y <em>value</em>). La recurrencia, sin
-                        embargo, no ha desaparecido: desde 2023 resurge en variantes de espacio de estados y de memoria exponencial
-                        —Mamba <Cita k="gu2023mamba" /> y xLSTM <Cita k="beck2024xlstm" />— que combinan entrenamiento paralelo con un costo de
-                        inferencia constante por paso.
+                    <CalloutPro tema="info" titulo="De la atención a la autoatención" subtitulo="Qué queda si se quita la recurrencia" icon="fa-arrow-right-arrow-left">
+                        <p>
+                            La atención de Bahdanau relaciona <em>dos</em> secuencias, la de entrada y la de salida, y sigue apoyada en
+                            redes recurrentes. Estas tienen un costo: como cada estado depende del anterior, no se puede paralelizar
+                            el cálculo dentro de una misma secuencia <Cita k="vaswani2017attention" p="§1" />.
+                            La <strong>autoatención</strong> (<em>self-attention</em>) relaciona entre sí las posiciones de una sola
+                            secuencia <Cita k="vaswani2017attention" p="§2" />, y el <strong>Transformer</strong> se basa únicamente
+                            en mecanismos de atención, sin recurrencia ni convoluciones <Cita k="vaswani2017attention" p="resumen" />.
+                            Se estudia en el <strong>Capítulo 2.3 §6</strong>.
+                        </p>
+                        <p>
+                            La recurrencia no ha desaparecido. Mamba es un modelo de espacio de estados que sus autores describen
+                            como plenamente recurrente y cuyo costo crece linealmente con la longitud de la
+                            secuencia <Cita k="gu2023mamba" p="§1" />. xLSTM modifica la LSTM con compuertas exponenciales y nuevas
+                            estructuras de memoria <Cita k="beck2024xlstm" p="resumen" />. Los dos artículos reportan resultados
+                            favorables frente a Transformers en sus propios experimentos, y los dos señalan sus
+                            límites <Cita k="gu2023mamba" p="§5" />{' '}<Cita k="beck2024xlstm" p="§5" />.
+                        </p>
                     </CalloutPro>
 
                     <Box type="tip" label="Puntos clave del Capítulo 2.2">
                         <ul>
-                            <li>Las <strong>RNN</strong> comparten pesos en el tiempo, pero el producto de jacobianas desvanece (o hace explotar) el gradiente; el recorte acota la explosión, no el desvanecimiento.</li>
-                            <li>La <strong>LSTM</strong> separa la memoria en {String.raw`\(C_t\)`} y {String.raw`\(h_t\)`} y la actualiza por suma: por la cinta, el gradiente solo se escala por la compuerta de olvido.</li>
-                            <li>La <strong>GRU</strong> fusiona los estados, usa dos compuertas y tiene menos parámetros; en muchas tareas rinde como la LSTM.</li>
-                            <li>El <strong>seq2seq</strong> comprime todo en un vector {String.raw`\(c\)`} de tamaño fijo, y la <strong>atención de Bahdanau</strong> lo sustituye por un contexto dinámico {String.raw`\(c_t\)`}, antesala de la autoatención (Capítulo 2.3 §6).</li>
+                            <li>Una <strong>RNN</strong> usa los mismos pesos en todos los pasos y resume el pasado en un estado oculto. Al retropropagar, el producto de jacobianos puede desvanecer el gradiente (lo más frecuente) o hacerlo explotar.</li>
+                            <li>El <strong>recorte</strong> de la norma trata la explosión y conserva la dirección del gradiente; no ayuda con el desvanecimiento.</li>
+                            <li>La <strong>LSTM</strong> actualiza su estado de celda por suma: por ese camino, el gradiente solo se multiplica por la compuerta de olvido. Eso alivia el desvanecimiento si la compuerta se mantiene cerca de 1.</li>
+                            <li>La <strong>GRU</strong> tiene un estado, dos compuertas y tres cuartas partes de los parámetros de una LSTM del mismo tamaño. La evidencia no da un ganador entre las dos.</li>
+                            <li>El <strong>codificador-decodificador</strong> resume la entrada en un vector de tamaño fijo; la <strong>atención</strong> lo sustituye por un contexto {String.raw`\(c_t\)`} que se calcula en cada paso sobre todos los estados de la entrada.</li>
                         </ul>
                     </Box>
 
@@ -3262,49 +3502,122 @@ print(out_gru.shape)   # torch.Size([1, 5, 20])`} />
                     <h3>Comprobación de la comprensión</h3>
                     <Quiz titulo="Minicuestionario · Capítulo 2.2" preguntas={[
                         {
-                            pregunta: 'El desvanecimiento del gradiente en una RNN simple se debe a…',
+                            pregunta: 'Una serie mensual de lluvia tiene dos temporadas húmedas al año. ¿Por qué no conviene tratar cada mes como un ejemplo independiente?',
                             opciones: [
-                                { texto: 'que las RNN no comparten pesos entre pasos, así que cada paso aprende con muy pocos datos.', correcta: false },
-                                { texto: 'el producto encadenado de jacobianas, cuyos factores pequeños lo hacen decaer con la distancia.', correcta: true },
-                                { texto: 'la softmax de la salida, que satura las probabilidades y anula el gradiente de los primeros pasos.', correcta: false },
+                                { texto: 'Porque doce datos por año son muy pocos para entrenar una red neuronal.', correcta: false, nota: 'el número de datos es otro problema; aquí se pregunta por la independencia.' },
+                                { texto: 'Porque el valor de un mes depende de los meses anteriores y del ciclo anual.', correcta: true },
+                                { texto: 'Porque la lluvia no se puede medir con la misma escala todos los meses.', correcta: false, nota: 'la escala (milímetros) es la misma; lo que cambia es la dependencia entre meses.' },
                             ],
-                            justificacion: 'Cada factor incluye la derivada de tanh, acotada en (0, 1], y la matriz Wₕₕ; si su mayor valor singular es menor que 1, el producto decae exponencialmente y la red olvida las dependencias largas. Las RNN sí comparten pesos entre pasos, y la softmax solo actúa en la salida.'
+                            justificacion: 'Dentro de una secuencia, los datos de cada paso no son independientes entre sí. Un modelo que reciba cada mes suelto no puede usar ni el mes anterior ni la regularidad de doce meses.'
                         },
                         {
-                            pregunta: '¿Por qué la actualización Cₜ = fₜ ⊙ Cₜ₋₁ + iₜ ⊙ C̃ₜ protege el gradiente?',
+                            pregunta: 'Una RNN de un número por estado tiene Wₓₕ = 1, Wₕₕ = 0,5 y sesgo 0. Parte de h₀ = 0 y recibe x₁ = 1 y x₂ = 0. ¿Cuánto vale h₂, aproximadamente?',
                             opciones: [
-                                { texto: 'Por la cinta solo multiplica la compuerta de olvido: si fₜ ≈ 1, el gradiente llega casi intacto.', correcta: true },
-                                { texto: 'Porque el estado de celda se copia sin cambios de un paso al siguiente, sin pasar por compuertas.', correcta: false },
-                                { texto: 'Porque la compuerta de salida normaliza el gradiente antes de devolverlo al paso anterior.', correcta: false },
+                                { texto: '0', correcta: false, nota: 'la entrada del segundo paso es 0, pero el estado anterior no: Wₕₕ·h₁ sigue contando.' },
+                                { texto: '0,381', correcta: false, nota: 'es 0,5·h₁: falta aplicar la tangente hiperbólica.' },
+                                { texto: '0,363', correcta: true },
                             ],
-                            justificacion: 'Por la ruta directa de la cinta, ∂Cₜ/∂Cₜ₋₁ = diag(fₜ): se evita multiplicar por Wₕₕ y por la derivada de tanh en cada paso; solo queda el producto de compuertas de olvido, que la red puede mantener cerca de 1. La cinta sí pasa por la compuerta de olvido, y la de salida solo regula lo que se expone en hₜ.'
+                            justificacion: 'h₁ = tanh(1) ≈ 0,762. Después, h₂ = tanh(1·0 + 0,5·0,762) = tanh(0,381) ≈ 0,363. Aunque la segunda entrada es cero, el estado conserva parte de lo que la red vio en el primer paso.'
                         },
                         {
-                            pregunta: 'En el caso ilustrativo de la demanda de última milla, con inferencia en tiempo real y dependencias de corto plazo, una opción razonable es…',
+                            pregunta: 'Según Pascanu et al., ¿qué basta para que el gradiente de una RNN con tangente hiperbólica se desvanezca?',
                             opciones: [
-                                { texto: 'una RNN simple sin compuertas, porque su inferencia es la más rápida de las tres.', correcta: false },
-                                { texto: 'una LSTM grande, porque su compuerta de olvido explícita la hace más exacta en series cortas.', correcta: false },
-                                { texto: 'una GRU: menos parámetros y menor latencia, con memoria suficiente para el corto plazo.', correcta: true },
+                                { texto: 'Que el mayor autovalor de la matriz recurrente, en valor absoluto, sea menor que 1.', correcta: true },
+                                { texto: 'Que el mayor autovalor de la matriz recurrente, en valor absoluto, sea mayor que 1.', correcta: false, nota: 'esa es la condición necesaria para la explosión, no para el desvanecimiento.' },
+                                { texto: 'Que la derivada de la activación esté acotada por 1 en todos los pasos de la secuencia.', correcta: false, nota: 'la cota de la derivada (γ = 1) no basta: falta la condición sobre la matriz recurrente.' },
                             ],
-                            justificacion: 'La GRU usa tres bloques de pesos frente a los cuatro de la LSTM (≈ 25 % menos cómputo por paso) y, en muchas tareas, rinde de forma comparable; lo ocurrido hace 30 minutos pesa más que lo de hace meses. La RNN simple, en cambio, pierde con rapidez la memoria de los pasos lejanos.'
+                            justificacion: 'La condición suficiente es que el mayor autovalor sea menor que 1/γ, y γ = 1 para la tangente hiperbólica. Entonces las contribuciones de largo plazo tienden a cero exponencialmente con la distancia.'
                         },
                         {
-                            pregunta: 'El mecanismo de atención de Bahdanau resuelve el cuello de botella del seq2seq porque…',
+                            pregunta: 'El gradiente de un modelo es g = (6, 8) y el umbral de recorte de la norma es 5. ¿Cuál es el gradiente recortado?',
                             opciones: [
-                                { texto: 'construye en cada paso un contexto dinámico cₜ = Σ αₜ,ᵢ hᵢ sobre todos los estados de entrada.', correcta: true },
-                                { texto: 'comprime la entrada en un vector de contexto más pequeño y lo repite en cada paso del decodificador.', correcta: false },
-                                { texto: 'sustituye el decodificador recurrente por una capa softmax que traduce toda la frase de una vez.', correcta: false },
+                                { texto: '(5, 5)', correcta: false, nota: 'eso recorta cada componente por separado y cambia la dirección.' },
+                                { texto: '(3, 4)', correcta: true },
+                                { texto: '(6, 8)', correcta: false, nota: 'la norma es 10, mayor que el umbral: sí hay que recortar.' },
                             ],
-                            justificacion: 'La información ya no debe sobrevivir comprimida en un solo vector: permanece accesible y se pondera con los pesos α (softmax) en cada paso. El decodificador sigue siendo recurrente.'
+                            justificacion: 'La norma es √(36 + 64) = 10. Se multiplica todo el gradiente por 5/10: queda (3, 4), de norma 5 y con la misma dirección.'
+                        },
+                        {
+                            pregunta: 'El recorte de gradiente se añade al entrenamiento de una RNN. ¿Qué problema trata?',
+                            opciones: [
+                                { texto: 'La explosión, porque limita el tamaño del paso sin cambiar su dirección.', correcta: true },
+                                { texto: 'El desvanecimiento, porque aumenta los gradientes pequeños hasta el umbral.', correcta: false, nota: 'el recorte solo reduce gradientes grandes; nunca agranda los pequeños.' },
+                                { texto: 'Los dos, porque mantiene la norma del gradiente siempre igual al umbral.', correcta: false, nota: 'por debajo del umbral el gradiente no se toca.' },
+                            ],
+                            justificacion: 'El recorte ayuda con los gradientes que explotan y no con los que se desvanecen. Para el desvanecimiento se han propuesto otros remedios, como un término de regularización o cambios de arquitectura como las compuertas.'
+                        },
+                        {
+                            pregunta: 'Una RNN procesa una secuencia de 100 pasos. ¿Por qué la retropropagación a través del tiempo no se acelera repartiendo los pasos entre varios procesadores?',
+                            opciones: [
+                                { texto: 'Porque cada paso necesita el resultado del anterior, hacia adelante y hacia atrás.', correcta: true },
+                                { texto: 'Porque cada paso tiene sus propios pesos y no se pueden compartir entre procesadores.', correcta: false, nota: 'los pesos son los mismos en todos los pasos; ese no es el obstáculo.' },
+                                { texto: 'Porque el gradiente solo se calcula en el último paso y los demás no aportan nada.', correcta: false, nota: 'el gradiente de cada matriz reúne la contribución de todos los pasos.' },
+                            ],
+                            justificacion: 'El grafo desenrollado es secuencial: cada estado se calcula con el anterior, y los estados deben guardarse para el recorrido hacia atrás. Por eso el tiempo y la memoria crecen con la longitud de la secuencia.'
+                        },
+                        {
+                            pregunta: 'En un paso de una LSTM escalar, f = 0,9, i = 0,5, el candidato vale 0,4 y el estado de celda anterior, 0,6. ¿Cuánto vale el nuevo estado de celda?',
+                            opciones: [
+                                { texto: '0,80', correcta: false, nota: 'suma el estado anterior completo: falta multiplicarlo por la compuerta de olvido.' },
+                                { texto: '0,94', correcta: false, nota: 'suma el candidato completo: falta multiplicarlo por la compuerta de entrada.' },
+                                { texto: '0,74', correcta: true },
+                            ],
+                            justificacion: 'C = f·C anterior + i·candidato = 0,9·0,6 + 0,5·0,4 = 0,54 + 0,20 = 0,74. Cada sumando pasa por su compuerta.'
+                        },
+                        {
+                            pregunta: 'Si la compuerta de olvido de una LSTM vale 0,5 en todos los pasos, ¿qué le ocurre al gradiente por el camino directo del estado de celda?',
+                            opciones: [
+                                { texto: 'Se conserva, porque el estado de celda se actualiza por suma.', correcta: false, nota: 'la suma evita la matriz recurrente, pero el camino sigue multiplicándose por f.' },
+                                { texto: 'Se reduce a la mitad en cada paso y se desvanece.', correcta: true },
+                                { texto: 'Explota, porque la compuerta de entrada lo duplica.', correcta: false, nota: 'la compuerta de entrada no interviene en ese camino.' },
+                            ],
+                            justificacion: 'Por el camino directo, la derivada de un paso es f. Con f = 0,5, tras 20 pasos queda cerca de una millonésima. La LSTM alivia el desvanecimiento solo si aprende a mantener f cerca de 1; por eso se recomienda iniciar su sesgo en 1 o 2.'
+                        },
+                        {
+                            pregunta: 'Una LSTM y una GRU tienen entrada de tamaño 10 y estado de tamaño 20. Cada bloque tiene los pesos de la entrada, los del estado y un sesgo. ¿Cuántos parámetros tiene cada celda?',
+                            opciones: [
+                                { texto: 'LSTM 1860 y GRU 1240', correcta: false, nota: 'cuenta un bloque por compuerta y olvida el bloque del candidato.' },
+                                { texto: 'LSTM 2480 y GRU 2480', correcta: false, nota: 'la GRU tiene un bloque menos que la LSTM.' },
+                                { texto: 'LSTM 2480 y GRU 1860', correcta: true },
+                            ],
+                            justificacion: 'Un bloque tiene 20·10 + 20·20 + 20 = 620 parámetros. La LSTM tiene cuatro bloques (tres compuertas y el candidato) y la GRU, tres (dos compuertas y el candidato): 2480 y 1860. PyTorch da 2560 y 1920 porque guarda dos sesgos por bloque.'
+                        },
+                        {
+                            pregunta: 'Un artículo escribe la GRU como hₜ = (1 − zₜ) ⊙ hₜ₋₁ + zₜ ⊙ h̃ₜ. Con esa convención, ¿qué hace la celda cuando zₜ está cerca de 1?',
+                            opciones: [
+                                { texto: 'Conserva el estado anterior, como en la forma de este capítulo.', correcta: false, nota: 'eso ocurre con la convención del capítulo; aquí los papeles están intercambiados.' },
+                                { texto: 'Sustituye casi por completo el estado anterior por el candidato.', correcta: true },
+                                { texto: 'Pone el estado en cero, porque z actúa como compuerta de reinicio.', correcta: false, nota: 'la compuerta de reinicio es r, y actúa dentro del candidato.' },
+                            ],
+                            justificacion: 'Es la forma espejo de la que usa el capítulo: aquí z multiplica al candidato. Las dos describen la misma celda; lo que cambia es qué significa un valor alto de z.'
+                        },
+                        {
+                            pregunta: 'La entrada tiene dos anotaciones. En un paso del decodificador, sus puntuaciones son e = (ln 3, 0). ¿Qué pesos de atención reciben?',
+                            opciones: [
+                                { texto: '0,75 y 0,25', correcta: true },
+                                { texto: '1 y 0', correcta: false, nota: 'la softmax reparte el peso; no elige una sola anotación.' },
+                                { texto: '3 y 1', correcta: false, nota: 'son las exponenciales sin normalizar: los pesos de un paso deben sumar 1.' },
+                            ],
+                            justificacion: 'Las exponenciales son 3 y 1, y su suma, 4. Los pesos son 3/4 y 1/4. El contexto de ese paso es 0,75 veces la primera anotación más 0,25 veces la segunda.'
+                        },
+                        {
+                            pregunta: '¿Qué cambia la atención de Bahdanau respecto del codificador-decodificador básico?',
+                            opciones: [
+                                { texto: 'Usa un vector de contexto más grande, calculado una sola vez.', correcta: false, nota: 'el contexto se vuelve a calcular en cada paso del decodificador.' },
+                                { texto: 'Quita la recurrencia del codificador y del decodificador.', correcta: false, nota: 'eso lo hace el Transformer; aquí las dos redes siguen siendo recurrentes.' },
+                                { texto: 'Calcula en cada paso un contexto sobre toda la entrada.', correcta: true },
+                            ],
+                            justificacion: 'El decodificador ya no depende de un único vector de tamaño fijo: en cada paso pondera todos los estados del codificador. Las redes siguen siendo recurrentes.'
                         },
                     ]} />
 
                     <Referencias claves={[
-                        'ideam2026normales', 'olah2015understanding', 'elman1990finding', 'goodfellow2016deep',
-                        'werbos1990backpropagation', 'bengio1994learning', 'pascanu2013difficulty', 'hochreiter1997long',
-                        'gers2000learning', 'cho2014learning', 'chung2014empirical', 'jozefowicz2015empirical', 'weiss2018practical',
+                        'goodfellow2016deep', 'zhang2023dive', 'ideam2026normales', 'pytorch_nn', 'pascanu2013difficulty',
+                        'bengio1994learning', 'hochreiter1997long', 'gers2000learning', 'olah2015understanding',
+                        'jozefowicz2015empirical', 'cho2014learning', 'chung2014empirical', 'weiss2018practical',
                         'sutskever2014sequence', 'bahdanau2015neural', 'vaswani2017attention', 'gu2023mamba', 'beck2024xlstm',
                     ]} />
+                    <Referencias titulo="Para profundizar" claves={['elman1990finding', 'werbos1990backpropagation']} />
                 </div>
             );
         };
@@ -4681,9 +4994,9 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         <thead><tr><th>Concepto</th><th>Analogía</th></tr></thead>
                         <tbody>
                             <tr><td>1. Convolución (campo receptivo local)</td><td>(A) La limpieza del río Bogotá: una planta de tratamiento aprende a revertir, etapa por etapa, los vertimientos.</td></tr>
-                            <tr><td>2. Cuello de botella del autocodificador</td><td>(B) Una cinta transportadora que recorre toda la secuencia y a la que solo se le quita o se le suma carga.</td></tr>
+                            <tr><td>2. Cuello de botella del autocodificador</td><td>(B) Una cinta transportadora que recorre toda la cadena: en cada estación se le quita o se le añade carga.</td></tr>
                             <tr><td>3. Estado de la celda (LSTM)</td><td>(C) La palabra «vaina»: su sentido lo decide la frase que la rodea.</td></tr>
-                            <tr><td>4. Mecanismo de atención</td><td>(D) El teléfono roto: una frase susurrada de oído en oído por 50 personas llega irreconocible al final.</td></tr>
+                            <tr><td>4. Mecanismo de atención</td><td>(D) El teléfono roto: el aviso que el último de la fila quiere enviar al primero pasa por todos los relevos y llega casi apagado.</td></tr>
                             <tr><td>5. Juego adversario de la GAN</td><td>(E) Cada cámara trampa vigila solo su propio claro y todas aplican el mismo criterio de detección.</td></tr>
                             <tr><td>6. Espacio latente continuo del VAE</td><td>(F) Un examen con apuntes abiertos: se vuelve al texto y se resalta lo pertinente para cada pregunta.</td></tr>
                             <tr><td>7. Desvanecimiento del gradiente (RNN)</td><td>(G) El bus articulado rojo de TransMilenio: comprime a los pasajeros de muchos paraderos conservando solo el destino común.</td></tr>
@@ -4703,7 +5016,7 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                     <table>
                         <thead><tr><th>Arquitectura</th><th>Rasgo distintivo</th></tr></thead>
                         <tbody>
-                            <tr><td>1. <strong>ResNet</strong></td><td>(J) Fusiona estado de celda y oculto, y combina olvido y entrada en una sola compuerta de actualización.</td></tr>
+                            <tr><td>1. <strong>ResNet</strong></td><td>(J) Tiene un solo estado y dos compuertas: la de reinicio y la de actualización.</td></tr>
                             <tr><td>2. <strong>Vision Transformer (ViT)</strong></td><td>(K) Aprende a revertir un proceso de adición gradual de ruido prediciéndolo paso a paso.</td></tr>
                             <tr><td>3. <strong>GRU</strong></td><td>(L) Conexiones de salto (<em>skip connections</em>) que permiten entrenar redes muy profundas sin degradación.</td></tr>
                             <tr><td>4. <strong>Modelo de difusión</strong></td><td>(M) Convoluciones separables en profundidad para ejecutarse eficientemente en dispositivos de borde.</td></tr>
@@ -4757,33 +5070,33 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                     {
                         pregunta: 'Una GAN cuyo discriminador gana muy pronto y una RNN simple con secuencias largas comparten un síntoma. ¿Cuál?',
                         opciones: [
-                            { texto: 'Ambas sufren colapso de modos: terminan repitiendo la misma salida para cualquier entrada.', correcta: false },
-                            { texto: <>Ambas presentan explosión del gradiente, que se corrige aplicando <em>dropout</em> a las capas ocultas.</>, correcta: false },
-                            { texto: 'El generador, o los primeros pasos de la RNN, recibe gradientes casi nulos y deja de aprender.', correcta: true },
-                            { texto: 'Ambas sobreajustan, porque memorizan el conjunto de entrenamiento en lugar de generalizar.', correcta: false },
+                            { texto: 'El modelo cae en colapso de modos y repite la misma salida ante cualquier entrada.', correcta: false },
+                            { texto: <>El gradiente explota, y eso se corrige aplicando <em>dropout</em> a las capas ocultas.</>, correcta: false },
+                            { texto: 'La parte que debe aprender recibe gradientes casi nulos y deja de avanzar.', correcta: true },
+                            { texto: 'El modelo sobreajusta: memoriza el conjunto de entrenamiento y no generaliza.', correcta: false },
                         ],
-                        justificacion: <>Si D rechaza las muestras con total confianza, log(1 − D(G(z))) se satura y G recibe gradientes casi nulos (por eso se usa la pérdida no saturante); en la RNN, el producto de jacobianas desvanece el gradiente de los pasos lejanos. El colapso de modos es otro fallo, propio de las GAN, y la explosión del gradiente se corrige con recorte, no con <em>dropout</em>.</>
+                        justificacion: <>Si D rechaza las muestras con total confianza, log(1 − D(G(z))) se satura y G recibe gradientes casi nulos (por eso se usa la pérdida no saturante); en la RNN, el producto de jacobianos desvanece el gradiente de los pasos lejanos. El colapso de modos es otro fallo, propio de las GAN; la explosión del gradiente se trata con recorte, no con <em>dropout</em>; y el sobreajuste es un problema de generalización, no de falta de gradiente.</>
                     },
                     {
-                        pregunta: '¿Qué innovación de la celda LSTM protege el flujo del gradiente a largo plazo?',
+                        pregunta: '¿Qué rasgo de la celda LSTM alivia el desvanecimiento del gradiente?',
                         opciones: [
-                            { texto: 'Reemplazar tanh por ReLU en todas las compuertas, para que su derivada no se sature en cada paso.', correcta: false },
-                            { texto: 'El estado de celda se actualiza por suma: por la cinta, el gradiente solo se escala por fₜ.', correcta: true },
-                            { texto: 'Eliminar el estado oculto y conservar solo el estado de celda entre un paso y el siguiente.', correcta: false },
-                            { texto: 'Procesar la secuencia en paralelo, en vez de paso a paso, como lo hace un Transformer.', correcta: false },
+                            { texto: 'Las compuertas usan ReLU en lugar de la sigmoide, y así su derivada no se satura en cada paso.', correcta: false },
+                            { texto: 'El estado de celda se actualiza por suma: por ese camino, el gradiente solo se multiplica por fₜ.', correcta: true },
+                            { texto: 'La celda elimina el estado oculto y solo pasa el estado de celda de un paso al siguiente.', correcta: false },
+                            { texto: 'La celda procesa toda la secuencia en paralelo, en vez de paso a paso, como un Transformer.', correcta: false },
                         ],
-                        justificacion: 'Por la ruta directa de la cinta, ∂Cₜ/∂Cₜ₋₁ = diag(fₜ): se evita multiplicar por Wₕₕ y por la derivada de tanh en cada paso; solo queda el producto de compuertas de olvido, que la red puede mantener cerca de 1 (la «cinta transportadora»). Las compuertas usan sigmoides, no ReLU, y la LSTM sigue siendo secuencial.'
+                        justificacion: 'Por el camino directo del estado de celda, la derivada de un paso es fₜ: no aparecen la matriz recurrente ni la derivada de la tangente hiperbólica. El alivio depende de que la red mantenga fₜ cerca de 1. Las compuertas usan sigmoides, no ReLU; el estado oculto no se elimina, es lo que la celda entrega; y la LSTM sigue siendo secuencial.'
                     },
                     {
-                        pregunta: 'Comparada con la LSTM, la GRU se elige típicamente cuando… (dos opciones correctas)',
+                        pregunta: '¿Cuáles de estas afirmaciones sobre la LSTM y la GRU tienen respaldo en lo visto en el capítulo? (dos opciones correctas)',
                         multiple: true,
                         opciones: [
-                            { texto: 'Se prioriza la latencia y el costo por paso (p. ej., la predicción de demanda en tiempo real).', correcta: true },
-                            { texto: 'La tarea exige contar o recordar dependencias muy largas, donde la memoria explícita pesa más.', correcta: false },
-                            { texto: 'El despliegue ocurre en dispositivos de borde con poca memoria.', correcta: true },
-                            { texto: 'Se requieren tres compuertas y dos estados separados (C y h).', correcta: false },
+                            { texto: 'Con los mismos tamaños, la GRU tiene tres cuartas partes de los parámetros de la LSTM.', correcta: true },
+                            { texto: 'La GRU rinde mejor que la LSTM en todas las tareas en que se las ha comparado.', correcta: false },
+                            { texto: 'Con precisión finita, la LSTM puede llevar una cuenta sin límite y la GRU no.', correcta: true },
+                            { texto: 'La LSTM conserva el gradiente intacto, valga lo que valga su compuerta de olvido.', correcta: false },
                         ],
-                        justificacion: <>La GRU es más ligera (2 compuertas, 1 estado, ≈ 25 % menos cómputo por paso) y brilla en latencia y en el borde. La LSTM puede rendir mejor en tareas de memoria muy larga o de conteo <Cita k="weiss2018practical" />; en muchas otras, ambas son comparables <Cita k="chung2014empirical" />.</>
+                        justificacion: <>La GRU tiene tres bloques de pesos y la LSTM, cuatro. Con precisión finita, la LSTM puede contar sin límite y la GRU no <Cita k="weiss2018practical" p="§1" />. En rendimiento no hay un ganador: Chung et al. no pudieron concluir cuál de las dos es mejor <Cita k="chung2014empirical" p="§6" />. Y por el camino del estado de celda el gradiente se multiplica por la compuerta de olvido: si esta vale poco, se desvanece.</>
                     },
                     {
                         pregunta: '¿Qué cambia al pasar de la atención de Bahdanau a la autoatención del Transformer?',
@@ -4791,9 +5104,9 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                             { texto: 'Se elimina la softmax: los pesos de atención pasan a ser los productos punto sin normalizar.', correcta: false },
                             { texto: 'El decodificador vuelve a depender de un único vector de contexto fijo, como en el seq2seq.', correcta: false },
                             { texto: 'Los pesos de atención se fijan antes del entrenamiento y ya no dependen de cada entrada.', correcta: false },
-                            { texto: 'Q, K y V salen de una misma secuencia y, sin recurrencia, las posiciones se procesan en paralelo.', correcta: true },
+                            { texto: 'La atención relaciona las posiciones de una sola secuencia, y el modelo ya no tiene recurrencia.', correcta: true },
                         ],
-                        justificacion: 'Bahdanau alinea dos secuencias (codificador y decodificador) sobre una red recurrente; la autoatención relaciona cada elemento con todos los de su propia secuencia y prescinde de la recurrencia. La softmax se conserva, los pesos dependen de la entrada y el contexto sigue siendo dinámico.'
+                        justificacion: 'La atención de Bahdanau alinea dos secuencias, la de entrada y la de salida, sobre redes recurrentes; la autoatención relaciona cada posición con las demás de su propia secuencia, y el Transformer prescinde de la recurrencia. La softmax se conserva, los pesos siguen dependiendo de la entrada y el contexto se calcula en cada paso.'
                     },
                     {
                         pregunta: '¿Qué distingue a un VAE de un autocodificador clásico (AE)?',
@@ -4894,14 +5207,14 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
             ['Cuantización', 'Reducir la precisión de los pesos (p. ej., de FP32 a INT8) para obtener un modelo unas 4 veces más pequeño y, en hardware con aritmética entera, más rápido, con cierta pérdida de exactitud.'],
             ['Computación en el borde (*edge computing*)', 'Procesar los datos localmente en el dispositivo (dron, cámara trampa) en lugar de enviarlos a la nube; clave en zonas de baja conectividad.'],
             ['RNN', 'Red neuronal recurrente: procesa datos secuenciales manteniendo un estado oculto (memoria) que evoluciona en cada paso de tiempo.'],
-            ['BPTT (*backpropagation through time*)', 'Retropropagación a través del tiempo: entrenamiento de las RNN que «desenrolla» la red en el tiempo y suma los gradientes de cada paso.'],
-            ['Desvanecimiento del gradiente', 'Dilución exponencial de la señal de error en dependencias largas, por multiplicar muchos jacobianos acotados; talón de Aquiles de las RNN simples.'],
-            ['Estado oculto', 'Vector que resume la información procesada hasta el paso actual; la «memoria de trabajo» de una red recurrente.'],
-            ['LSTM', 'Long Short-Term Memory: celda con tres compuertas y un estado de celda aditivo que preserva dependencias a largo plazo y mitiga el desvanecimiento del gradiente.'],
-            ['Estado de la celda', 'La «cinta transportadora» de la LSTM: memoria de largo plazo que se actualiza con sumas; el gradiente la cruza casi intacto mientras la compuerta de olvido esté abierta.'],
-            ['Compuerta (*gate*)', 'Capa sigmoide dentro de LSTM/GRU que regula el flujo de información: cercana a 0 bloquea el flujo y cercana a 1 lo deja pasar.'],
-            ['GRU', 'Gated Recurrent Unit: versión simplificada de la LSTM (2 compuertas, 1 estado), más ligera; rinde de forma comparable en muchas tareas y conviene cuando importan la latencia y la memoria.'],
-            ['Codificador-decodificador (seq2seq)', 'Esquema de dos redes recurrentes: el codificador comprime la entrada en un vector de contexto y el decodificador genera la salida *token* por *token*.'],
+            ['BPTT (*backpropagation through time*)', 'Retropropagación a través del tiempo: la retropropagación aplicada a la red desenrollada; el gradiente de cada matriz reúne la contribución de todos los pasos.'],
+            ['Desvanecimiento del gradiente', 'Reducción exponencial del gradiente al retroceder muchos pasos, por multiplicar muchos jacobianos; hace muy lento aprender dependencias largas con una RNN simple.'],
+            ['Estado oculto', 'Vector que resume, con pérdida, la secuencia vista hasta el paso actual; se calcula con la entrada del paso y el estado anterior.'],
+            ['LSTM', 'Memoria larga de corto plazo (*long short-term memory*): celda con tres compuertas y un estado de celda que se actualiza por suma, lo que alivia el desvanecimiento del gradiente.'],
+            ['Estado de la celda', 'Memoria interna de la LSTM, la «cinta transportadora» de la analogía: se actualiza por suma, y por ese camino el gradiente solo se multiplica por la compuerta de olvido.'],
+            ['Compuerta (*gate*)', 'Capa sigmoide de una LSTM o una GRU que regula cuánta información pasa: sus valores están entre 0 y 1, sin llegar a ninguno de los dos.'],
+            ['GRU', 'Unidad recurrente con compuertas (*gated recurrent unit*): un estado y dos compuertas, con tres cuartas partes de los parámetros de una LSTM del mismo tamaño; la evidencia no da un ganador entre las dos.'],
+            ['Codificador-decodificador (seq2seq)', 'Esquema de dos redes recurrentes: el codificador resume la entrada en un vector de contexto de tamaño fijo y el decodificador genera la salida *token* por *token*.'],
             ['Vector de contexto', 'Resumen de tamaño fijo producido por el codificador; en secuencias largas se satura, lo que motivó el mecanismo de atención.'],
             ['Atención', 'Mecanismo que pondera dinámicamente todas las posiciones de la entrada en cada paso, recuperando selectivamente la información relevante.'],
             ['Autoatención', 'Variante en la que cada elemento de una secuencia se relaciona con todos los demás dentro de la misma secuencia; corazón del Transformer.'],

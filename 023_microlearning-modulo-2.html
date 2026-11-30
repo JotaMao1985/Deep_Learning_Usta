@@ -944,7 +944,7 @@
                         <text x="60" y="31" textAnchor="middle" fontSize="13" fill="white" fontWeight="bold">
                             {esc.objetivo}
                         </text>
-                        <text x="122" y="31" fontSize="12.5" fill="#64748B" fontWeight="600">palabra a generar (Query)</text>
+                        <text x="122" y="31" fontSize="12.5" fill="#64748B" fontWeight="600">estado del decodificador (paso actual)</text>
                         {/* Tokens de entrada con barras de atención */}
                         {tokens.map((tk, i) => {
                             const y = filaY0 + i * filaH;
@@ -972,7 +972,7 @@
                             );
                         })}
                         <text x="150" y="282" textAnchor="middle" fontSize="12.5" fill="#64748B" fontWeight="600">
-                            secuencia de entrada (Keys / Values)
+                            estados del codificador (entrada)
                         </text>
                         <text x="150" y="298" textAnchor="middle" fontSize="12.5" fill="#64748B" fontWeight="600">
                             — los pesos suman 1
@@ -986,7 +986,7 @@
                         <text x={W / 2} y="38" textAnchor="middle" fontSize="12" fill="white" fontWeight="bold">
                             {esc.objetivo}
                         </text>
-                        <text x={W / 2} y="62" textAnchor="middle" fontSize="8.5" fill="#64748B" fontWeight="600">palabra a generar (Query)</text>
+                        <text x={W / 2} y="62" textAnchor="middle" fontSize="8.5" fill="#64748B" fontWeight="600">estado del decodificador (paso actual)</text>
                         {/* Tokens de entrada con barras de atención */}
                         {tokens.map((tk, i) => {
                             const cx = 20 + i * colW + colW / 2;
@@ -1014,7 +1014,7 @@
                             );
                         })}
                         <text x={W / 2} y={H - 8} textAnchor="middle" fontSize="8.5" fill="#64748B" fontWeight="600">
-                            secuencia de entrada (Keys / Values) — los pesos suman 1
+                            estados del codificador (entrada) — los pesos suman 1
                         </text>
                     </svg>
                     )}
@@ -1406,7 +1406,7 @@
                     url: 'https://www.youtube.com/watch?v=YCzL96nL7j0',
                     descripcion: 'Recorre paso a paso las tres compuertas de una LSTM y el estado de celda, mostrando cómo la red decide qué recordar y qué olvidar.',
                 },
-                objetivo: 'Entender cómo las tres compuertas de una LSTM (olvido, entrada y salida) y el estado de celda mitigan el desvanecimiento del gradiente de las RNN simples.',
+                objetivo: 'Entender qué hace cada compuerta de una LSTM (olvido, entrada y salida) y por qué la actualización por suma del estado de celda alivia el desvanecimiento del gradiente.',
                 analogia: {
                     tipo: 'tip',
                     titulo: 'Analogía: la cinta transportadora de la memoria',
@@ -1416,16 +1416,16 @@
                                 El estado de celda {String.raw`\(C_t\)`} es como una <strong>cinta transportadora</strong>{' '}
                                 que recorre toda la secuencia con pocas interacciones lineales: un ajuste multiplicativo de la
                                 compuerta de olvido y una <strong>suma</strong> de información nueva (la metáfora es de Olah, 2015).
-                                Gracias a esa suma, la información puede viajar «casi intacta» a lo largo de muchos pasos, mientras
-                                la compuerta de olvido se mantenga cerca de 1:
+                                Por esa suma, la información puede atravesar muchos pasos casi sin cambiar, siempre que la compuerta
+                                de olvido se mantenga cerca de 1:
                             </p>
                             <ul>
-                                <li><strong>Compuerta de olvido (f):</strong> decide qué se descarta de la memoria previa.</li>
-                                <li><strong>Compuerta de entrada (i):</strong> decide qué información nueva se almacena.</li>
-                                <li><strong>Compuerta de salida (o):</strong> decide qué parte de la memoria se expone como salida.</li>
+                                <li><strong>Compuerta de olvido (f):</strong> decide cuánto de la memoria anterior se conserva.</li>
+                                <li><strong>Compuerta de entrada (i):</strong> decide cuánto del valor nuevo se añade.</li>
+                                <li><strong>Compuerta de salida (o):</strong> decide cuánto de la memoria se entrega como estado oculto.</li>
                             </ul>
                             <p>
-                                Cada compuerta es una sigmoide que emite valores entre 0 (cerrado) y 1 (abierto).
+                                Cada compuerta es una sigmoide: sus valores están entre 0 y 1, sin llegar a ninguno de los dos. Regula, no conmuta.
                             </p>
                         </>
                     ),
@@ -1435,13 +1435,13 @@
                     <div>
                         <p>
                             Una RNN simple sufre el <strong>desvanecimiento del gradiente</strong>: al propagar el error
-                            hacia atrás a través de muchos pasos temporales, se multiplican muchas derivadas menores que 1
-                            y la señal se diluye (el «teléfono roto» de 50 personas). La red aprende dependencias cortas, pero olvida el
-                            inicio de una oración larga o un ciclo climático de hace meses.
+                            hacia atrás a través de muchos pasos, se multiplican muchos factores y la señal se debilita (el
+                            «teléfono roto»). Aprender dependencias cortas le resulta fácil; aprender las largas, como una
+                            concordancia entre palabras muy separadas, puede tomarle muchísimo tiempo.
                         </p>
                         <p>
                             La LSTM (Hochreiter y Schmidhuber, 1997) introduce un <strong>estado de celda</strong> separado
-                            del estado oculto. El paso clave es la actualización aditiva del estado:
+                            del estado oculto. El paso clave es que ese estado se actualiza por suma:
                         </p>
                     </div>
                 ),
@@ -1449,9 +1449,9 @@
                 mcq: {
                     pregunta: '¿Cuál es la función de la compuerta de olvido en una LSTM?',
                     opciones: [
-                        { texto: 'Decidir qué fracción del estado de celda anterior se conserva.', correcta: true, justificacion: 'La compuerta de olvido emite valores entre 0 y 1 que multiplican al estado anterior Cₜ₋₁: un 0 borra esa información y un 1 la conserva. Por ejemplo, «olvidar» la ciudad previa de un usuario que se mudó.' },
-                        { texto: 'Decidir cuánto del candidato C̃ₜ se escribe en el estado.', correcta: false, justificacion: 'Esa es la compuerta de entrada iₜ, que multiplica al candidato antes de sumarlo a la cinta.' },
-                        { texto: 'Filtrar el estado de celda para producir el estado oculto hₜ.', correcta: false, justificacion: 'Esa es la compuerta de salida oₜ, que lee tanh(Cₜ) y decide qué parte se expone como hₜ.' },
+                        { texto: 'Decidir qué fracción del estado de celda anterior se conserva.', correcta: true, justificacion: 'La compuerta de olvido da valores entre 0 y 1 que multiplican al estado anterior Cₜ₋₁: cerca de 0, casi lo borra; cerca de 1, casi lo conserva entero. Por ejemplo, para «olvidar» la ciudad anterior de un cliente que se mudó.' },
+                        { texto: 'Decidir cuánto del candidato C̃ₜ se escribe en el estado.', correcta: false, justificacion: 'Esa es la compuerta de entrada iₜ, que multiplica al candidato antes de sumarlo al estado de celda.' },
+                        { texto: 'Filtrar el estado de celda para producir el estado oculto hₜ.', correcta: false, justificacion: 'Esa es la compuerta de salida oₜ, que multiplica a tanh(Cₜ) y decide cuánto se entrega como hₜ.' },
                         { texto: 'Generar los valores candidatos con una tanh a partir de xₜ y hₜ₋₁.', correcta: false, justificacion: 'Eso lo hace la rama del candidato C̃ₜ (con tanh), no una compuerta sigmoide.' },
                     ],
                 },
@@ -1466,7 +1466,7 @@
                     url: 'https://www.youtube.com/watch?v=eMlx5fFNoYc',
                     descripcion: 'Desarrolla la autoatención con Query, Key y Value (Transformer); la cápsula parte de su antecesora, la atención de Bahdanau.',
                 },
-                objetivo: 'Comprender cómo la atención permite al modelo consultar dinámicamente toda la secuencia de entrada, superando el cuello de botella del vector de contexto fijo.',
+                objetivo: 'Comprender cómo la atención deja que el decodificador consulte toda la secuencia de entrada en cada paso, en lugar de depender de un único vector de contexto.',
                 analogia: {
                     tipo: 'tip',
                     titulo: 'Analogía: el examen con apuntes abiertos',
@@ -1475,7 +1475,7 @@
                             <p>
                                 El esquema seq2seq clásico equivale a un <strong>examen de memoria</strong>: el estudiante
                                 lee todo el material, lo resume en una sola hoja mental (el vector de contexto {String.raw`\(c\)`})
-                                y responde sin volver a consultarlo. Si el texto es largo, el resumen se satura.
+                                y responde sin volver a consultarlo. Si el texto es largo, el resumen pierde detalles.
                             </p>
                             <p>
                                 La atención equivale a un <strong>examen con apuntes abiertos</strong>: para responder cada
@@ -1491,15 +1491,15 @@
                     <div>
                         <p>
                             En la arquitectura codificador-decodificador original, todo el mensaje de entrada debía comprimirse en
-                            un único <strong>vector de contexto</strong> de tamaño fijo. En secuencias largas ese vector
-                            se satura: los primeros elementos quedan diluidos. La atención (Bahdanau et al., 2015) rompe
-                            ese cuello de botella permitiendo al decodificador <strong>mirar de regreso a toda la entrada</strong>{' '}
-                            en cada paso.
+                            un único <strong>vector de contexto</strong> de tamaño fijo. Bahdanau et al. (2015) conjeturaron
+                            que ese vector es un cuello de botella, y propusieron que el decodificador pudiera{' '}
+                            <strong>volver a consultar toda la entrada</strong> en cada paso.
                         </p>
                         <p>
                             En lugar de un solo vector, se construye un <strong>contexto dinámico</strong> {String.raw`\(c_t\)`}{' '}
                             como una suma ponderada de todos los estados del codificador. Los pesos {String.raw`\(\alpha_{t,i}\)`}
-                            —obtenidos con softmax sobre una puntuación de afinidad— indican cuánta atención presta el
+                            —una softmax sobre una puntuación que compara el estado del decodificador con cada estado del
+                            codificador— indican cuánta atención presta el
                             modelo a cada palabra de entrada y <strong>suman 1</strong>:
                         </p>
                     </div>
@@ -1510,7 +1510,7 @@
                     opciones: [
                         { texto: 'Fijos: se aprenden una vez por posición y valen en todos los pasos.', correcta: false, justificacion: 'Si fueran fijos, el contexto sería el mismo en cada paso: otro resumen estático. La atención los recalcula en cada paso según el estado del decodificador.' },
                         { texto: 'Solo 0 o 1: el decodificador elige una única palabra de entrada.', correcta: false, justificacion: 'Eso sería una atención «dura». La de Bahdanau es suave: reparte el peso entre varias palabras y por eso es derivable.' },
-                        { texto: 'No negativos, suman 1 y cambian en cada paso.', correcta: true, justificacion: 'Salen de una softmax sobre las puntuaciones de afinidad entre el estado del decodificador y cada estado del codificador. Por eso forman un promedio ponderado distinto en cada paso, como un resaltador que se mueve.' },
+                        { texto: 'Positivos, suman 1 en cada paso y se recalculan en el siguiente.', correcta: true, justificacion: 'Salen de una softmax sobre las puntuaciones de afinidad entre el estado del decodificador y cada estado del codificador. Por eso forman un promedio ponderado distinto en cada paso, como un resaltador que se mueve.' },
                         { texto: 'Suman 1 por columna: cada palabra reparte su atención entre los pasos.', correcta: false, justificacion: 'La normalización va por el otro eje: en cada paso del decodificador, la softmax reparte el peso entre las palabras de entrada.' },
                     ],
                 },
