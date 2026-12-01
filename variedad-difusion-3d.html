@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Variedad y difusión</title>
-<script>if (window.self !== window.top) document.documentElement.classList.add('embedded');</script>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embedded'); if (/[?&]vista=/.test(location.search)) document.documentElement.classList.add('vista-fija');</script>
 <!--
   ============================================================================
   ANIMACIÓN 3D · VARIEDAD Y DIFUSIÓN (3D-4, Módulo 2 · Cap 2.3, §1 y §5)
@@ -36,10 +36,11 @@
   html, body { margin: 0; background: #fff; color: var(--tinta); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.55; }
   body { padding: 16px; }
   html.embedded body { padding: 4px; }
+  /* Con ?vista=… (como se embebe en el capítulo) la vista es fija: el capítulo ya pone el título y las preguntas previas. */
+  html.vista-fija #titulo, html.vista-fija .pestanas { display: none; }
   .envoltura { max-width: 1020px; margin: 0 auto; }
   h1 { font-size: 1.25rem; margin: 0 0 4px; color: var(--morado); }
   .bajada { margin: 0 0 12px; color: #374151; font-size: .95rem; }
-  .antes { border-left: 4px solid var(--oro); background: #FFFBEB; padding: 8px 12px; border-radius: 6px; font-size: .92rem; margin: 0 0 12px; }
   .pestanas { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
   .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 14px; }
   @media (max-width: 780px) { .rejilla { grid-template-columns: minmax(0, 1fr); } }
@@ -61,7 +62,7 @@
   label { display: flex; gap: 6px; align-items: center; margin: 3px 0; font-size: .86rem; }
   .lectura { font-variant-numeric: tabular-nums; background: var(--fondo); border-radius: 8px; padding: 8px; font-size: .86rem; }
   .lectura b { color: var(--morado); }
-  .grafica { width: 100%; height: 120px; display: block; margin-top: 8px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
+  .grafica { width: 100%; height: 180px; display: block; margin-top: 8px; border: 1px solid var(--borde); border-radius: 8px; background: #fff; }
   .leyenda { display: flex; flex-wrap: wrap; gap: 10px; font-size: .82rem; color: #374151; margin-top: 8px; }
   .muestra { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: middle; margin-right: 4px; }
   .degradado { display: inline-block; width: 46px; height: 10px; border-radius: 5px; vertical-align: middle; margin-right: 4px; background: linear-gradient(90deg, #3D008D, #ED1E79, #FDB913); }
@@ -78,8 +79,6 @@
   <h1 id="titulo">Variedad y difusión</h1>
   <p class="bajada" id="bajada-variedad">Cada punto de la nube tiene solo dos coordenadas propias (u, v): vive sobre una hoja enrollada en el espacio de tres dimensiones. El deslizador desenrolla la hoja sin estirarla.</p>
   <p class="bajada" id="bajada-difusion" hidden>El proceso directo añade ruido gaussiano a una espiral hasta convertirla en una nube N(0, I); el proceso inverso parte de ruido nuevo y lo limpia paso a paso hasta volver a la espiral.</p>
-  <p class="antes" id="antes-variedad"><strong>Antes de interactuar:</strong> los puntos A y B están muy cerca en el espacio 3D. ¿Son parecidos para un modelo que aprendió la hoja? ¿Qué debería pasar con su distancia al desenrollarla?</p>
-  <p class="antes" id="antes-difusion" hidden><strong>Antes de interactuar:</strong> si a la espiral se le añade un poco de ruido gaussiano en cada uno de 1.000 pasos, ¿qué forma tendrá la nube al final? ¿Qué tendría que aprender una red para recorrer el camino al revés?</p>
 
   <div class="pestanas" role="group" aria-label="Vista">
     <button type="button" id="tab-variedad" aria-pressed="true">Hipótesis de la variedad</button>
@@ -98,7 +97,7 @@
       <div class="leyenda" id="leyenda-difusion" aria-hidden="true" hidden>
         <span><span class="degradado"></span>Datos x₀ (posición sobre la espiral)</span>
         <span><span class="muestra" style="background:#ED1E79"></span>Muestras generadas (proceso inverso)</span>
-        <span><span class="muestra" style="background:#9CA3AF"></span>Esfera de radio 2 (ruido N(0, I))</span>
+        <span><span class="muestra" style="background:#9CA3AF"></span>Esfera de radio 2 (referencia: contiene ≈ 74 % de N(0, I))</span>
       </div>
       <p class="pie">Figura interactiva. Elaboración propia; datos sintéticos con semilla fija. Arrastrar para rotar, rueda o pellizco para acercar; con el lienzo enfocado, las flechas del teclado también rotan.</p>
     </div>
@@ -136,7 +135,7 @@
           <label style="margin-top:6px"><input type="checkbox" id="ver-datos" checked> Datos originales de referencia</label>
         </div>
         <div class="lectura" id="lectura-difusion" aria-live="polite"></div>
-        <canvas class="grafica" id="grafica" aria-label="Fracción de señal ᾱ_t frente al paso t para los dos calendarios" role="img"></canvas>
+        <canvas class="grafica" id="grafica" aria-label="Señal √ᾱ_t, de 0 a 1, frente al paso t, de 0 a 1.000, para los dos calendarios; la línea vertical marca el paso actual" role="img"></canvas>
       </div>
       <div class="botones" style="margin-top:10px">
         <button type="button" id="btn-frente">Vista frontal</button>
@@ -152,7 +151,7 @@
       <p><strong>Para pensar.</strong> Interpolar en el espacio de los datos (la recta) produce mezclas que no existen; en imágenes, dos fotos superpuestas como fantasmas. Interpolar en el espacio latente (la hoja desenrollada) recorre datos plausibles. Por eso los modelos generativos aprenden un espacio latente: es la hoja desenrollada.</p>
     </div>
     <div id="explica-difusion" hidden>
-      <p><strong>Qué conviene observar.</strong> En el proceso directo, cada punto se desplaza de x₀ hacia el ruido siguiendo x<sub>t</sub> = √ᾱ<sub>t</sub>·x₀ + √(1 − ᾱ<sub>t</sub>)·ε. Con el calendario lineal (Ho et al., 2020) la señal cae deprisa en la primera mitad; el coseno (Nichol y Dhariwal, 2021) la conserva más tiempo y la destruye de forma más pareja. En t = 1.000 ya no queda información de la espiral.</p>
+      <p><strong>Qué conviene observar.</strong> En el proceso directo, cada punto se desplaza de x₀ hacia el ruido siguiendo x<sub>t</sub> = √ᾱ<sub>t</sub>·x₀ + √(1 − ᾱ<sub>t</sub>)·ε. La señal √ᾱ<sub>t</sub> y el ruido √(1 − ᾱ<sub>t</sub>) se leen en cada paso, tanto en las lecturas como en la gráfica, para los dos calendarios: el lineal (Ho et al., 2020) y el coseno (Nichol y Dhariwal, 2021). En t = 1.000 ya no queda información de la espiral.</p>
       <p><strong>Proceso inverso.</strong> Parte de ruido nuevo y aplica 60 pasos deterministas (DDIM; Song et al., 2021). En lugar de una red entrenada, se usa el eliminador de ruido ideal E[x₀ | x<sub>t</sub>], calculado en forma cerrada sobre 300 puntos de ejemplo: es lo que aprendería una red perfecta con esos datos.</p>
       <p><strong>Para pensar.</strong> Con un conjunto finito de ejemplos, ese óptimo solo devuelve puntos muy cercanos a los ejemplos: en el límite, los memoriza. Que las redes reales generen datos nuevos depende de que no reproduzcan exactamente ese óptimo, un tema de investigación activo.</p>
     </div>
@@ -392,7 +391,7 @@ const Vista = (() => {
   REF.forEach((x, i) => { m4.makeTranslation(x[0], x[1], x[2]); nubeRef.setMatrixAt(i, m4); }); gD.add(nubeRef);
   const nubeGen = new T.InstancedMesh(geoD, new T.MeshStandardMaterial({ color: 0xED1E79, roughness: 0.5 }), 400); gD.add(nubeGen);
   const esfera = new T.LineSegments(new T.WireframeGeometry(new T.SphereGeometry(2, 18, 12)), new T.LineBasicMaterial({ color: 0x9CA3AF, transparent: true, opacity: 0.18 })); gD.add(esfera);
-  const rEsf = rotulo('N(0, I)'); rEsf.grupo = 'difusion'; rEsf.p = [0, 2.35, 0];
+  const rEsf = rotulo('esfera de radio 2'); rEsf.grupo = 'difusion'; rEsf.p = [0, 2.35, 0];
   function actualizarDifusion() {
     const ab = CAL[estado.cal].abar[estado.t];
     const inv = estado.fase === 'inverso' && estado.gen;
@@ -475,23 +474,56 @@ function pintarDifusion() {
   const C = CAL[estado.cal], t = estado.t, ab = C.abar[t];
   $('paso-t').value = t;
   const inv = estado.fase === 'inverso' && estado.gen;
-  $('lectura-difusion').innerHTML = `${inv ? 'Proceso inverso' : 'Proceso directo'} · t = <b>${t.toLocaleString('es-CO')}</b><br>β<sub>t</sub> = <b>${t ? fmt(C.beta[t], 5) : '—'}</b> · ᾱ<sub>t</sub> = <b>${fmt(ab, 4)}</b><br>Señal √ᾱ<sub>t</sub> = <b>${fmt(Math.sqrt(ab), 3)}</b> · ruido √(1 − ᾱ<sub>t</sub>) = <b>${fmt(Math.sqrt(1 - ab), 3)}</b>`;
+  $('lectura-difusion').innerHTML = `${inv ? 'Proceso inverso' : 'Proceso directo'} · t = <b>${t.toLocaleString('es-CO')}</b><br><span style="font-size:1.05rem">Señal √ᾱ<sub>t</sub> = <b>${fmt(Math.sqrt(ab), 3)}</b></span><br>Ruido √(1 − ᾱ<sub>t</sub>) = <b>${fmt(Math.sqrt(1 - ab), 3)}</b><br>ᾱ<sub>t</sub> = <b>${fmt(ab, 4)}</b> · β<sub>t</sub> = <b>${t ? fmt(C.beta[t], 5) : '—'}</b>`;
   if (Vista) Vista.actualizarDifusion(); else Plano2D.difusion();
   grafica();
   $('descripcion').textContent = inv
     ? (t > 950 ? 'Inicio del proceso inverso: 400 muestras de ruido N(0, I), sin relación con la espiral.' : t > 30 ? `Proceso inverso en t = ${t}: cada paso estima x₀ y avanza hacia un nivel de ruido menor; la espiral reaparece.` : 'Fin del proceso inverso: las muestras generadas quedan sobre la espiral.')
-    : (t === 0 ? 'Datos originales x₀: una espiral en tres dimensiones.' : t < 1000 ? `Proceso directo en t = ${t}: queda una fracción ${fmt(Math.sqrt(ab), 2)} de la señal; el resto es ruido.` : 'Fin del proceso directo: la nube es ruido gaussiano; no queda información de la espiral.');
+    : (t === 0 ? 'Datos originales x₀: una espiral en tres dimensiones.' : t < 1000 ? `Proceso directo en t = ${t}: la señal se multiplica por ${fmt(Math.sqrt(ab), 2)} y se suma ruido de desviación ${fmt(Math.sqrt(1 - ab), 2)} (los cuadrados de ambos factores suman 1).` : 'Fin del proceso directo: la nube es ruido gaussiano; no queda información de la espiral.');
 }
 function grafica() {
-  const cv = $('grafica'); const w = cv.width = cv.clientWidth * 2, h = cv.height = cv.clientHeight * 2; const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, w, h);
-  const m = 16, X = (t) => m + (w - 2 * m) * t / Modelo.T, Y = (v) => h - m - (h - 2 * m) * v;
-  ctx.font = '20px system-ui, sans-serif'; ctx.fillStyle = '#6B7280'; ctx.fillText('ᾱ_t', m + 4, m + 12); ctx.fillText('t', w - m - 10, h - m - 6);
-  for (const [tipo, color] of [['lineal', '#3D008D'], ['coseno', '#ED1E79']]) {
-    ctx.strokeStyle = color; ctx.lineWidth = tipo === estado.cal ? 4 : 2; ctx.globalAlpha = tipo === estado.cal ? 1 : 0.45; ctx.beginPath();
-    for (let t = 0; t <= Modelo.T; t += 5) { const y = Y(CAL[tipo].abar[t]); if (t === 0) ctx.moveTo(X(t), y); else ctx.lineTo(X(t), y); } ctx.stroke();
-    ctx.fillStyle = color; ctx.fillText(tipo === 'lineal' ? 'lineal' : 'coseno', tipo === 'lineal' ? X(180) : X(560), tipo === 'lineal' ? Y(0.25) : Y(0.72));
+  const cv = $('grafica'); const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1));
+  const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  // Se grafica √ᾱ_t (la señal), que es lo que multiplica a x₀ y lo que dan las lecturas.
+  const mL = 40, mR = 12, mT = 24, mB = 34, pw = W - mL - mR, ph = H - mT - mB;
+  const X = (t) => mL + pw * t / Modelo.T, Y = (v) => mT + ph * (1 - v);
+  ctx.font = "11px system-ui, 'Segoe UI', sans-serif"; ctx.textBaseline = 'middle';
+  // rejilla y valores del eje vertical (0; 0,1; 0,5; 1)
+  ctx.textAlign = 'right'; ctx.lineWidth = 1;
+  for (const v of [0, 0.1, 0.5, 1]) {
+    ctx.strokeStyle = v === 0 ? '#9CA3AF' : '#E5E7EB'; ctx.setLineDash(v === 0.1 || v === 0.5 ? [4, 3] : []);
+    ctx.beginPath(); ctx.moveTo(mL, Math.round(Y(v)) + 0.5); ctx.lineTo(mL + pw, Math.round(Y(v)) + 0.5); ctx.stroke();
+    ctx.fillStyle = '#4B5563'; ctx.fillText(fmt(v, v === 0.1 || v === 0.5 ? 1 : 0), mL - 5, Y(v));
   }
-  ctx.globalAlpha = 1; ctx.strokeStyle = '#B8860B'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X(estado.t), m); ctx.lineTo(X(estado.t), h - m); ctx.stroke();
+  ctx.setLineDash([]);
+  // valores del eje horizontal (0; 500; 1.000)
+  ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for (const t of [0, 250, 500, 750, 1000]) {
+    ctx.strokeStyle = '#9CA3AF'; ctx.beginPath(); ctx.moveTo(Math.round(X(t)) + 0.5, mT + ph); ctx.lineTo(Math.round(X(t)) + 0.5, mT + ph + 4); ctx.stroke();
+    ctx.fillStyle = '#4B5563'; ctx.fillText(t.toLocaleString('es-CO'), Math.min(Math.max(X(t), mL + 6), mL + pw - 8), mT + ph + 6);
+  }
+  ctx.fillText('paso t', mL + pw / 2, mT + ph + 20);
+  ctx.save(); ctx.translate(11, mT + ph / 2); ctx.rotate(-Math.PI / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4B5563'; ctx.fillText('señal √ᾱₜ', 0, 0); ctx.restore();
+  // curvas
+  const COL = { lineal: '#3D008D', coseno: '#ED1E79' };
+  for (const tipo of ['lineal', 'coseno']) {
+    const sel = tipo === estado.cal;
+    ctx.strokeStyle = COL[tipo]; ctx.lineWidth = sel ? 3 : 1.6; ctx.globalAlpha = sel ? 1 : 0.5; ctx.beginPath();
+    for (let t = 0; t <= Modelo.T; t += 5) { const y = Y(Math.sqrt(CAL[tipo].abar[t])); if (t === 0) ctx.moveTo(X(t), y); else ctx.lineTo(X(t), y); } ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+  // paso actual: línea vertical y un punto en cada calendario
+  ctx.strokeStyle = '#B8860B'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(X(estado.t), mT); ctx.lineTo(X(estado.t), mT + ph); ctx.stroke();
+  for (const tipo of ['lineal', 'coseno']) {
+    ctx.beginPath(); ctx.arc(X(estado.t), Y(Math.sqrt(CAL[tipo].abar[estado.t])), tipo === estado.cal ? 4.5 : 3, 0, 2 * Math.PI);
+    ctx.fillStyle = COL[tipo]; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+  }
+  // leyenda de los calendarios, sobre el área de la gráfica (no la cruza ninguna curva ni la línea del paso)
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.font = "600 11px system-ui, 'Segoe UI', sans-serif";
+  let lx = mL; const ly = 8;
+  for (const tipo of ['lineal', 'coseno']) { ctx.strokeStyle = COL[tipo]; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx + 14, ly); ctx.stroke(); ctx.fillStyle = COL[tipo]; ctx.fillText(tipo, lx + 18, ly); lx += tipo === 'lineal' ? 54 : 0; }
 }
 function pintar() { if (estado.modo === 'variedad') pintarVariedad(); else pintarDifusion(); }
 
@@ -543,7 +575,7 @@ $('btn-3d').addEventListener('click', () => Vista && Vista.vista(false));
 function cambiarModo(m) {
   parar(); estado.modo = m;
   $('tab-variedad').setAttribute('aria-pressed', m === 'variedad'); $('tab-difusion').setAttribute('aria-pressed', m === 'difusion');
-  ['panel', 'leyenda', 'explica', 'bajada', 'antes'].forEach((p) => { $(`${p}-variedad`).hidden = m !== 'variedad'; $(`${p}-difusion`).hidden = m !== 'difusion'; });
+  ['panel', 'leyenda', 'explica', 'bajada'].forEach((p) => { $(`${p}-variedad`).hidden = m !== 'variedad'; $(`${p}-difusion`).hidden = m !== 'difusion'; });
   $('lienzo').setAttribute('aria-label', m === 'variedad'
     ? 'Nube de puntos sobre una hoja enrollada en espiral que se desenrolla hasta quedar plana; dos puntos A y B de vueltas vecinas, unidos por una recta y por el camino sobre la hoja.'
     : 'Nube de puntos con forma de espiral que el proceso directo convierte en ruido gaussiano; el proceso inverso parte de ruido y regresa a la espiral.');
@@ -563,6 +595,7 @@ function avisarAltura() {
   tAltura = setTimeout(() => { try { parent.postMessage({ type: 'embed-tool-height', id: ID_IFRAME, height: Math.ceil(document.documentElement.getBoundingClientRect().height) }, '*'); } catch (e) { } }, 90);
 }
 window.addEventListener('load', avisarAltura); window.addEventListener('resize', avisarAltura);
+window.addEventListener('resize', () => { if (estado.modo === 'difusion') grafica(); });
 
 marcar(); cambiarModo(VISTA0);
 

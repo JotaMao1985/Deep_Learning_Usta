@@ -20,8 +20,12 @@
       estudiante ve la mecánica real sobre números que puede leer.
     - El "momento ajá": la MISMA palabra «vaina» produce tres vectores de
       significado distintos según la frase — eso ES la autoatención.
+    - Un conmutador «Máscara causal» (apagado por defecto) excluye las posiciones
+      posteriores: su peso es 0 y la softmax se recalcula sobre las permitidas.
+      Apagado, los números son los de la atención bidireccional de siempre.
     - El panel autorregresivo (softmax con temperatura + muestreo) conecta la
       atención con la generación token a token, retomando la piquería (§ GAN).
+      Sus puntajes están fijados a mano: no salen del modelo de atención.
   Todo es JavaScript puro + SVG en línea. Funciona sin servidor y sin internet.
   ============================================================================
 -->
@@ -76,6 +80,20 @@
     box-shadow:0 0 0 3px rgba(61,0,141,.14);}
   .strip-hint{text-align:center;font-size:.74rem;color:var(--tinta-suave);margin-bottom:14px;}
 
+  /* ---- control de la máscara causal ---- */
+  .maskbox{background:var(--lienzo);border:1px solid var(--borde);border-radius:14px;
+    padding:10px 14px;margin-bottom:16px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;}
+  .maskbox label{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.9rem;
+    color:var(--tinta-fuerte);cursor:pointer;white-space:nowrap;}
+  .maskbox input[type=checkbox]{width:18px;height:18px;accent-color:var(--usta-magenta);cursor:pointer;}
+  .maskbox input[type=checkbox]:focus-visible{outline:2px solid var(--usta-magenta);outline-offset:2px;}
+  .maskbox .mask-note{flex:1 1 320px;font-size:.78rem;color:var(--tinta-suave);margin:0;}
+  .maskbox .mask-state{flex:1 1 100%;font-size:.78rem;color:var(--usta-morado);font-weight:600;margin:0;}
+
+  /* ---- rótulo de modelo de juguete ---- */
+  .badge-toy{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;
+    background:#FFFBEB;border:1px solid #FDE68A;color:#78350F;font-size:.74rem;font-weight:700;}
+
   /* ---- rejilla principal ---- */
   .grid2{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;margin-bottom:16px;}
   @media(max-width:1024px){.grid2{grid-template-columns:1fr;}}
@@ -91,7 +109,11 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .wrow.self .wword{color:var(--usta-morado);}
   .bar-track{height:13px;background:#EEF2F7;border-radius:7px;overflow:hidden;position:relative;}
-  .bar-fill{height:100%;border-radius:7px;transition:width .45s ease;}
+  /* display:block: el relleno es un <span> y, en línea, su ancho se ignoraba (las barras medían 0 px). */
+  .bar-fill{display:block;height:100%;border-radius:7px;transition:width .45s ease;}
+  .wrow.masked .wword{color:var(--tinta-suave);font-weight:600;}
+  .wrow.masked .wnum{color:var(--tinta-suave);}
+  .wrow.masked .bar-track{background:repeating-linear-gradient(45deg,#F1F5F9,#F1F5F9 4px,#E2E8F0 4px,#E2E8F0 8px);}
   .raw-fill{background:#94A3B8;}
   .w-fill{background:linear-gradient(90deg,var(--usta-morado),var(--usta-magenta));}
   .wnum{font-variant-numeric:tabular-nums;font-weight:700;color:var(--tinta-fuerte);font-size:.76rem;}
@@ -113,6 +135,8 @@
   table.heat td{width:34px;height:30px;border:1px solid #fff;border-radius:5px;
     text-align:center;font-size:.62rem;font-weight:700;cursor:help;transition:transform .15s;}
   table.heat td:hover{transform:scale(1.12);outline:2px solid var(--usta-magenta);}
+  /* Celdas que la máscara causal pone en 0 (posiciones posteriores): rayadas, para no confundirlas con un 0 redondeado. */
+  table.heat td.masked{background:repeating-linear-gradient(45deg,#F1F5F9,#F1F5F9 4px,#E2E8F0 4px,#E2E8F0 8px);color:#64748B;font-weight:600;}
   .heat-hint{font-size:.72rem;color:var(--tinta-suave);text-align:center;margin-top:8px;}
 
   /* ---- panel significado (vector de salida) ---- */
@@ -218,12 +242,15 @@
       frases colombianas. Al elegir una frase y un <em>token</em> se muestra a quién «atiende», y cómo esa mezcla
       construye su significado. Al pasar el cursor sobre cualquier elemento se muestra su explicación.
     </p>
+    <span class="badge-toy">🧸 Modelo de juguete: vectores elegidos a mano, sin entrenamiento</span>
   </header>
 
   <div class="toybox">
     <span>🧸</span>
-    <span><b>Modelo de juguete (honesto):</b> cada palabra usa vectores Q, K y V de solo 4 dimensiones
-    <b>interpretables</b> —acción, objeto físico, valoración y humor— fijadas a mano con fines didácticos.
+    <span><b>Modelo de juguete, no entrenado:</b> los vectores Q, K y V de cada palabra tienen solo 4 dimensiones
+    <b>interpretables</b> —acción, objeto físico, valoración y humor— y se <b>eligieron a mano</b> con fines didácticos;
+    ningún corpus ni algoritmo de entrenamiento los produjo, así que los porcentajes de esta herramienta no describen
+    a ningún modelo real.
     En un Transformer real, las matrices W<sub>Q</sub>, W<sub>K</sub> y W<sub>V</sub> se <b>aprenden</b> del
     corpus y sus cientos de dimensiones no son legibles a simple vista. Además, <b>en este juguete K y V
     coinciden</b> (ambos codifican «lo que la palabra es»); en un Transformer real son proyecciones distintas.
@@ -236,6 +263,14 @@
   <!-- ============ TOKENS ============ -->
   <div class="token-strip" id="strip"></div>
   <p class="strip-hint">Cada <em>token</em> puede seleccionarse como <b>Query</b> (la palabra que «pregunta»). Por defecto se analiza «vaina».</p>
+
+  <!-- ============ MÁSCARA CAUSAL ============ -->
+  <div class="maskbox">
+    <label for="causal"><input type="checkbox" id="causal" role="switch" aria-describedby="maskNote maskState"> Máscara causal</label>
+    <p class="mask-note" id="maskNote">Con la máscara, cada posición solo atiende a las anteriores: es lo que usa un Transformer que
+      genera texto, sobre todo durante el entrenamiento, cuando recibe la frase completa.</p>
+    <p class="mask-state" id="maskState" aria-live="polite"></p>
+  </div>
 
   <!-- ============ PESOS + MATRIZ ============ -->
   <div class="grid2">
@@ -252,7 +287,7 @@
       <h2>🔥 Matriz de autoatención completa</h2>
       <p class="lead">Cada fila es un <em>token</em> que pregunta (Query); cada columna, un <em>token</em> que responde (Key).
         Cuanto más intenso el color, más atención. Al hacer clic en el nombre de una fila se selecciona ese <em>token</em>.
-        La atención es <b>bidireccional</b>: cada <em>token</em> ve la frase completa, también las palabras que vienen después.</p>
+        <span id="dirNote"></span></p>
       <div class="heat-wrap" id="heat"></div>
       <p class="heat-hint">Cada fila suma 1 (softmax por fila): la atención es un reparto, no un puntaje absoluto.
         Las celdas muestran porcentajes <b>redondeados</b> a enteros, de modo que una fila puede sumar 99 o 101.</p>
@@ -277,11 +312,13 @@
     <p class="lead">
       Un Transformer generativo repite este ciclo: atiende a lo ya escrito (con <b>máscara causal</b>: no puede
       mirar <em>tokens</em> futuros), produce una distribución sobre el vocabulario y <b>muestrea</b> el siguiente <em>token</em>.
-      (La matriz de arriba usa, en cambio, atención bidireccional, como un codificador tipo BERT; con máscara
-      causal, «vaina» no vería «mesa».)
+      (La matriz de arriba es bidireccional mientras la máscara causal esté apagada, como en un codificador tipo BERT;
+      al encenderla, «vaina» deja de ver «mesa».)
       La <b>temperatura</b> reescala los puntajes antes de la softmax: baja → conservador y repetitivo;
       alta → diverso y arriesgado. Como el verseador de la piquería: la métrica restringe, pero el verso se
       improvisa palabra a palabra.
+      <b>Los puntajes de este panel están fijados a mano</b> para ilustrar la softmax con temperatura: no salen de la
+      atención de arriba ni de ningún modelo entrenado.
     </p>
     <div class="gen-grid">
       <div>
@@ -378,22 +415,27 @@ function softmax(xs){
 }
 function vec(word){return VOCAB[word.toLowerCase()];}
 
-// atención del token i frente a todos los tokens de la frase
-function attendRow(tokens,i){
+// atención del token i frente a todos los tokens de la frase.
+// Con `causal`, las posiciones posteriores a i quedan excluidas: su peso es 0 y la softmax se
+// recalcula solo sobre las permitidas (j ≤ i). Sin máscara, es la softmax completa de siempre.
+function attendRow(tokens,i,causal){
   const Q=vec(tokens[i]).query;
   const raw=tokens.map(t=>dot(Q,vec(t).content));
   const scaled=raw.map(x=>x/SQRT_DK);
-  const w=softmax(scaled);
+  const ok=tokens.map((_,j)=>!causal||j<=i);              // posiciones permitidas
+  const perm=tokens.map((_,j)=>j).filter(j=>ok[j]);
+  const wp=softmax(perm.map(j=>scaled[j]));
+  const w=tokens.map(()=>0); perm.forEach((j,k)=>{w[j]=wp[k];});
   // salida = mezcla ponderada de los Values (V = content)
   const out=[0,0,0,0];
   tokens.forEach((t,j)=>{const V=vec(t).content; for(let d=0;d<4;d++) out[d]+=w[j]*V[d];});
-  return {raw,scaled,w,out};
+  return {raw,scaled,w,out,ok};
 }
 
 /* =========================================================================
    3) ESTADO + RENDER
    ========================================================================= */
-const App={ si:0, qi:2 };   // frase 0, query en «vaina» (índice 2)
+const App={ si:0, qi:2, causal:false };   // frase 0, query en «vaina» (índice 2), máscara apagada
 
 function q(id){return document.getElementById(id);}
 
@@ -424,9 +466,9 @@ function renderStrip(){
 
 function renderWeights(){
   const s=SENTENCES[App.si];
-  const A=attendRow(s.tokens,App.qi);
-  const maxScaled=Math.max(...A.scaled.map(Math.abs),0.01);
-  q("weights").innerHTML=s.tokens.map((t,j)=>`
+  const A=attendRow(s.tokens,App.qi,App.causal);
+  const maxScaled=Math.max(...A.scaled.filter((_,j)=>A.ok[j]).map(Math.abs),0.01);
+  q("weights").innerHTML=s.tokens.map((t,j)=>A.ok[j]?`
     <div class="wrow ${j===App.qi?'self':''}" tabindex="0"
       data-tip="<b>${s.tokens[App.qi]} → ${t}</b><br>Q·K = ${dec(A.raw[j],2)} · ÷√dₖ = ${dec(A.scaled[j],2)} · softmax = ${pct(A.w[j],1)}">
       <span class="wword">${t}${j===App.qi?' ·yo·':''}</span>
@@ -434,11 +476,22 @@ function renderWeights(){
       <span class="wnum">${dec(A.scaled[j],2)}</span>
       <span class="bar-track"><span class="bar-fill w-fill" style="width:${(A.w[j]*100).toFixed(1)}%"></span></span>
       <span class="wnum">${pct(A.w[j],0)}</span>
+    </div>`:`
+    <div class="wrow masked" tabindex="0"
+      data-tip="<b>${s.tokens[App.qi]} → ${t}</b><br>Posición posterior: la máscara causal la excluye. Su peso es 0 y no entra en la softmax.">
+      <span class="wword">${t}</span>
+      <span class="bar-track"></span>
+      <span class="wnum">—</span>
+      <span class="bar-track"></span>
+      <span class="wnum">0 %</span>
     </div>`).join("");
   // nota de etapa: cuál gana
-  const best=[...A.w.keys()].sort((a,b)=>A.w[b]-A.w[a]).filter(j=>j!==App.qi).slice(0,2)
+  const perm=s.tokens.map((_,j)=>j).filter(j=>A.ok[j]);
+  const best=perm.sort((a,b)=>A.w[b]-A.w[a]).filter(j=>j!==App.qi).slice(0,2)
     .map(j=>`«${s.tokens[j]}» (${pct(A.w[j],0)})`);
-  q("stageNote").innerHTML=`La softmax reparte la atención de <b>«${s.tokens[App.qi]}»</b> principalmente hacia ${best.join(" y ")}. El factor ÷√dₖ = ${SQRT_DK} evita que los puntajes crezcan tanto que la softmax se sature en un solo <em>token</em>.`;
+  const dest=best.length?`principalmente hacia ${best.join(" y ")}`:`únicamente hacia sí mismo (es la primera posición: no tiene anteriores)`;
+  const aviso=App.causal?`Con la máscara causal, la softmax se calcula solo sobre las posiciones permitidas (las filas rayadas quedan en 0). `:"";
+  q("stageNote").innerHTML=`${aviso}La softmax reparte la atención de <b>«${s.tokens[App.qi]}»</b> ${dest}. El factor ÷√dₖ = ${SQRT_DK} evita que los puntajes crezcan tanto que la softmax se sature en un solo <em>token</em>.`;
 }
 
 function heatColor(w){
@@ -446,20 +499,33 @@ function heatColor(w){
   const t=Math.min(1,w*1.9);
   const from={r:238,g:242,b:247}, to={r:109,g:5,b:120};
   const mix=(a,b)=>Math.round(a+(b-a)*t);
-  return `rgb(${mix(from.r,to.r)},${mix(from.g,to.g)},${mix(from.b,to.b)})`;
+  return [mix(from.r,to.r),mix(from.g,to.g),mix(from.b,to.b)];
+}
+// Texto blanco u oscuro, el de mayor contraste sobre el color de la celda (WCAG).
+function luminancia([r,g,b]){
+  const c=[r,g,b].map(v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
+  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+}
+function colorTexto(rgb){
+  const L=luminancia(rgb), conBlanco=1.05/(L+0.05), conOscuro=(L+0.05)/(0.0218+0.05);   // #1E293B: L ≈ 0,0218
+  return conBlanco>conOscuro?'#fff':'#1E293B';
 }
 function renderHeat(){
   const s=SENTENCES[App.si];
-  const rows=s.tokens.map((_,i)=>attendRow(s.tokens,i));
+  const rows=s.tokens.map((_,i)=>attendRow(s.tokens,i,App.causal));
   let html=`<table class="heat"><tr><th></th>${s.tokens.map(t=>`<th>${t}</th>`).join("")}</tr>`;
   s.tokens.forEach((t,i)=>{
-    const resumen=s.tokens.map((k,j)=>`${k} ${pct(rows[i].w[j],1)}`).join(" · ");
+    const resumen=s.tokens.map((k,j)=>rows[i].ok[j]?`${k} ${pct(rows[i].w[j],1)}`:`${k} 0 % (enmascarada)`).join(" · ");
     html+=`<tr><th class="rowh ${i===App.qi?'sel':''}" scope="row"><button type="button" class="rowbtn" data-i="${i}"
       aria-pressed="${i===App.qi}" data-tip="<b>Fila «${t}»</b> (redondeada a un decimal): ${resumen}">${t} →</button></th>`;
     s.tokens.forEach((k,j)=>{
       const w=rows[i].w[j];
-      const dark=w*1.9>0.55;
-      html+=`<td style="background:${heatColor(w)};color:${dark?'#fff':'#475569'}"
+      if(!rows[i].ok[j]){
+        html+=`<td class="masked" data-tip="<b>${t} → ${k}</b>: posición posterior, excluida por la máscara causal. Peso 0.">0</td>`;
+        return;
+      }
+      const rgb=heatColor(w);
+      html+=`<td style="background:rgb(${rgb.join(",")});color:${colorTexto(rgb)}"
         data-tip="<b>${t} → ${k}</b>: peso ${pct(w,1)}. La fila «${t}» reparte su atención y suma 100 % (las celdas muestran el valor redondeado).">${(w*100).toFixed(0)}</td>`;
     });
     html+="</tr>";
@@ -474,7 +540,7 @@ function renderHeat(){
 
 function renderDims(){
   const s=SENTENCES[App.si];
-  const A=attendRow(s.tokens,App.qi);
+  const A=attendRow(s.tokens,App.qi,App.causal);
   const maxV=Math.max(...A.out,0.35);
   q("dims").innerHTML=DIMS.map((d,k)=>`
     <div class="dim" tabindex="0" data-tip="${d.tip}">
@@ -484,9 +550,32 @@ function renderDims(){
     </div>`).join("");
   const tok=s.tokens[App.qi];
   const domIdx=A.out.indexOf(Math.max(...A.out));
+  if(App.causal){
+    // Con la máscara: se compara con el resultado sin máscara para mostrar qué contexto se pierde.
+    const B=attendRow(s.tokens,App.qi,false);
+    const domB=B.out.indexOf(Math.max(...B.out));
+    const post=s.tokens.slice(App.qi+1);
+    const vistas=post.length?`no ve ${post.map(t=>`«${t}»`).join(", ")}`:`es la última posición y ve toda la frase`;
+    const efecto = domIdx!==domB
+      ? `su dimensión dominante pasa a ser <b>«${DIMS[domIdx].key}»</b> (sin la máscara era «${DIMS[domB].key}»)`
+      : `su dimensión dominante sigue siendo <b>«${DIMS[domIdx].key}»</b>, con ${dec(A.out[domIdx],2)} frente a ${dec(B.out[domIdx],2)} sin la máscara`;
+    q("verdict").innerHTML=`✔ Con la máscara causal, «${tok}» ${vistas}; ${efecto}. Lo que viene después de una posición no puede aportarle contexto.`;
+    return;
+  }
   q("verdict").innerHTML = tok.toLowerCase()==="vaina"
     ? `✔ En esta frase, «vaina» sale de la atención con la dimensión dominante <b>«${DIMS[domIdx].key}»</b>: ${s.explica}. El mismo <em>token</em>, otra frase, otro vector — eso es la autoatención.`
     : `✔ El <em>token</em> «${tok}» sale de la atención con la dimensión dominante «${DIMS[domIdx].key}». Al seleccionar «vaina» y cambiar de frase se aprecia el efecto completo del contexto.`;
+}
+
+// Texto que depende de la máscara: nota de la matriz y estado junto al control.
+function renderMask(){
+  const s=SENTENCES[App.si];
+  q("dirNote").innerHTML = App.causal
+    ? `Con la máscara causal, cada fila reparte su atención solo entre su propia columna y las anteriores: las celdas rayadas valen 0 y la matriz queda <b>triangular</b>.`
+    : `La atención es <b>bidireccional</b>: cada <em>token</em> ve la frase completa, también las palabras que vienen después.`;
+  q("maskState").innerHTML = App.causal
+    ? `Máscara activada: el <em>token</em> «${s.tokens[App.qi]}» solo atiende a sí mismo y a los anteriores; los posteriores reciben peso 0 y la softmax se recalcula sobre los permitidos.`
+    : "";
 }
 
 /* =========================================================================
@@ -572,7 +661,8 @@ document.addEventListener("focusout",()=>tip.classList.remove("show"));
 // Tras re-pintar, el foco vuelve al control equivalente (sin saltar al inicio de la página).
 function refocus(el){ if(el) el.focus({preventScroll:true}); }
 
-function render(){renderStrip();renderWeights();renderHeat();renderDims();}
+function render(){renderStrip();renderWeights();renderHeat();renderDims();renderMask();}
+q("causal").addEventListener("change",e=>{ App.causal=e.target.checked; render(); });
 renderPicker();
 render();
 renderGen();

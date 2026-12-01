@@ -1525,10 +1525,10 @@
                     url: 'https://www.youtube.com/watch?v=1CIpzeNxIhU',
                     descripcion: 'Explica el proceso de difusión: cómo se añade ruido a una imagen y cómo la red aprende a revertirlo paso a paso para generar imágenes nuevas.',
                 },
-                objetivo: 'Distinguir las tres grandes familias generativas por su mecanismo: reconstrucción regularizada (VAE), juego adversario (GAN) y reversión del ruido (difusión).',
+                objetivo: 'Distinguir tres modelos generativos por su mecanismo: reconstrucción regularizada (VAE), juego entre dos redes (GAN) y reversión del ruido (difusión).',
                 analogia: {
                     tipo: 'tip',
-                    titulo: 'Analogía: la limpieza del río Bogotá (difusión)',
+                    titulo: 'Analogía: un río que se enturbia (difusión)',
                     contenido: (
                         <>
                             <p>
@@ -1536,10 +1536,10 @@
                                 sabana recibe vertimientos paso a paso hasta volverse una mezcla turbia {String.raw`\(x_T\)`}:
                             </p>
                             <ul>
-                                <li>El proceso <strong>directo</strong> (<em>forward</em>) es ese deterioro gradual y predecible: es fijo y nadie tuvo que «aprender» a ensuciar el río.</li>
+                                <li>El proceso <strong>directo</strong> (<em>forward</em>) es ese deterioro gradual: nadie tuvo que «aprender» a enturbiar el río.</li>
                                 <li>El proceso <strong>inverso</strong> (<em>reverse</em>) es una planta de tratamiento que aprende a revertir la contaminación por etapas.</li>
                             </ul>
-                            <p>Bien entrenada, la planta toma <em>cualquier</em> agua turbia (ruido aleatorio) y produce un río limpio plausible que nunca existió exactamente así.</p>
+                            <p>La analogía tiene un límite: la planta devuelve el mismo río, y un modelo de difusión, partiendo de ruido, produce un dato nuevo que se parece a los de entrenamiento.</p>
                         </>
                     ),
                 },
@@ -1549,22 +1549,20 @@
                         <p>
                             Un <strong>VAE</strong> codifica la entrada no en un punto fijo, sino en una <em>distribución</em>{' '}
                             de probabilidad (media {String.raw`\(\mu\)`} y desviación {String.raw`\(\sigma\)`}), y la
-                            decodifica. Esto le da un espacio latente <strong>continuo</strong>, ideal para interpolar
-                            (perfiles de fermentación de café, mapas de fertilidad). Optimiza la cota ELBO, que equilibra
-                            reconstrucción y una regularización por divergencia KL.
+                            decodifica. El entrenamiento acerca esas distribuciones a la normal estándar, de modo que después se
+                            puede tomar una muestra de ella y generar. Optimiza la cota ELBO, que tiene un término de
+                            reconstrucción y otro de regularización, una divergencia KL. Sus muestras tienden a salir algo borrosas.
                         </p>
                         <p>
                             Una <strong>GAN</strong> enfrenta dos redes en un juego de suma cero: el generador {String.raw`\(G\)`}{' '}
                             crea muestras falsas y el discriminador {String.raw`\(D\)`} intenta distinguirlas de las reales.
-                            Produce imágenes muy nítidas, pero su entrenamiento es <strong>inestable</strong> (<em>colapso de modos</em>,
-                            es decir, el generador produce siempre la misma muestra; y oscilaciones) y su pérdida no es monótona.
+                            Genera con una sola pasada de red, pero su entrenamiento puede no converger o sufrir <em>colapso de
+                            modos</em> (el generador produce unas pocas muestras y deja de cubrir el resto de los datos).
                         </p>
                         <p>
-                            Un <strong>modelo de difusión</strong> añade ruido a la imagen paso a paso (proceso fijo) y
-                            entrena una red para <strong>predecir y quitar ese ruido</strong>. Al optimizar un objetivo de
-                            regresión simple, su entrenamiento es estable y cubre bien la diversidad de los datos: por eso
-                            sustenta DALL·E 2, Stable Diffusion y buena parte de los generadores actuales de imagen (el DALL·E
-                            original de 2021, en cambio, era un Transformer autorregresivo).
+                            Un <strong>modelo de difusión</strong> añade ruido al dato paso a paso y entrena una red
+                            para <strong>predecir ese ruido</strong>. Su objetivo es una regresión, sin juego entre dos redes. El
+                            costo está al generar: una pasada de red por cada paso del proceso inverso.
                         </p>
                     </div>
                 ),
@@ -1573,9 +1571,9 @@
                     pregunta: 'Una GAN genera imágenes mediante…',
                     opciones: [
                         { texto: 'un proceso fijo que añade ruido y una red que aprende a quitarlo paso a paso.', correcta: false, justificacion: 'Eso describe un modelo de difusión, no una GAN. La difusión revierte un proceso conocido de adición de ruido.' },
-                        { texto: 'un juego entre un generador que crea y un discriminador que juzga.', correcta: true, justificacion: 'El generador G busca engañar al discriminador D, y D busca no dejarse engañar. En el equilibrio teórico, D queda reducido a «lanzar una moneda» (D(x) = 1/2). Este juego produce nitidez, pero es inestable (colapso de modos).' },
+                        { texto: 'un juego entre un generador que crea y un discriminador que juzga.', correcta: true, justificacion: 'El generador G se entrena para que el discriminador D se equivoque, y D, para distinguir los datos reales de las muestras de G. En el equilibrio teórico, D responde 1/2 en todas partes. El entrenamiento puede no converger o sufrir colapso de modos.' },
                         { texto: 'la codificación de la entrada en una distribución latente y su decodificación.', correcta: false, justificacion: 'Eso describe un VAE, que optimiza la cota ELBO con una regularización KL. No hay juego adversario.' },
-                        { texto: 'una red que predice cada píxel a partir de los anteriores, uno a la vez.', correcta: false, justificacion: <>Eso describe un modelo autorregresivo (como el DALL·E original, que generaba la imagen como una secuencia de <em>tokens</em>). La GAN genera la imagen completa en una sola pasada del generador.</> },
+                        { texto: 'una red que predice cada píxel a partir de los anteriores, uno a la vez.', correcta: false, justificacion: <>Eso describe un modelo autorregresivo, que genera la imagen como una secuencia de <em>tokens</em>. La GAN genera la imagen completa en una sola pasada del generador.</> },
                     ],
                 },
             },

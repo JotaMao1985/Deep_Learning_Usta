@@ -22,9 +22,11 @@
       de autoatención mínima aprende DE QUÉ POSICIÓN copiar; el mapa de
       atención convergiendo a la antidiagonal (tarea «invertir») es el
       momento "ajá".
-    - Animaciones del proceso generativo: reconstrucción punto a punto (AE),
-      muestreo del prior (VAE), ruido→datos (GAN) y generación token a token
-      (Transformer).
+    - Animaciones: reconstrucción punto a punto (AE), muestreo del prior (VAE),
+      ruido→datos (GAN) y, en el Transformer, la salida revelada posición por
+      posición. Esa cabeza NO genera de forma autorregresiva ni usa máscara causal:
+      calcula todas las posiciones a la vez (la máscara causal se ve en la
+      herramienta de la «vaina»).
   Todo es JavaScript puro + SVG + Canvas. Funciona sin servidor y sin internet.
   ============================================================================
 -->
@@ -183,6 +185,8 @@
   }
   .readout .row{display:flex;justify-content:space-between;padding:2px 0;}
   .readout .row b{font-variant-numeric:tabular-nums;color:var(--usta-morado);}
+  .readout .nota-lectura{font-size:.74rem;color:var(--tinta-suave);margin-top:6px;line-height:1.4;}
+  .readout .nota-lectura b{color:var(--usta-morado);font-variant-numeric:tabular-nums;}
   .observar{
     background:var(--lila);border:1px solid #E9D8FD;border-radius:12px;padding:10px 12px;
     font-size:.8rem;
@@ -273,16 +277,18 @@
 <header>
   <h1>AE · VAE · GAN · Transformer</h1>
   <p class="subtitle">
-    Comparador interactivo de modelos generativos. En cada pestaña se presenta el diagrama de la
-    arquitectura, su ficha técnica y un <b>laboratorio en vivo</b>: una red pequeña se entrena
+    Comparador interactivo del autocodificador, el VAE, la GAN y el Transformer. En cada pestaña se presenta el
+    diagrama de la arquitectura, su ficha y un <b>laboratorio en vivo</b>: una red pequeña se entrena
     dentro del navegador sobre datos sintéticos 2-D (o sobre secuencias, en el caso del
-    Transformer). Al pasar el cursor sobre los nodos de los diagramas se muestran explicaciones.
+    Transformer). Son redes diminutas y datos de juguete: muestran el mecanismo, no el comportamiento de un
+    modelo grande. El autocodificador simple <b>no genera</b>: es el antecedente del VAE.
+    Al pasar el cursor sobre los nodos de los diagramas se muestran explicaciones.
   </p>
 </header>
 
 <!-- ======================= BARRA DE PESTAÑAS ============================ -->
 <div class="tabs" role="tablist" aria-label="Modelos">
-  <button class="tab ae"  role="tab" id="tab-ae"   aria-controls="sec-ae"   aria-selected="true" ><span class="dot"></span><em>Autoencoder</em> (AE)</button>
+  <button class="tab ae"  role="tab" id="tab-ae"   aria-controls="sec-ae"   aria-selected="true" ><span class="dot"></span><em>Autocodificador</em> (AE)</button>
   <button class="tab vae" role="tab" id="tab-vae"  aria-controls="sec-vae"  aria-selected="false"><span class="dot"></span>VAE</button>
   <button class="tab gan" role="tab" id="tab-gan"  aria-controls="sec-gan"  aria-selected="false"><span class="dot"></span>GAN</button>
   <button class="tab trf" role="tab" id="tab-trf"  aria-controls="sec-trf"  aria-selected="false"><span class="dot"></span>Transformer</button>
@@ -290,20 +296,20 @@
 </div>
 
 <!-- ============================================================================
-     PESTAÑA 1 · AUTOENCODER
+     PESTAÑA 1 · AUTOCODIFICADOR
      ============================================================================ -->
 <section id="sec-ae" role="tabpanel" aria-labelledby="tab-ae" class="active">
 
   <div class="panel acc-ae">
     <h2>Arquitectura y flujo de datos</h2>
     <p class="pitch">
-      El <em>autoencoder</em> comprime la entrada <span class="formula">x</span> a un código latente
+      El <em>autocodificador</em> (AE) comprime la entrada <span class="formula">x</span> a un código latente
       <span class="formula">z</span> de menor dimensión (el «cuello de botella») y la reconstruye.
       Se entrena minimizando el error de reconstrucción; el gradiente (línea roja punteada)
       fluye de la pérdida hacia atrás por toda la red.
     </p>
     <div class="dg-wrap"><svg class="diagrama" id="dg-ae" viewBox="0 0 680 210" role="img"
-         aria-label="Diagrama del autoencoder: x pasa por el codificador al latente z, el decodificador produce la reconstrucción y la pérdida compara ambas.">
+         aria-label="Diagrama del autocodificador: x pasa por el codificador al latente z, el decodificador produce la reconstrucción y la pérdida compara ambas.">
       <defs>
         <marker id="arrA" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
           <path d="M0,0 L7,3 L0,6 Z" fill="#94A3B8"/></marker>
@@ -354,7 +360,7 @@
       <text class="dg-sub" x="300" y="196" text-anchor="middle" fill="#B91C1C">∇ retropropagación</text>
     </svg>
     <svg class="diagrama dg-m" id="dg-ae-m" viewBox="0 0 300 428" role="img"
-         aria-label="Diagrama del autoencoder: x pasa por el codificador al latente z, el decodificador produce la reconstrucción y la pérdida compara ambas.">
+         aria-label="Diagrama del autocodificador: x pasa por el codificador al latente z, el decodificador produce la reconstrucción y la pérdida compara ambas.">
       <defs>
         <marker id="arrA-m" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
           <path d="M0,0 L7,3 L0,6 Z" fill="#94A3B8"/></marker>
@@ -403,32 +409,33 @@
       <div class="card"><h3>💡 Idea central</h3>
         <p>Aprender una compresión no lineal: obligar a los datos a pasar por un cuello de botella
         <span class="formula">z = f(x)</span> y reconstruirlos con <span class="formula">x̂ = g(z)</span>.
-        La red descubre la <b>variedad de baja dimensión</b> donde viven los datos.</p></div>
+        Si los datos se concentran cerca de una <b>variedad de baja dimensión</b>, el cuello de botella obliga a la
+        red a aprovecharla; la curva dorada del laboratorio muestra lo que aprendió.</p></div>
       <div class="card"><h3>📉 Función de pérdida</h3>
         <p><span class="formula">ℒ = ‖x − x̂‖²</span> (ECM) para datos continuos, o entropía cruzada
         por componente para datos binarios. No hay término probabilístico: el latente es
         <b>determinista</b>.</p></div>
       <div class="card"><h3>⚙️ Dinámica de entrenamiento</h3>
-        <p>Descenso del gradiente estándar de extremo a extremo. Muy estable: una sola red, una sola
-        pérdida, sin equilibrios que mantener. Converge de forma monótona en la práctica.</p></div>
+        <p>Descenso del gradiente estándar de extremo a extremo, con una sola red y una sola pérdida: no hay
+        equilibrios que mantener. La curva de pérdida del laboratorio muestra cómo evoluciona.</p></div>
       <div class="card"><h3>🛠️ Aplicaciones típicas</h3>
-        <p>Reducción de dimensionalidad no lineal (alternativa a PCA), detección de anomalías
-        (error de reconstrucción alto ⇒ dato atípico), eliminación de ruido (denoising) y
-        preentrenamiento de representaciones.</p></div>
+        <p>Compresión no lineal de los datos. Caso ilustrativo: detección de anomalías con el
+        <b>error de reconstrucción del autocodificador</b> (un AE entrenado solo con datos normales suele
+        reconstruir mal lo atípico); no es una propiedad del VAE.</p></div>
       <div class="card"><h3>✅ Fortalezas</h3>
-        <p>Simple, estable y fiel: reconstruye con precisión lo que ha visto. El error de
-        reconstrucción es una métrica directa e interpretable.</p></div>
+        <p>Simple: una red y una pérdida. Reconstruye con precisión lo que se parece a los datos de
+        entrenamiento, y el error de reconstrucción se calcula de forma directa.</p></div>
       <div class="card"><h3>⚠️ Debilidades</h3>
-        <p><b>No es generativo por sí mismo</b>: el espacio latente tiene «huecos» sin estructura;
-        decodificar un <span class="formula">z</span> arbitrario suele producir salidas sin sentido.
-        Por eso nace el VAE.</p></div>
+        <p><b>No genera por sí solo</b>: nada obliga a que un código <span class="formula">z</span> arbitrario,
+        elegido sin mirar los datos, decodifique a un dato plausible. Es el antecedente del VAE, que
+        añade una regularización probabilística al latente.</p></div>
     </div>
   </div>
 
   <div class="panel acc-ae">
     <h2>Laboratorio · reconstruir la variedad</h2>
     <p class="pitch">
-      Un <em>autoencoder</em> 2 → 1 → 2 se entrena sobre puntos 2-D. El botón «Entrenar ×20» ejecuta
+      Un <em>autocodificador</em> 2 → 1 → 2 se entrena sobre puntos 2-D. El botón «Entrenar ×20» ejecuta
       20 pasos de descenso del gradiente (Adam, minilotes de 32); con «Auto» el entrenamiento
       continúa solo. La curva dorada es la <b>imagen del latente</b>: todo lo que el decodificador
       puede producir al recorrer <span class="formula">z</span> de menor a mayor.
@@ -436,7 +443,7 @@
     <div class="lab">
       <div class="lienzo-col">
         <canvas class="mundo" id="ae-canvas" width="520" height="380" role="img"
-                aria-label="Laboratorio del autoencoder: datos 2-D (azul), sus reconstrucciones (magenta), los pares que los unen y la variedad decodificada (curva dorada)."></canvas>
+                aria-label="Laboratorio del autocodificador: datos 2-D (azul), sus reconstrucciones (magenta), los pares que los unen y la variedad decodificada (curva dorada)."></canvas>
         <div class="leyenda">
           <span><i style="background:#1E3A8A"></i> datos x</span>
           <span><i style="background:#ED1E79"></i> reconstrucción x̂</span>
@@ -444,7 +451,7 @@
           <span><i style="background:#FDB913;border-radius:0;height:3px;width:14px"></i> variedad decodificada g(z)</span>
         </div>
         <canvas class="curva" id="ae-curva" width="520" height="80" role="img"
-                aria-label="Curva del error cuadrático medio del autoencoder durante el entrenamiento; el valor actual figura en el lector de la derecha."></canvas>
+                aria-label="Curva del error cuadrático medio del autocodificador durante el entrenamiento; el valor actual figura en el lector de la derecha."></canvas>
       </div>
       <div class="ctrl-col">
         <div class="controls">
@@ -452,7 +459,7 @@
           <button class="btn btn-auto"  id="ae-auto">▶ Auto</button>
           <button class="btn btn-anim"  id="ae-anim">🎬 Reconstruir un punto</button>
           <button class="btn btn-reset" id="ae-reset">↺ Reiniciar</button>
-          <label class="sr-only" for="ae-data">Conjunto de datos del autoencoder</label>
+          <label class="sr-only" for="ae-data">Conjunto de datos del autocodificador</label>
           <select class="sel" id="ae-data" data-tip="Conjunto sintético de entrenamiento.">
             <option value="moons">🌙 Dos lunas</option>
             <option value="circles">⭕ Dos círculos</option>
@@ -491,11 +498,12 @@
   <div class="panel acc-vae">
     <h2>Arquitectura y flujo de datos</h2>
     <p class="pitch">
-      El VAE convierte el <em>autoencoder</em> en un <b>modelo probabilístico</b>: el codificador ya no
+      El VAE convierte el <em>autocodificador</em> en un <b>modelo probabilístico</b>: el codificador ya no
       produce un punto sino una distribución <span class="formula">q(z|x) = 𝒩(μ, σ²)</span>.
       El «truco de reparametrización» <span class="formula">z = μ + σ⊙ε</span> permite que el
       gradiente atraviese el muestreo, y el término KL empuja el latente hacia el prior
-      <span class="formula">𝒩(0, 1)</span> — por eso después se puede <b>generar</b> muestreando el prior.
+      <span class="formula">𝒩(0, 1)</span>: por eso después se puede <b>generar</b> muestreando el prior,
+      aunque no todo código del prior decodifica a un dato plausible (se ve en el laboratorio).
     </p>
     <div class="dg-wrap"><svg class="diagrama" id="dg-vae" viewBox="0 0 680 250" role="img"
          aria-label="Diagrama del VAE: el codificador produce mu y sigma, se muestrea z con ruido epsilon, el decodificador reconstruye y la pérdida suma reconstrucción y divergencia KL.">
@@ -544,7 +552,7 @@
       <text class="dg-label" x="508" y="121" text-anchor="middle">x̂</text>
       <!-- pérdida -->
       <rect class="dg-loss" x="440" y="192" width="228" height="48" rx="12"
-            data-tip="ELBO negativa: reconstrucción + β·KL. El primer término exige fidelidad; el segundo ordena el latente hacia 𝒩(0, 1)."/>
+            data-tip="Pérdida del VAE: reconstrucción + β·KL. El primer término exige fidelidad; el segundo acerca el latente a 𝒩(0, 1). Con β = 1 y la verosimilitud correspondiente sería la ELBO negativa; aquí β es un peso que se puede mover."/>
       <text class="dg-label" x="554" y="212" text-anchor="middle">ℒ = ‖x−x̂‖² + β·D_KL(q‖𝒩(0, 1))</text>
       <text class="dg-sub"   x="554" y="230" text-anchor="middle">reconstrucción + regularización</text>
       <!-- flujos -->
@@ -604,7 +612,7 @@
             data-tip="Reconstrucción x̂ (durante el entrenamiento) o muestra nueva (al decodificar z del prior)."/>
       <text class="dg-label" x="150" y="366" text-anchor="middle">x̂</text>
       <rect class="dg-loss" x="40" y="400" width="220" height="68" rx="12"
-            data-tip="ELBO negativa: reconstrucción + β·KL. El primer término exige fidelidad; el segundo ordena el latente hacia 𝒩(0, 1)."/>
+            data-tip="Pérdida del VAE: reconstrucción + β·KL. El primer término exige fidelidad; el segundo acerca el latente a 𝒩(0, 1). Con β = 1 y la verosimilitud correspondiente sería la ELBO negativa; aquí β es un peso que se puede mover."/>
       <text class="dg-label" x="150" y="420" text-anchor="middle">ℒ = ‖x−x̂‖²</text>
       <text class="dg-label" x="150" y="438" text-anchor="middle">+ β·D_KL(q‖𝒩(0, 1))</text>
       <text class="dg-sub"   x="150" y="457" text-anchor="middle">reconstrucción + regularización</text>
@@ -629,27 +637,31 @@
     <h2>Ficha técnica</h2>
     <div class="ficha">
       <div class="card"><h3>💡 Idea central</h3>
-        <p><em>Autoencoder</em> probabilístico: se maximiza una cota inferior de la verosimilitud
-        (<b>ELBO</b>). El codificador infiere <span class="formula">q(z|x)</span>, el decodificador
+        <p>Autocodificador probabilístico: se optimiza una cota inferior de la verosimilitud (el
+        <b>ELBO</b>). El codificador infiere <span class="formula">q(z|x)</span>, el decodificador
         modela <span class="formula">p(x|z)</span> y el prior <span class="formula">p(z) = 𝒩(0, I)</span>
-        hace el latente <b>navegable</b>.</p></div>
+        fija de dónde se muestrea para <b>generar</b>.</p></div>
       <div class="card"><h3>📉 Función de pérdida</h3>
-        <p><span class="formula">ℒ = 𝔼[‖x−x̂‖²] + β·D_KL(q(z|x)‖𝒩(0, I))</span>. Con β &gt; 1
-        (β-VAE) se fuerza más estructura en el latente a costa de la fidelidad; con β → 0 se
-        recupera un AE clásico.</p></div>
+        <p><span class="formula">ℒ = 𝔼[‖x−x̂‖²] + β·D_KL(q(z|x)‖𝒩(0, I))</span>. Aquí β es un peso
+        que se añade a la KL para explorar el compromiso entre fidelidad y regularización: con β = 0
+        la KL deja de actuar; con β grande pesa más el prior que la reconstrucción. No es el
+        <span class="formula">β<sub>t</sub></span> del calendario de ruido de la difusión.</p></div>
       <div class="card"><h3>⚙️ Dinámica de entrenamiento</h3>
-        <p>Estable como el AE, con una tensión interna: la reconstrucción quiere latentes
-        informativos y la KL quiere latentes «anónimos». Si la KL domina puede ocurrir el
-        <b>colapso del posterior</b> (el decodificador ignora z).</p></div>
+        <p>Una sola pérdida con dos términos en tensión: la reconstrucción pide códigos informativos y la KL
+        los acerca al prior. Con β cercano a 1 la KL domina: el ECM sube y la
+        <span class="formula">D<sub>KL</sub></span> baja, como se lee en el laboratorio.</p></div>
       <div class="card"><h3>🛠️ Aplicaciones típicas</h3>
-        <p>Generación de datos, interpolación semántica en el latente, imputación de valores
-        faltantes, diseño de moléculas y compresión aprendida.</p></div>
+        <p>Generar muestras decodificando <span class="formula">z ~ 𝒩(0, I)</span> y recorrer el latente entre
+        códigos (el barrido dorado del laboratorio). La detección de anomalías con error de reconstrucción
+        es un uso del autocodificador simple, no una propiedad del VAE.</p></div>
       <div class="card"><h3>✅ Fortalezas</h3>
-        <p>Latente continuo, regularizado y muestreable; entrenamiento estable; da una
-        (cota de la) verosimilitud, útil para comparar modelos.</p></div>
+        <p>El latente está regularizado hacia <span class="formula">𝒩(0, I)</span>, de modo que hay una forma
+        sencilla de muestrearlo; se optimiza una cota de la verosimilitud (ELBO) y una sola pasada del
+        decodificador produce una muestra.</p></div>
       <div class="card"><h3>⚠️ Debilidades</h3>
-        <p>Muestras <b>borrosas</b>: el ECM promedia modos posibles en lugar de elegir uno.
-        Ajustar β es un compromiso delicado entre fidelidad y estructura.</p></div>
+        <p>Las muestras suelen salir <b>algo borrosas</b>: la reconstrucción por ECM tiende a promediar. Y la
+        normal estándar no tiene huecos, pero los datos sí: con «Dos lunas», una parte de las muestras cae
+        <b>entre las lunas</b>, donde no hay datos.</p></div>
     </div>
   </div>
 
@@ -698,13 +710,18 @@
         <div class="observar">
           <h3>🔎 Qué observar</h3>
           <ul>
-            <li>A diferencia del AE, aquí los puntos magenta nacen de <b>ruido puro</b>: si caen
-                sobre los datos, el modelo aprendió a generar.</li>
-            <li>Con β = 0 el latente pierde su anclaje al prior y las muestras de
-                <span class="formula">𝒩(0, 1)</span> pueden caer fuera de la variedad: es el
-                «hueco» del AE clásico.</li>
-            <li>Al pulsar «Generar muestras nuevas» se remuestrea ε: cada tanda es distinta,
-                pero todas caen cerca de la variedad aprendida.</li>
+            <li>A diferencia del AE, aquí los puntos magenta nacen de <b>ruido</b>
+                (<span class="formula">z ~ 𝒩(0, 1)</span> decodificado): los que caen sobre las lunas son
+                muestras plausibles; los que caen fuera, no.</li>
+            <li>Con «Dos lunas» (y con cualquier conjunto de varios grupos), <b>una parte de las muestras
+                cae entre los grupos</b>, donde no hay datos: la normal estándar no tiene huecos y el
+                decodificador tiene que llevar a algún lado los códigos intermedios. Ningún valor de β
+                elimina esas muestras por completo.</li>
+            <li>Con β = 0 la KL deja de actuar: el ECM baja y la <span class="formula">D<sub>KL</sub></span>
+                sube, porque nada acerca los códigos a <span class="formula">𝒩(0, 1)</span>. Con β cercano a 1
+                ocurre lo contrario.</li>
+            <li>Al pulsar «Generar muestras nuevas» se vuelve a muestrear z: cada tanda es distinta, y en cada
+                una hay muestras lejos de los datos.</li>
           </ul>
         </div>
       </div>
@@ -854,23 +871,23 @@
         En la práctica G usa la variante <b>no saturante</b>
         <span class="formula">−log D(G(z))</span>, que da gradientes útiles al inicio.</p></div>
       <div class="card"><h3>⚙️ Dinámica de entrenamiento</h3>
-        <p>Alternada y <b>delicada</b>: se busca un equilibrio (punto de silla), no un mínimo.
-        Si D domina, G no recibe señal; si G domina, D no discrimina. Riesgos: oscilaciones y
-        <b>colapso de modos</b>.</p></div>
+        <p>Se alternan pasos de D y de G, y se busca un equilibrio (punto de silla), no un mínimo. Nada
+        garantiza llegar a él: las dos redes pueden oscilar sin converger, o G puede cubrir solo una parte
+        de los datos (<b>colapso de modos</b>).</p></div>
       <div class="card"><h3>🛠️ Aplicaciones típicas</h3>
-        <p>Síntesis de imágenes fotorrealistas (StyleGAN), superresolución, traducción
-        imagen a imagen y transferencia de estilo, aumento de datos sintéticos.</p></div>
+        <p>Generar muestras (imágenes, entre otras) sin escribir una densidad
+        <span class="formula">p(x)</span>. En este laboratorio, puntos 2-D que imitan dos lunas o dos anillos.</p></div>
       <div class="card"><h3>✅ Fortalezas</h3>
-        <p>Muestras <b>nítidas</b> (no promedia modos como el VAE); no requiere una verosimilitud
-        explícita; una sola pasada de G genera una muestra (rápido en inferencia).</p></div>
+        <p>No necesita escribir una verosimilitud explícita: aprende directamente un muestreador
+        <span class="formula">G(z)</span>. Una sola pasada de G produce una muestra.</p></div>
       <div class="card"><h3>⚠️ Debilidades</h3>
-        <p>Inestabilidad, colapso de modos (genera solo una parte de la distribución), difícil de
-        evaluar (no hay verosimilitud) y sensible a hiperparámetros.</p></div>
+        <p>Puede <b>no converger</b> (las dos redes oscilan) y puede sufrir <b>colapso de modos</b>: G genera
+        solo una parte de la distribución. En el laboratorio se reconoce si las muestras cubren una sola luna.</p></div>
     </div>
     <div class="callout warn"><span class="ico">⚖️</span>
-      <span><b>Implicación ética:</b> la misma capacidad que produce imágenes fotorrealistas
-      alimenta los <em>deepfakes</em>. El despliegue responsable exige trazabilidad del contenido
-      sintético (marcas de agua, procedencia) y contexto de uso legítimo.</span></div>
+      <span><b>Implicación ética:</b> un modelo generativo que produce imágenes realistas puede usarse
+      también para fabricar contenido engañoso (<em>deepfakes</em>). El despliegue responsable pide
+      trazabilidad del contenido sintético (marcas de agua, procedencia) y un contexto de uso legítimo.</span></div>
   </div>
 
   <div class="panel acc-gan">
@@ -880,8 +897,7 @@
       «parece real», zonas azules = «parece falso». Los puntos magenta son muestras de G a partir
       de un banco fijo de ruido: paso a paso migran desde el centro hacia los datos, empujadas por
       el gradiente que atraviesa a D. Cada paso de entrenamiento actualiza <b>dos veces a D y una vez a
-      G</b> (el hiperparámetro k del algoritmo original, aquí k = 2), para que el discriminador no se
-      quede atrás.
+      G</b> (k = 2 pasos de D por cada paso de G), para que el discriminador no se quede atrás.
     </p>
     <div class="lab">
       <div class="lienzo-col">
@@ -912,17 +928,22 @@
           <div class="row"><span>Pasos de entrenamiento</span><b id="gan-steps">0</b></div>
           <div class="row"><span>Pérdida de D</span><b id="gan-ld">—</b></div>
           <div class="row"><span>Pérdida de G</span><b id="gan-lg">—</b></div>
-          <div class="row"><span>D(x) real promedio</span><b id="gan-real">—</b></div>
-          <div class="row"><span>D(G(z)) promedio</span><b id="gan-fool">—</b></div>
+          <div class="row"><span>D(x) medio (datos reales)</span><b id="gan-real">—</b></div>
+          <div class="row"><span>D(G(z)) medio (muestras)</span><b id="gan-fool">—</b></div>
+          <div class="row" data-tip="Ventaja del discriminador = D(x) medio sobre los datos reales menos D(G(z)) medio sobre las muestras generadas. Cerca de 0: D no distingue lo real de lo generado. Positiva: D puntúa más alto lo real."><span>Ventaja del discriminador</span><b id="gan-adv">—</b></div>
+          <p class="nota-lectura">Ventaja = D(x) − D(G(z)). Los promedios se calculan sobre los 220 datos y sobre
+            las 140 muestras del banco fijo de ruido, no sobre un minilote. Máxima en esta corrida:
+            <b id="gan-advmax">—</b>.</p>
         </div>
         <div class="observar">
           <h3>🔎 Qué observar</h3>
           <ul>
             <li>En el equilibrio ideal, <span class="formula">D(x) ≈ D(G(z)) ≈ 0,5</span>: el
                 discriminador ya no distingue. Pero ese valor aparece también <b>al inicio</b>, cuando D
-                aún no sabe nada: el número solo no basta. El equilibrio se reconoce porque, tras una fase
-                con <span class="formula">D(x) &gt; D(G(z))</span>, ambas lecturas se acercan a 0,5 y
-                las muestras magenta cubren las dos lunas.</li>
+                aún no sabe nada: cada promedio por separado no basta. La lectura que sí se mueve es la
+                <b>ventaja del discriminador</b>, <span class="formula">D(x) − D(G(z))</span>. Con estos
+                hiperparámetros es pequeña, rara vez supera 0,1, y oscila: no hay una fase larga en la que D gane
+                con claridad. Lo que cambia con más claridad es el mapa de D y la posición de las muestras.</li>
             <li>La frontera rosa/azul se <b>reacomoda</b> en cada paso: D persigue a G y G escapa
                 hacia donde D todavía se deja engañar.</li>
             <li>Si las muestras magenta cubren solo una de las dos lunas, se está viendo un
@@ -946,9 +967,10 @@
     <p class="pitch">
       El Transformer modela secuencias con <b>autoatención</b>: cada posición emite una consulta
       (Q), se compara con las claves (K) de todas las posiciones y mezcla sus valores (V) según los
-      pesos <span class="formula">α = softmax(QKᵀ/√dₖ)</span>. Como modelo generativo, aprende
-      <span class="formula">p(x_t | x_&lt;t)</span> y genera <b><em>token</em> a <em>token</em></b> (autorregresivo),
-      entrenado por máxima verosimilitud con entropía cruzada.
+      pesos <span class="formula">α = softmax(QKᵀ/√dₖ)</span>. Un Transformer autorregresivo aprende
+      <span class="formula">p(x_t | x_&lt;t)</span> y genera <b><em>token</em> a <em>token</em></b>, entrenado
+      por máxima verosimilitud con entropía cruzada. <b>El laboratorio de esta pestaña es una versión mínima que solo
+      ilustra la atención: no genera de forma autorregresiva.</b>
     </p>
     <div class="dg-wrap"><svg class="diagrama" id="dg-trf" viewBox="0 0 680 240" role="img"
          aria-label="Diagrama del Transformer: los tokens con codificación posicional producen Q, K y V; la atención softmax de Q por K transpuesta pondera los valores; la salida se compara con el objetivo mediante entropía cruzada.">
@@ -1081,20 +1103,19 @@
         <p>Entropía cruzada sobre el siguiente <em>token</em>: <span class="formula">ℒ = −Σ_t log p(x_t | x_&lt;t)</span>.
         Máxima verosimilitud pura — sin adversarios ni términos KL.</p></div>
       <div class="card"><h3>⚙️ Dinámica de entrenamiento</h3>
-        <p>Estable y <b>paralelizable</b>: con teacher forcing todas las posiciones se entrenan a la
-        vez. El desempeño escala de forma predecible con datos, parámetros y cómputo
-        (leyes de escala).</p></div>
+        <p>Con la máscara causal, durante el entrenamiento todas las posiciones se calculan a la vez a partir
+        de la frase completa (el modelo recibe como entrada la secuencia real: <em>teacher forcing</em>). Al
+        generar, en cambio, hay que producir un <em>token</em> por vez.</p></div>
       <div class="card"><h3>🛠️ Aplicaciones típicas</h3>
-        <p>Modelos de lenguaje (GPT, Claude), traducción, código, audio y música; también visión
-        (ViT) y generación de imágenes como columna vertebral de modelos autorregresivos y de
-        difusión.</p></div>
+        <p>Modelos de lenguaje que generan texto <em>token</em> a <em>token</em>. La autoatención también se
+        usa fuera del lenguaje; esta herramienta solo la ilustra sobre secuencias de letras.</p></div>
       <div class="card"><h3>✅ Fortalezas</h3>
-        <p>Captura dependencias a larga distancia, se entrena en paralelo, transfiere de maravilla
-        (preentrenar + ajustar) y hoy define el estado del arte generativo.</p></div>
+        <p>Cada posición puede consultar directamente a las demás, sin importar la distancia, y el cálculo se
+        paraleliza sobre las posiciones durante el entrenamiento.</p></div>
       <div class="card"><h3>⚠️ Debilidades</h3>
-        <p>La atención cuesta <span class="formula">O(L²)</span> en la longitud; exige datos y
-        cómputo masivos; la generación es secuencial (un <em>token</em> por paso), más lenta que una pasada
-        de G en una GAN.</p></div>
+        <p>La atención calcula <span class="formula">L²</span> puntuaciones por cabeza y capa, es decir,
+        <span class="formula">O(L²)</span> en la longitud; y la generación es secuencial: un <em>token</em> por
+        paso, frente a una sola pasada de G en una GAN.</p></div>
     </div>
   </div>
 
@@ -1124,7 +1145,7 @@
         <div class="controls">
           <button class="btn btn-train" id="trf-step">Entrenar ×20</button>
           <button class="btn btn-auto"  id="trf-auto">▶ Auto</button>
-          <button class="btn btn-anim"  id="trf-anim">🎬 Generar <em>token</em> a <em>token</em></button>
+          <button class="btn btn-anim"  id="trf-anim" data-tip="Revela las salidas una a una; todas se calcularon a la vez.">🎬 Mostrar la salida posición por posición</button>
           <button class="btn btn-reset" id="trf-reset">↺ Reiniciar</button>
           <label class="sr-only" for="trf-task">Tarea de secuencia a secuencia</label>
           <select class="sel" id="trf-task" data-tip="Tarea de secuencia a secuencia que la cabeza de atención debe aprender.">
@@ -1142,14 +1163,18 @@
         <div class="observar">
           <h3>🔎 Qué observar</h3>
           <ul>
-            <li>Al inicio α es casi uniforme: cada salida «mira a todas partes» y acierta al azar
-                (~25 %, con 4 letras).</li>
+            <li>Al inicio α es casi uniforme: cada salida «mira a todas partes» y mezcla todas las letras de la
+                entrada. Aun así acierta cerca de la mitad de las posiciones (≈ 47 % en promedio, por encima del
+                25 % del azar con 4 letras), porque la letra más repetida de la secuencia suele coincidir con
+                el objetivo. Para pasar de ahí, la cabeza tiene que aprender dónde mirar.</li>
             <li>Con la tarea «invertir», el mapa converge a la <b>antidiagonal</b>: la salida 1
                 aprende a atender a la última posición de la entrada. Al cambiar la tarea se
                 conservan los pesos: con más entrenamiento, el mapa se reacomoda al nuevo patrón
                 (misma arquitectura, distinta atención aprendida); «Reiniciar» parte de cero.</li>
-            <li>«Generar <em>token</em> a <em>token</em>» reproduce el modo autorregresivo: cada <em>token</em> de salida se
-                revela consultando su fila de atención (resaltada) sobre la entrada.</li>
+            <li>«Mostrar la salida posición por posición» revela una a una las salidas, resaltando la fila de
+                atención de cada una sobre la entrada. <b>Esta cabeza no genera de forma autorregresiva ni
+                usa máscara causal: calcula todas las posiciones a la vez y aquí solo se revelan una a una.</b>
+                La máscara causal se ve en la herramienta de la «vaina».</li>
           </ul>
         </div>
         <div class="callout info"><span class="ico">🧠</span>
@@ -1168,15 +1193,16 @@
   <div class="panel">
     <h2>⚖️ Los cuatro modelos, frente a frente</h2>
     <p class="pitch">
-      Síntesis de lo explorado en los laboratorios. Una forma útil de leer la tabla: AE y VAE
-      <b>reconstruyen</b> (con y sin probabilidad), la GAN <b>compite</b> y el Transformer
-      <b>predice lo que sigue</b>. Los cuatro son piezas del mismo rompecabezas generativo.
+      Síntesis de lo explorado en los laboratorios. Una forma de leer la tabla: el autocodificador
+      <b>reconstruye</b> y, por sí solo, no genera; el VAE añade un latente probabilístico y sí
+      <b>genera</b>; la GAN <b>compite</b> contra un discriminador; el Transformer <b>predice el
+      siguiente <em>token</em></b>.
     </p>
     <div class="tabla-wrap">
     <table class="comp">
       <thead><tr>
         <th>Criterio</th>
-        <th style="background:#2563EB"><em>Autoencoder</em></th>
+        <th style="background:#2563EB"><em>Autocodificador</em></th>
         <th style="background:#8B5CF6">VAE</th>
         <th style="background:#ED1E79">GAN</th>
         <th style="background:#0D9488">Transformer</th>
@@ -1184,53 +1210,47 @@
       <tbody>
         <tr><th>Objetivo</th>
           <td>Reconstruir la entrada a través de un cuello de botella</td>
-          <td>Modelar p(x) con un latente probabilístico (maximizar la ELBO)</td>
-          <td>Generar muestras indistinguibles de las reales (juego minimax)</td>
-          <td>Modelar p(x) autorregresivamente, <em>token</em> a <em>token</em></td></tr>
+          <td>Optimizar una cota inferior de la verosimilitud (el ELBO) con un latente probabilístico</td>
+          <td>Que el generador produzca muestras que el discriminador no distinga de las reales (juego entre dos redes)</td>
+          <td>Modelar p(x) de forma autorregresiva: predecir el siguiente <em>token</em></td></tr>
         <tr><th>Espacio latente</th>
-          <td>Determinista y sin estructura garantizada («huecos»)</td>
-          <td>Continuo y regularizado hacia 𝒩(0, I): navegable e interpolable</td>
-          <td>El ruido z de entrada; estructura implícita, no inferible desde x</td>
-          <td>No hay latente explícito: el contexto se representa vía atención</td></tr>
+          <td>Determinista: cada dato tiene un único código; nada garantiza que un código arbitrario decodifique a un dato plausible</td>
+          <td>Probabilístico: cada dato se codifica como una distribución, regularizada hacia 𝒩(0, I); se puede muestrear, pero parte de las muestras cae entre grupos de datos</td>
+          <td>El ruido z de entrada; no se infiere desde x</td>
+          <td>Sin variable latente explícita: el contexto se resume en las representaciones que calcula la atención</td></tr>
         <tr><th>Pérdida</th>
           <td>ECM: ‖x − x̂‖²</td>
-          <td>ECM + β·D<sub>KL</sub>(q(z|x) ‖ 𝒩(0, I))</td>
-          <td><em>Adversarial</em> (BCE): min<sub>G</sub> max<sub>D</sub></td>
+          <td>ECM + β·D<sub>KL</sub>(q(z|x) ‖ 𝒩(0, I)); β pondera la KL (no es el β<sub>t</sub> de la difusión)</td>
+          <td><em>Adversarial</em> (entropía cruzada binaria): min<sub>G</sub> max<sub>D</sub></td>
           <td>Entropía cruzada del siguiente <em>token</em></td></tr>
         <tr><th>¿Genera muestras nuevas?</th>
-          <td>No de forma fiable (z arbitrario ⇒ basura)</td>
-          <td>Sí: muestrear z ~ 𝒩(0, I) y decodificar</td>
+          <td>No: reconstruye. Es el antecedente del VAE</td>
+          <td>Sí: se muestrea z ~ 𝒩(0, I) y se decodifica (una pasada de red por muestra)</td>
           <td>Sí: una pasada de G por cada muestra</td>
-          <td>Sí: muestreo autorregresivo (secuencial)</td></tr>
-        <tr><th>Estabilidad de entrenamiento</th>
-          <td>Alta (una red, una pérdida)</td>
-          <td>Alta; vigilar el colapso del posterior</td>
-          <td>Baja: equilibrio delicado, colapso de modos</td>
-          <td>Alta, pero con costo computacional elevado</td></tr>
-        <tr><th>Calidad / diversidad</th>
-          <td>Fiel a lo visto; no crea</td>
-          <td>Diverso pero tiende a lo borroso (promedia modos)</td>
-          <td>Nítido, puede perder modos (menos diversidad)</td>
-          <td>Estado del arte con escala suficiente</td></tr>
-        <tr><th>Aplicaciones insignia</th>
-          <td>Compresión, anomalías, denoising</td>
-          <td>Interpolación latente, moléculas, imputación</td>
-          <td>Imágenes fotorrealistas, superresolución, estilo</td>
-          <td>Lenguaje, código, multimodal (LLMs)</td></tr>
-        <tr><th>Costo computacional</th>
-          <td>Bajo</td>
-          <td>Bajo–medio</td>
-          <td>Medio (dos redes, equilibrio)</td>
-          <td>Alto: atención O(L²) y escala masiva</td></tr>
+          <td>Sí: muestreo autorregresivo, un <em>token</em> por pasada</td></tr>
+        <tr><th>Qué se observa en el laboratorio</th>
+          <td>Las reconstrucciones se acercan a los datos y la curva dorada abraza las lunas</td>
+          <td>Muestras algo borrosas; una parte cae entre las lunas</td>
+          <td>El mapa de D cambia en cada paso; puede haber colapso de modos (cubrir una sola luna)</td>
+          <td>El mapa de atención converge al patrón de la tarea (la antidiagonal al invertir)</td></tr>
+        <tr><th>Limitación frecuente</th>
+          <td>No genera por sí solo</td>
+          <td>Muestras algo borrosas</td>
+          <td>Puede no converger; colapso de modos</td>
+          <td>Generar es secuencial: un <em>token</em> por paso; la atención es O(L²)</td></tr>
+        <tr><th>Caso ilustrativo</th>
+          <td>Detección de anomalías con el error de reconstrucción (un AE entrenado con datos normales suele reconstruir mal lo atípico); no es una propiedad del VAE</td>
+          <td>Generar muestras desde 𝒩(0, I)</td>
+          <td>Generar muestras de una distribución que no se escribe de forma explícita</td>
+          <td>Generar texto <em>token</em> a <em>token</em></td></tr>
       </tbody>
     </table>
     </div>
     <div class="callout info"><span class="ico">🧭</span>
-      <span><b>Regla práctica para elegir:</b> comprimir o detectar anomalías → AE; latente
-      interpretable y muestreo estable → VAE; máxima nitidez visual con datos abundantes → GAN
-      (o difusión, su sucesora práctica, que el capítulo estudia en su §5 y que no tiene laboratorio en
-      esta herramienta); secuencias y lenguaje, o generación a gran escala →
-      Transformer.</span></div>
+      <span><b>Cómo leer la tabla:</b> resume lo observado en los cuatro laboratorios y las definiciones del
+      capítulo; no ordena los modelos por calidad ni dice cuál elegir, porque eso depende de los datos y del
+      criterio de evaluación. La difusión se estudia en la §5 del capítulo y no tiene laboratorio en esta
+      herramienta.</span></div>
   </div>
 </section>
 
@@ -1540,7 +1560,7 @@ function setAutoState(demo,on){
 }
 
 /* ===========================================================================
-   3) DEMO AE — autoencoder 2 → 1 → 2 sobre datos 2-D
+   3) DEMO AE — autocodificador 2 → 1 → 2 sobre datos 2-D
    =========================================================================== */
 (function(){
   const canvas=document.getElementById("ae-canvas"), ctx=canvas.getContext("2d");
@@ -1765,15 +1785,16 @@ function setAutoState(demo,on){
   const view=makeView(canvas), curva=document.getElementById("gan-curva");
   const N=220, LRD=0.005, LRG=0.002, KD=2, BATCH=24, NSHOW=140;
   const GRID=56;                                   // resolución del mapa de D
-  let G,D,data,steps,histD,histG,zShow,heat=null,heatAge=99,anim=null,pasosHist=[];
+  let G,D,data,steps,histD,histG,zShow,heat=null,heatAge=99,anim=null,pasosHist=[],advMax=-Infinity;
 
   function reset(){
     G=new MLP([2,16,16,2]); D=new MLP([2,16,16,1]);
     data=genData(document.getElementById("gan-data").value,N);
     // banco FIJO de ruido para visualizar: así se aprecia el transporte z→G(z)
     zShow=Array.from({length:NSHOW},()=>[gauss(),gauss()]);
-    steps=0; histD=[]; histG=[]; pasosHist=[]; heatAge=99; anim=null;
-    updateRead(NaN,NaN,NaN,NaN); redraw();
+    steps=0; histD=[]; histG=[]; pasosHist=[]; heatAge=99; anim=null; advMax=-Infinity;
+    const [r0,f0]=evalD();                         // lectura inicial (paso 0), antes de entrenar
+    updateRead(NaN,NaN,f0,r0); redraw();
   }
 
   function trainStep(){
@@ -1812,19 +1833,33 @@ function setAutoState(demo,on){
     return [lossD/(2*BATCH), lossG/BATCH, fool/BATCH, real/BATCH];
   }
 
+  /** Lectura estable de D (no depende de un minilote): D(x) medio sobre TODOS los datos y D(G(z)) medio
+      sobre el banco fijo de ruido zShow. La ventaja del discriminador es su diferencia. Solo mide; no entrena. */
+  function evalD(){
+    let r=0,f=0;
+    for(const x of data) r+=sig(D.forward(x)[0]);
+    for(const z of zShow) f+=sig(D.forward(G.forward(z))[0]);
+    return [r/data.length,f/zShow.length];
+  }
   function trainMany(k){
-    let a=0,b=0,f=0,r=0;
-    for(let i=0;i<k;i++)[a,b,f,r]=trainStep();
+    let a=0,b=0;
+    for(let i=0;i<k;i++)[a,b]=trainStep();
     if(!isFinite(a)||!isFinite(b)){ reset(); return; }  // red desbordada → reinicio limpio
     pushHist(histD,a,300); pushHist(histG,b,300); pushHist(pasosHist,steps,300);
+    const [r,f]=evalD();
     heatAge=99; updateRead(a,b,f,r);
   }
+  const fmtVentaja=v=>fmtDec(Math.abs(v)<0.0005?0:v,3);   // sin «−0,000»
   function updateRead(a,b,f,r){
     document.getElementById("gan-steps").textContent=steps;
     document.getElementById("gan-ld").textContent=isFinite(a)?fmtDec(a,3):"—";
     document.getElementById("gan-lg").textContent=isFinite(b)?fmtDec(b,3):"—";
     document.getElementById("gan-real").textContent=isFinite(r)?fmtDec(r,3):"—";
     document.getElementById("gan-fool").textContent=isFinite(f)?fmtDec(f,3):"—";
+    const adv=r-f;
+    if(isFinite(adv)) advMax=Math.max(advMax,adv);
+    document.getElementById("gan-adv").textContent=isFinite(adv)?fmtVentaja(adv):"—";
+    document.getElementById("gan-advmax").textContent=isFinite(advMax)?fmtVentaja(advMax):"—";
   }
 
   /** Mapa de calor con la opinión de D, calculado en una rejilla gruesa. */
@@ -1876,7 +1911,8 @@ function setAutoState(demo,on){
       if(this.auto&&!anim){ trainMany(3); redraw(); }
       if(anim){ anim.t+=0.016; if(anim.t>=1){ anim=null; } redraw(); }
     },
-    trainStep, get loss(){ return histG[histG.length-1]; }, get steps(){ return steps; }
+    trainStep, evalD, get ventaja(){ const [r,f]=evalD(); return r-f; },
+    get loss(){ return histG[histG.length-1]; }, get steps(){ return steps; }
   };
 
   document.getElementById("gan-step").addEventListener("click",()=>{ trainMany(20); redraw(); });
@@ -1900,6 +1936,9 @@ function setAutoState(demo,on){
    Pérdida: entropía cruzada  −Σ_i log ŷ_i[objetivo_i].
    La tarea (invertir / desplazar / copiar) solo cambia el objetivo: la
    atención aprende sola el patrón de "dónde mirar".
+   OJO: NO es autorregresivo ni causal. Las L salidas se calculan en paralelo con
+   la misma pasada y cada una puede atender a cualquier posición de la entrada
+   (también a las «futuras»); el botón de animación solo las revela una a una.
    =========================================================================== */
 (function(){
   const L=6, V=4, DIM=12, TOKS=["A","B","C","D"];

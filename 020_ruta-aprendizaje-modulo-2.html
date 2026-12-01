@@ -783,11 +783,12 @@
                 badgeColor: 'gold',
                 duracion: '~ 50 min lectura',
                 ra: [
-                    'Distinguir modelos discriminativos de generativos y comprender el aprendizaje de la distribución \\(p_{\\text{data}}(x)\\) y el espacio latente.',
-                    'Describir el autocodificador (codificador–cuello de botella–decodificador) y sus usos: eliminación de ruido, compresión y detección de anomalías por error de reconstrucción.',
-                    'Explicar el VAE: mapeo a una distribución (\\(\\mu, \\sigma\\)) que dota al espacio latente de continuidad y permite generar e interpolar.',
-                    'Formalizar la GAN como juego minimax \\(\\min_G \\max_D V(D,G)\\), reconocer el colapso de modos y sus variantes (DCGAN, WGAN).',
-                    <>Comparar GAN, VAE y modelos de difusión, y comprender la autoatención del Transformer con los vectores <em>Query</em>, <em>Key</em> y <em>Value</em>.</>,
+                    'Distinguir un modelo discriminativo de uno generativo y explicar qué es un espacio latente.',
+                    'Explicar cómo funciona un autocodificador y calcular su error de reconstrucción.',
+                    'Explicar los dos términos del ELBO de un VAE y para qué sirve la reparametrización.',
+                    'Explicar el juego de una GAN, \\(\\min_G \\max_D V(D,G)\\), la pérdida no saturante y el colapso de modos.',
+                    'Calcular un paso del proceso directo de difusión y explicar qué aprende la red.',
+                    'Calcular una fila de autoatención y explicar para qué sirve la máscara causal.',
                 ],
                 analogia: {
                     titulo: 'Analogías locales: la piquería vallenata, TransMilenio y el ajiaco santafereño',
@@ -795,23 +796,23 @@
                         <div>
                             <Box type="tip" label="La piquería vallenata (GAN)">
                                 <p>
-                                    El verseador (generador) improvisa una estrofa nueva que respeta las reglas del género; el jurado y el
-                                    público (discriminador) abuchean los versos flojos. Esa competencia perpetua —juego minimax— lleva al
-                                    generador a modelar la distribución del vallenato sin memorizar canciones.
+                                    El verseador (generador) improvisa una estrofa nueva que respeta las reglas del género; el jurado
+                                    (discriminador) califica los versos. Cada uno mejora contra el otro: es el juego minimax de una GAN.
                                 </p>
                             </Box>
                             <Box type="info" label="TransMilenio (autocodificador)">
                                 <p>
                                     Los alimentadores recogen pasajeros dispersos (codificador), el bus articulado los comprime en la troncal
                                     (cuello de botella = vector latente {String.raw`\(z\)`}) y al llegar se dispersan de nuevo (decodificador). Si entra
-                                    «un elefante» (anomalía), el sistema no logra transportarlo: alto error de reconstrucción → alerta.
+                                    algo que el sistema nunca ha transportado (una anomalía), es de esperar que lo lleve mal: un error de
+                                    reconstrucción alto, que sirve de alerta.
                                 </p>
                             </Box>
                             <Box type="info" label="El ajiaco santafereño (VAE)">
                                 <p>
-                                    Un AE memoriza una receta rígida; un VAE aprende el «concepto» de ajiaco como una nube de probabilidad:
-                                    aunque varíen las proporciones de papa, pollo o guascas, sigue siendo un ajiaco coherente. Esa continuidad
-                                    del espacio latente permite generar e interpolar.
+                                    Un autocodificador guarda una receta exacta; un VAE, una receta de referencia con tolerancias: aunque
+                                    varíen las proporciones de papa, pollo o guascas, sigue siendo ajiaco. Como el entrenamiento acerca
+                                    todas las recetas a una misma distribución, se puede tomar una muestra de ella y obtener un plato nuevo.
                                 </p>
                             </Box>
                         </div>
@@ -822,7 +823,7 @@
                         pregunta: 'Un autocodificador se entrena solo con grabaciones de un bosque sin motosierras. Al procesar una grabación con motosierra, ¿qué la delata?',
                         opciones: [
                             { texto: 'Un error de reconstrucción alto: solo aprendió el paisaje sonoro habitual.', correcta: true,
-                              justificacion: 'El AE reconstruye bien lo que vio con frecuencia. Un sonido ajeno se reconstruye mal y su error supera el umbral calibrado con datos de validación, sin necesidad de ejemplos etiquetados de motosierra.' },
+                              justificacion: 'El autocodificador reconstruye bien lo que vio con frecuencia. Es de esperar que un sonido ajeno se reconstruya peor y que su error supere el umbral elegido con datos de validación, sin necesidad de ejemplos etiquetados de motosierra.' },
                             { texto: 'El código latente \\(z\\) queda en cero, porque el sonido no pertenece a ninguna clase.', correcta: false,
                               justificacion: 'El codificador produce un \\(z\\) para cualquier entrada; no hay clases. Lo que delata la anomalía es la reconstrucción, no un código nulo.' },
                             { texto: 'Una probabilidad baja del discriminador, que juzga si el audio es real.', correcta: false,
@@ -834,7 +835,7 @@
                     {
                         pregunta: 'Una GAN entrenada con fotos de hojas de café genera hojas nítidas, pero casi idénticas entre sí aunque cambie el ruido \\(z\\). ¿Qué ocurre?',
                         opciones: [
-                            { texto: 'Se alcanzó el equilibrio de Nash: el generador ya imita los datos reales.', correcta: false,
+                            { texto: 'Se alcanzó el equilibrio: el generador ya imita todos los datos reales.', correcta: false,
                               justificacion: 'En el equilibrio, el generador reproduce toda la distribución, con su diversidad. Repetir unas pocas muestras es justo lo contrario.' },
                             { texto: 'El discriminador sobreajusta; se corrige quitando el ruido \\(z\\) de la entrada.', correcta: false,
                               justificacion: 'Sin ruido, el generador sería determinista y produciría siempre la misma salida: empeoraría el síntoma.' },
@@ -850,7 +851,7 @@
                             { texto: 'Para que los pesos de atención de cada fila sumen 1.', correcta: false,
                               justificacion: 'De eso se encarga la softmax, con o sin escalado.' },
                             { texto: 'Para evitar que la softmax se sature cuando \\(d_k\\) es grande.', correcta: true,
-                              justificacion: 'Con vectores de dimensión \\(d_k\\), los productos punto crecen en magnitud; sin escalar, la softmax concentra casi todo el peso en un *token* y sus gradientes se vuelven casi nulos (Vaswani et al., 2017).' },
+                              justificacion: 'Con dimensiones grandes, los productos punto crecen en magnitud y empujan la softmax a zonas de gradiente muy pequeño; dividir entre \\(\\sqrt{d_k}\\) lo contrarresta (Vaswani et al., 2017).' },
                             { texto: <>Para indicar la posición de cada <em>token</em> en la secuencia.</>, correcta: false,
                               justificacion: 'La posición la aporta la codificación posicional, que se suma a los vectores de entrada antes de la atención.' },
                             { texto: 'Para reducir el número de parámetros de las matrices \\(Q\\), \\(K\\) y \\(V\\).', correcta: false,
@@ -1212,20 +1213,20 @@
         /* Glosario (literales del cap 2-1, 2-2 y 2-3) */
         const glossary = [
             { t: 'AlexNet',             d: 'Arquitectura CNN que ganó ImageNet en 2012 bajando el error top-5 de ~26 % a 15,3 %. Pionera en usar ReLU, dos GPU en paralelo y *dropout* sobre sus 60 millones de parámetros.' },
-            { t: 'Atención (*attention*)', d: 'Mecanismo que asigna pesos a cada parte de la entrada para procesar el contexto globalmente, rompiendo la necesidad de procesar los datos en orden secuencial. Analogía: el examen con apuntes abiertos.' },
-            { t: 'Autoatención (*self-attention*)', d: 'Variante de la atención donde cada *token* relaciona su importancia con todos los demás dentro de la misma secuencia. Es la clave para desambiguar palabras polisémicas como «vaina».' },
-            { t: 'Autocodificador (AE, *autoencoder*)', d: 'Red de aprendizaje no supervisado que comprime la entrada a un código latente (cuello de botella) y la reconstruye. Útil para eliminar ruido, comprimir y detectar anomalías. Analogía: TransMilenio.' },
+            { t: 'Atención (*attention*)', d: 'Mecanismo que pondera todas las posiciones de la entrada con pesos que suman 1 y entrega su promedio ponderado. Analogía: el examen con apuntes.' },
+            { t: 'Autoatención (*self-attention*)', d: 'Atención que relaciona entre sí las posiciones de una misma secuencia. Analogía: la palabra «vaina», cuyo sentido lo ponen las palabras que la rodean.' },
+            { t: 'Autocodificador (AE, *autoencoder*)', d: 'Red que se entrena para copiar su entrada en su salida a través de un código de menor dimensión (cuello de botella). No genera datos nuevos por sí sola. Analogía: TransMilenio.' },
             { t: 'BPTT (retropropagación a través del tiempo)', d: 'Retropropagación aplicada a la red desenrollada en el tiempo; su costo crece con la longitud de la secuencia, y el gradiente puede desvanecerse o explotar.' },
-            { t: 'Cuello de botella (*bottleneck*)', d: 'Capa central del autocodificador, de menor dimensión, que fuerza a la red a comprimir la información conservando solo lo esencial. Analogía: el bus articulado de TransMilenio.' },
+            { t: 'Cuello de botella (*bottleneck*)', d: 'Capa central del autocodificador, de menor dimensión que la entrada: al no poder copiarlo todo, la red tiene que captar los rasgos más salientes de los datos. Analogía: el articulado de TransMilenio.' },
             { t: 'CNN (red neuronal convolucional)', d: 'Red diseñada para datos con estructura de rejilla (imágenes). Usa conexiones locales y pesos compartidos inspirados en la corteza visual para extraer características jerárquicamente.' },
             { t: 'Compuerta (*gate*)',     d: 'Estructura sigmoide dentro de las celdas LSTM/GRU que regula el flujo de información como una válvula, con valores entre 0 (cerrada) y 1 (abierta).' },
             { t: 'Convolución',          d: 'Operación de deslizar un filtro (kernel) sobre la imagen para producir un mapa de características; \\(S(i,j) = \\sum_m \\sum_n I(i+m, j+n)\\,K(m,n)\\).' },
-            { t: 'DCGAN',                d: 'GAN profunda convolucional: reemplaza capas densas por convolucionales y transpuestas con buenas prácticas de estabilización. Una de las primeras en producir imágenes nítidas de forma reproducible.' },
-            { t: 'Difusión (modelos de)', d: 'Modelos que añaden ruido a una imagen y aprenden a revertir ese proceso paso a paso. Sustentan DALL·E 2, Stable Diffusion y buena parte de los generadores actuales de imagen (el DALL·E original de 2021 era un Transformer autorregresivo); su muestreo exige decenas a cientos de pasos.' },
+            { t: 'DCGAN',                d: 'GAN convolucional con unas pautas de arquitectura (convoluciones con paso, normalización por lotes, sin capas densas ocultas) que sus autores presentan como estables de entrenar en la mayoría de los casos.' },
+            { t: 'Difusión (modelos de)', d: 'Modelos que añaden ruido a los datos por pasos y aprenden a revertir ese proceso; para generar parten de ruido puro. El muestreo cuesta una pasada de red por paso: mil en el artículo de Ho et al. (2020), decenas con muestreadores acelerados.' },
             { t: 'Computación en el borde (*edge computing*)', d: 'Procesar los datos localmente en el dispositivo (celular, dron) en lugar de la nube. Crucial en zonas de Colombia con conectividad intermitente.' },
             { t: '*Embedding* (vector de representación)', d: 'Representación de un concepto (palabra, imagen) como un vector en un espacio continuo donde la distancia geométrica refleja similitud semántica.' },
-            { t: 'Equilibrio de Nash',   d: 'Estado de un juego en que ningún jugador mejora cambiando unilateralmente su estrategia. En una GAN se alcanza cuando \\(D(x)=1/2\\) y explica la fragilidad del entrenamiento.' },
-            { t: 'Espacio latente',      d: 'Espacio vectorial comprimido donde se mapean las características fundamentales de los datos; navegarlo permite manipular conceptos de alto nivel. Analogía: el ajiaco santafereño (VAE).' },
+            { t: 'Equilibrio de la GAN', d: 'Situación teórica en la que las muestras del generador son indistinguibles de los datos y el discriminador responde \\(1/2\\) en todas partes.' },
+            { t: 'Espacio latente',      d: 'Espacio de las variables latentes \\(z\\), por lo común de menos dimensiones que los datos; una red generadora convierte sus puntos en datos.' },
             { t: 'Estado de la celda (*cell state*)', d: 'Memoria interna de la LSTM, la «cinta transportadora» de la analogía: se actualiza por suma, y por ese camino el gradiente solo se multiplica por la compuerta de olvido.' },
             { t: 'Ajuste fino (*fine-tuning*)', d: 'Estrategia de aprendizaje por transferencia que descongela y reentrena las últimas capas con una tasa de aprendizaje baja. Apropiada cuando el conjunto de datos es grande o muy distinto de ImageNet.' },
             { t: 'Extracción de características (*feature extraction*)', d: 'Estrategia de aprendizaje por transferencia que congela los pesos de la red preentrenada y solo entrena un clasificador final nuevo. Apropiada con conjuntos de datos pequeños y similares a ImageNet.' },
@@ -1233,21 +1234,21 @@
             { t: 'GRU (gated recurrent unit)', d: 'Unidad recurrente con compuertas (Cho et al., 2014): un estado y dos compuertas, la de reinicio y la de actualización. Tiene tres cuartas partes de los parámetros de una LSTM del mismo tamaño.' },
             { t: 'ImageNet',             d: 'Base de datos con más de 14 millones de imágenes anotadas; base de la mayoría de modelos preentrenados usados en el aprendizaje por transferencia.' },
             { t: 'Invarianza a la traslación', d: 'Capacidad de reconocer un objeto sin importar su posición en la imagen. Los pesos compartidos dan equivarianza (el mapa se desplaza con el objeto); el *pooling* aporta una invarianza aproximada y local a pequeñas traslaciones.' },
-            { t: 'Juego minimax',        d: 'Formulación que gobierna el entrenamiento de la GAN: \\(\\min_G \\max_D V(D,G)\\). Es de suma cero y su solución es un equilibrio de Nash.' },
+            { t: 'Juego minimax',        d: 'Formulación que gobierna el entrenamiento de la GAN: \\(\\min_G \\max_D V(D,G)\\). Es de suma cero: lo que gana una red lo pierde la otra.' },
             { t: 'Destilación del conocimiento (*knowledge distillation*)', d: 'Entrenar un modelo pequeño («estudiante») para imitar las salidas suaves de uno grande («maestro»), logrando un modelo ligero con desempeño cercano. Analogía: el guardaparques novato que aprende del rastreador veterano.' },
             { t: 'LSTM (long short-term memory)', d: 'Arquitectura recurrente (1997) con celda de memoria y compuertas sigmoides; la versión habitual tiene tres (olvido, entrada y salida), y la de olvido la añadieron Gers et al. (2000). Alivia el desvanecimiento del gradiente.' },
-            { t: 'Colapso de modos (*mode collapse*)', d: 'Patología de la GAN en que el generador repite unas pocas muestras que engañan al discriminador, ignorando la diversidad de los datos.' },
+            { t: 'Colapso de modos (*mode collapse*)', d: 'Fallo de la GAN en que el generador produce unas pocas muestras que engañan al discriminador y deja de cubrir el resto de la distribución.' },
             { t: 'Relleno (*padding*)',    d: 'Píxeles (usualmente ceros) añadidos al borde de la imagen antes de la convolución para conservar dimensiones y no perder información de los bordes.' },
             { t: '*Pooling* (submuestreo)', d: 'Submuestreo que reduce el tamaño espacial (p. ej., el *max pooling* toma el máximo de cada región), aportando invarianza aproximada a pequeñas traslaciones.' },
             { t: 'Poda (*pruning*)',       d: 'Eliminar pesos o neuronas con contribución cercana a cero, generando una red dispersa más ligera. Analogía: el guardaparques que despeja una trocha (retira la maleza improductiva).' },
-            { t: '*Query*, *Key*, *Value*',    d: 'Los tres vectores del cálculo de atención del Transformer: una «consulta» se compara con las «claves» para recuperar el «valor» semántico relevante.' },
+            { t: '*Query*, *Key*, *Value*',    d: 'Los tres papeles de la atención: la consulta se compara con las claves, y con los pesos que resultan se promedian los valores.' },
             { t: 'Cuantización',         d: 'Reducir la precisión de los pesos (p. ej., de FP32 a INT8): el modelo es ≈ 4 veces más pequeño y, en hardware con aritmética entera de 8 bits, más rápido. Viable en dispositivos de borde modestos (Raspberry Pi, Jetson).' },
             { t: 'ResNet',               d: 'Red residual (2015) con conexiones de salto que aprenden \\(\\mathcal{F}(x)+x\\) y resuelven el problema de degradación, permitiendo entrenar cientos de capas. Uno de los *backbones* de referencia del aprendizaje por transferencia.' },
             { t: 'RNN (red neuronal recurrente)', d: 'Red para datos secuenciales con bucles de retroalimentación que mantienen un estado interno (memoria) de las entradas previas.' },
             { t: 'Paso (*stride*)',        d: 'Cuántos píxeles salta el filtro en cada paso; un paso mayor que 1 reduce el tamaño de la salida (submuestreo).' },
             { t: 'Aprendizaje por transferencia (*transfer learning*)', d: 'Reutilizar un modelo entrenado en una tarea general (ImageNet) para una tarea nueva con menos datos (p. ej., plagas del café colombiano).' },
-            { t: 'Transformer',          d: 'Arquitectura (2017, «Attention is all you need») basada enteramente en atención, con procesamiento en paralelo; base de la IA generativa moderna.' },
-            { t: 'VAE (autocodificador variacional)', d: 'Autocodificador que mapea la entrada a una distribución (\\(\\mu, \\sigma\\)) en lugar de un punto, dotando al espacio latente de continuidad para generar e interpolar. Analogía: el ajiaco santafereño.' },
+            { t: 'Transformer',          d: 'Arquitectura (Vaswani et al., 2017) basada únicamente en mecanismos de atención, sin recurrencia; en el entrenamiento procesa todas las posiciones a la vez.' },
+            { t: 'VAE (autocodificador variacional)', d: 'Autocodificador cuyo codificador entrega una distribución (\\(\\mu, \\sigma\\)) en lugar de un punto; el entrenamiento la acerca a la normal estándar, de la que después se muestrea para generar. Analogía: el ajiaco.' },
             { t: 'VGG',                  d: 'CNN uniforme que usa solo filtros de \\(3\\times3\\); muy efectiva pero pesada (VGG-16 ≈ 138 millones de parámetros).' },
             { t: 'ViT (Vision Transformer)', d: 'Transformer adaptado a visión (presentado en 2020; Dosovitskiy et al., 2021): trocea la imagen en parches tratados como «palabras visuales» y aplica atención global. Requiere datos masivos o preentrenamiento.' },
             { t: 'WGAN (Wasserstein GAN)', d: 'GAN que usa la distancia de Wasserstein como alternativa al juego original, con gradientes más informativos; sus autores no observaron colapso de modos en sus experimentos.' },
