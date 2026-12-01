@@ -347,15 +347,15 @@
   <div class="modal">
     <button class="cerrar-modal" id="cerrar-ayuda">×</button>
     <h2>Cómo leer este simulador</h2>
-    <p>Una <strong>LSTM</strong> (memoria larga a corto plazo) procesa una secuencia <em>un paso a la vez</em>. En cada paso decide <em>qué olvidar</em>, <em>qué memorizar de nuevo</em> y <em>qué exponer</em> al resto de la red. Aquí se usa una celda <strong>escalar</strong> (un solo número por variable) para que toda la aritmética sea visible.</p>
+    <p>Una <strong>LSTM</strong> (memoria larga de corto plazo) procesa una secuencia <em>un paso a la vez</em>. En cada paso decide <em>qué olvidar</em>, <em>qué memorizar de nuevo</em> y <em>qué exponer</em> al resto de la red. Aquí se usa una celda <strong>escalar</strong> (un solo número por variable) para que toda la aritmética sea visible.</p>
 
     <p style="background:var(--lila);border:1px solid var(--borde);border-left:4px solid var(--usta-magenta);border-radius:8px;padding:10px 12px;font-size:.84rem;margin:10px 0;">
       <strong>Del escalar al vector.</strong> Aquí se usa dimensión 1 (un solo número por variable) para poder ver toda la aritmética. Con vectores, cada compuerta es un vector y los pesos son matrices; la estructura del cálculo es la misma, y las compuertas se aplican <strong>elemento a elemento</strong> (producto de Hadamard, ⊙). En la notación del capítulo, w<sub>f</sub> = W<sub>xf</sub> y u<sub>f</sub> = W<sub>hf</sub> (e igual para las demás compuertas y el candidato).</p>
 
     <h3>Las dos memorias</h3>
     <ul>
-      <li><strong>Estado de celda C<sub>t</sub></strong> (la cinta gris carbón de arriba): la memoria de <em>largo plazo</em>. Es una «cinta transportadora» por la que la información fluye casi sin modificarse.</li>
-      <li><strong>Estado oculto h<sub>t</sub></strong> (violeta, abajo): la memoria de <em>corto plazo</em> y la salida del paso. Es lo que la celda «expone» hacia afuera.</li>
+      <li><strong>Estado de celda C<sub>t</sub></strong> (la cinta gris carbón de arriba): la memoria interna. Es una «cinta transportadora» por la que la información pasa casi intacta mientras f<sub>t</sub> ≈ 1.</li>
+      <li><strong>Estado oculto h<sub>t</sub></strong> (violeta, abajo): la salida del paso. Es lo que la celda «expone» hacia afuera.</li>
     </ul>
 
     <h3>Las tres compuertas</h3>
@@ -773,7 +773,7 @@ const fmt=(v)=> dec(v,3);
    ========================================================================== */
 const DEFS = {
   f:{nom:'Compuerta de olvido  fₜ',col:'var(--olvido)',rango:'σ(z) ∈ (0, 1)  ·  cerca de 0 borra casi todo; cerca de 1 conserva casi todo',
-     def:'Decide qué fracción del estado de celda previo Cₜ₋₁ se conserva. Multiplica a la memoria de largo plazo en la cinta.',
+     def:'Decide qué fracción del estado de celda previo Cₜ₋₁ se conserva. Multiplica a la memoria interna en la cinta.',
      abs:'f<sub>t</sub> = σ( w<sub>f</sub>·x<sub>t</sub> + u<sub>f</sub>·h<sub>t−1</sub> + b<sub>f</sub> )',
      num:s=>`σ( ${gw('wf')}·${par(s.x)} + ${gw('uf')}·${par(s.hPrev)}${suma(state.W.bf)} )  =  σ(${fd(s.zf)})  = <span class="res">${md(s.f)}</span>`},
   i:{nom:'Compuerta de entrada  iₜ',col:'var(--entrada)',rango:'σ(z) ∈ (0, 1)',
@@ -805,15 +805,15 @@ const DEFS = {
      abs:'tanh( C<sub>t</sub> )',
      num:s=>`tanh(${md(s.c)})  = <span class="res">${md(s.tcell)}</span>`},
   prodO:{nom:'Estado oculto  hₜ',col:'var(--oculto)',rango:'oₜ ∈ (0, 1) · tanh(Cₜ) ∈ (−1, 1)  ⇒  hₜ ∈ (−1, 1)',
-     def:'La salida del paso y la memoria de corto plazo. Se realimenta como hₜ₋₁ en el siguiente paso.',
+     def:'La salida del paso. Se realimenta como hₜ₋₁ en el siguiente paso.',
      abs:'h<sub>t</sub> = o<sub>t</sub> ⊙ tanh( C<sub>t</sub> )',
      num:s=>`${md(s.o)} · ${pd(s.tcell)}  = <span class="res">${md(s.h)}</span>`},
   beltIn:{nom:'Estado de celda previo  Cₜ₋₁',col:'var(--celda)',rango:'sin cota — memoria acumulada',
-     def:'La «cinta transportadora»: memoria de largo plazo que llega del paso anterior. Fluye casi sin modificarse.',
+     def:'La «cinta transportadora»: memoria interna que llega del paso anterior. Pasa casi intacta mientras fₜ ≈ 1.',
      abs:'C<sub>t−1</sub>  (entra desde el paso anterior)',
      num:s=>`C<sub>t−1</sub> = <span class="res">${fd(s.cPrev)}</span>`},
   beltOut:{nom:'Estado de celda  Cₜ',col:'var(--celda)',rango:'sin cota — memoria acumulada',
-     def:'La memoria de largo plazo que sale hacia el siguiente paso, ya actualizada.',
+     def:'La memoria interna que sale hacia el siguiente paso, ya actualizada.',
      abs:'C<sub>t</sub> = f<sub>t</sub> ⊙ C<sub>t−1</sub> + i<sub>t</sub> ⊙ C&#771;<sub>t</sub>',
      num:s=>`C<sub>t</sub> = <span class="res">${fd(s.c)}</span>`},
 };
@@ -874,7 +874,7 @@ function detectarConceptoErroneo(s){
     msgs.push(`<strong>Las compuertas no son interruptores 0/1.</strong> La compuerta de ${frac[0]} vale <b>${dec(frac[2],2)}</b>: es un valor <em>continuo</em> (sigmoide). Aquí significa ${frac[1]} <em>parcial</em> del ${pct} %, y por eso la red es diferenciable y se puede entrenar.`);
   }
   if(Math.abs(s.c - s.h)>0.6){
-    msgs.push(`<strong>Cₜ y hₜ no son lo mismo.</strong> La cinta Cₜ = <b>${fmt(s.c)}</b> es la memoria de largo plazo; el estado oculto hₜ = <b>${fmt(s.h)}</b> es solo lo que la salida deja ver (hₜ = oₜ ⊙ tanh(Cₜ)).`);
+    msgs.push(`<strong>Cₜ y hₜ no son lo mismo.</strong> La cinta Cₜ = <b>${fmt(s.c)}</b> es la memoria interna; el estado oculto hₜ = <b>${fmt(s.h)}</b> es solo lo que la salida deja ver (hₜ = oₜ ⊙ tanh(Cₜ)).`);
   }
   if(!msgs.length){ ultimaAlerta=''; return; }   // sin alerta pertinente: el mismo texto podrá volver a mostrarse
   mostrarAlerta(`<span class="alerta-paso">Paso t = ${s.t}</span>`+msgs.map(m=>`<p>${m}</p>`).join(''));

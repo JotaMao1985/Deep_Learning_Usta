@@ -1151,7 +1151,7 @@
                 <Pipeline steps={[
                     { num: 1, title: 'Convolución y ViT', desc: 'CNN y Vision Transformers para imágenes' },
                     { num: 2, title: 'Secuencias y atención', desc: 'RNN, LSTM, GRU y mecanismo de atención' },
-                    { num: 3, title: 'Generativos', desc: 'AE, VAE, GAN, difusión y Transformers' },
+                    { num: 3, title: 'Generativos', desc: 'VAE, GAN, difusión y Transformers; el autocodificador como antecedente' },
                 ]} />
 
                 <div className="grid md:grid-cols-3 gap-3 my-4">
@@ -1531,7 +1531,7 @@
                     </p>
                     <Eq>{String.raw`$$ 10^{6}\ \text{entradas} \times 10^{3}\ \text{unidades} = 10^{9}\ \text{parámetros} $$`}</Eq>
                     <p>
-                        Y eso <em>solo en la primera capa</em>. Pero el costo no es el único problema. Dos principios deberían guiar el diseño de una red para imágenes: en sus primeras capas, la red
+                        Y eso <em>solo en la primera capa</em>, y contando un solo valor por píxel: con los tres canales de una foto en color serían tres millones de entradas y {String.raw`\(3 \times 10^{9}\)`} parámetros. Pero el costo no es el único problema. Dos principios deberían guiar el diseño de una red para imágenes: en sus primeras capas, la red
                         debería responder de forma parecida al mismo fragmento sin importar dónde aparezca en la imagen (<strong>invarianza a
                         la traslación</strong>), y debería concentrarse en regiones locales (<strong>localidad</strong>){' '}
                         <Cita k="zhang2023dive" p="§7.1.1" />. Una capa densa no incorpora ninguno de los dos: al aplanar la imagen en un
@@ -1621,6 +1621,19 @@
                             paso, y los experimentos sugeridos guían la exploración. Fuente: elaboración propia.
                         </p>
                     </div>
+                    <Reto titulo="Después de explorar · el borde vertical sobre la línea" solucion={<>
+                        <p>Cada fila del mapa vale −3, 0, 3, 0. La activación más alta, 3 —el máximo posible con este filtro—, no
+                        queda sobre la línea, sino a un lado: en la celda cuya ventana tiene la línea en su columna izquierda. La
+                        celda cuya ventana la tiene en el centro vale 0, porque ahí el filtro pesa 0, y la que la tiene en la
+                        columna derecha vale −3.</p>
+                        <p>El filtro no responde a la línea, sino a sus bordes: a la transición de encendido a apagado que premia su
+                        patrón, con unos a la izquierda y menos unos a la derecha. Con la ReLU, la fila queda en 0, 0, 3, 0: un
+                        borde en el sentido contrario no deja señal.</p>
+                    </>}>
+                        Con la imagen «Línea vertical» y el filtro «|» borde vertical —el primer experimento sugerido los carga—,
+                        se pide leer una fila del mapa, pasar el cursor por sus celdas (o tocarlas) para ver qué columnas cubre
+                        cada ventana y repetir la lectura con «Aplicar ReLU».
+                    </Reto>
                     <Reto titulo="Reto práctico 1 · Una celda a mano" solucion={<>
                         <p className="!my-1">La ventana pasa a las columnas 1 a 3 de las tres primeras filas: {String.raw`\(\begin{bmatrix}0&1&2\\5&8&9\\7&2&5\end{bmatrix}\)`}.</p>
                         <p className="!my-1">Fila a fila, con el filtro {String.raw`\((1,\ 0,\ -1)\)`}: {String.raw`\((0-2)+(5-9)+(7-5) = -2-4+2 = -4\)`}.</p>
@@ -1666,7 +1679,7 @@
                         Hasta aquí las piezas se presentaron por separado; la siguiente animación las pone en marcha de principio a fin sobre un
                         ejemplo mínimo: clasificar una «X» o una «O» en una rejilla de 6 × 6. Cada paso muestra lo que entra, la operación y lo
                         que sale. Al final, el mapa reducido se <strong>aplana</strong> en un vector que alimenta una capa densa, y la capa{' '}
-                        <strong>softmax</strong> convierte las puntuaciones sin escalar (los <em>logits</em>) en probabilidades de clase que{' '}
+                        <strong>softmax</strong> convierte las puntuaciones sin normalizar (los <em>logits</em>) en probabilidades de clase que{' '}
                         <strong>suman 1</strong>. El recorrido avanza paso a paso o en modo automático, y el modo práctica pide predecir
                         algunos valores antes de revelarlos.
                     </p>
@@ -1681,6 +1694,19 @@
                             no entrenados. Fuente: elaboración propia.
                         </p>
                     </div>
+                    <Reto titulo="Después de explorar · el mapa reducido de la «X» y de la «O»" solucion={<>
+                        <p>En la «X», el mapa reducido vale 3, 0, 0, 3 (de p1 a p4): la señal se concentra en dos esquinas opuestas,
+                        la superior izquierda y la inferior derecha, donde el trazo de la «X» sigue la dirección «\» del filtro. En
+                        la «O» también queda en dos esquinas opuestas, pero en las otras dos y con valor 2: 0, 2, 2, 0. Son las
+                        esquinas curvas de la «O» que siguen esa misma dirección.</p>
+                        <p>El <em>max-pooling</em> conserva el máximo de cada región de 2 × 2, así que el mapa reducido sigue
+                        indicando en qué cuarto de la imagen respondió el filtro; un mapa de 2 × 2, además, no tiene casilla
+                        central. La capa densa, con pesos ilustrativos que premian p1 y p4 y penalizan p2 y p3, da 95,3 % de
+                        probabilidad a «X» en la «X» y 88,1 % a «O» en la «O».</p>
+                    </>}>
+                        Se pide recorrer los pasos con la «X» y con la «O» y anotar, en el paso 5 (<em>max-pooling</em>), los
+                        cuatro valores del mapa reducido y, en el paso 6, la probabilidad de cada clase.
+                    </Reto>
 
                     <Box type="tip" label="Recurso externo · una CNN entrenada para explorar">
                         Como complemento conviene explorar{' '}
@@ -1768,6 +1794,17 @@
                         volumen de salida de profundidad C<sub>sal</sub>. La convolución de la animación coincide con la de PyTorch
                         (<code>torch.nn.functional.conv2d</code>).
                     </PieFigura>
+                    <Reto titulo="Después de explorar · el número de filtros y el paso" solucion={<>
+                        <p>Con 16 filtros, la salida pasa de 4 × 4 × 4 a 4 × 4 × 16: cada mapa sigue midiendo 4 × 4 y solo crece la
+                        profundidad, porque cada filtro produce un mapa. Los parámetros suben de 112 a 448, la cuenta del texto.</p>
+                        <p>Con paso 2, la salida baja a 2 × 2 × 16, porque {String.raw`\(\lfloor (6 + 2\cdot 0 - 3)/2 \rfloor + 1 = 2\)`},
+                        y los parámetros siguen en 448: el paso cambia el alto y el ancho del mapa, no el tamaño de los filtros
+                        ni su número.</p>
+                    </>}>
+                        En la vista «Capa convolucional», con los valores de partida (3 canales, filtro de 3 × 3, sin relleno y
+                        paso 1), se pide anotar la salida y los parámetros que da el panel con 4 filtros, llevar el deslizador a
+                        16 filtros y, después, cambiar el paso a 2.
+                    </Reto>
 
                     <CodeBlock title="CNN: cómo cambian las dimensiones" lang="pytorch" code={`import torch
 import torch.nn as nn
@@ -1891,7 +1928,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                         parche se aplana y se proyecta linealmente (<em>patch embedding</em>). Para conservar la información de posición,
                         a esos vectores se les suman vectores de posición, que se aprenden; y al comienzo de la secuencia se antepone un
                         vector aprendible, el <strong><em>token</em> de clase</strong>, cuyo estado a la salida del codificador sirve como
-                        representación de la imagen <Cita k="dosovitskiy2021image" p="§3.1" />.
+                        representación de la imagen <Cita k="dosovitskiy2021image" p="§3.1" />. Qué es un <em>token</em> se precisa en el Capítulo 2.2 §1, y el codificador del Transformer, en el Capítulo 2.3 §6.
                     </p>
                     <Box type="tip" label="Analogía (ilustrativa) · la foto en baldosas">
                         En lugar de recorrer una foto de fototrampa con una lupa que solo ve un pequeño círculo a la vez (la convolución
@@ -1904,7 +1941,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                         El mecanismo de <strong>atención</strong> que hace posible esta comparación global no es exclusivo de la visión:
                         se formaliza en el <strong>Capítulo 2.2 §7</strong> (atención de Bahdanau, sobre secuencias) y se generaliza
                         como <strong>autoatención</strong> en el <strong>Capítulo 2.3 §6</strong> (Transformers), donde se introducen
-                        los vectores <em>Query</em>, <em>Key</em> y <em>Value</em> (consulta, clave y valor) que aquí operan, implícitamente, entre parches.
+                        los vectores de consulta, clave y valor (<em>query</em>, <em>key</em> y <em>value</em>) que aquí operan, implícitamente, entre parches.
                     </p>
                     <Box type="warn" label="Sesgo inductivo y necesidad de datos">
                         Una capa convolucional puede verse como una capa a la que se impone una distribución a priori infinitamente fuerte
@@ -1929,7 +1966,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                                 <tr><td><strong>Sesgo inductivo</strong></td><td>Fuerte: localidad y equivarianza a la traslación en cada capa</td><td>Débil: debe aprender las relaciones espaciales</td></tr>
                                 <tr><td><strong>Datos</strong></td><td>Rinde mejor con conjuntos pequeños o medianos</td><td>Rinde mejor con preentrenamiento a gran escala</td></tr>
                                 <tr><td><strong>Alcance de cada capa</strong></td><td>Local; el campo receptivo crece con la profundidad</td><td>Global desde la primera capa (autoatención)</td></tr>
-                                <tr><td><strong>Qué mirar para interpretarlo</strong></td><td><Termino def={<>Técnica que usa los gradientes hacia la última capa convolucional para producir un mapa de localización aproximado de las regiones importantes para una predicción <Cita k="selvaraju2017grad" p="resumen" />.</>}>Grad-CAM</Termino></td><td>Mapas de atención</td></tr>
+                                <tr><td><strong>Qué mirar para interpretarlo</strong></td><td><Termino def={<>Técnica que usa los gradientes hacia la última capa convolucional para producir un mapa de localización aproximado de las regiones importantes para una predicción <Cita k="selvaraju2017grad" p="resumen" />.</>}>Grad-CAM</Termino></td><td>Mapas de atención, con cautela (Capítulo 2.3 §6)</td></tr>
                             </tbody>
                         </table>
                         <p className="text-xs text-gray-500 italic">Elaboración propia a partir de <Cita k="dosovitskiy2021image" p="§3.1 y §4.3" n />.</p>
@@ -1962,6 +1999,18 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                             y bloque codificador. Fuente: elaboración propia.
                         </p>
                     </div>
+                    <Reto titulo="Después de explorar · el parche de la esquina" solucion={<>
+                        <p>En la rejilla de la CNN, el parche de la esquina solo resalta su vecindad de 3 × 3, que en una esquina se
+                        reduce a tres vecinos más él mismo; la esquina opuesta queda sin resaltar. Para relacionarlas hacen
+                        falta varias capas apiladas, porque el campo receptivo crece poco a poco: 3 × 3, 5 × 5 y 7 × 7 en las
+                        tres primeras capas del panel de la misma vista.</p>
+                        <p>En la rejilla del ViT se resaltan los 64 parches, incluida la esquina opuesta: la autoatención puede
+                        relacionarlos desde la primera capa. La rejilla muestra lo que puede relacionar, no lo que relaciona:
+                        los pesos de atención se aprenden, y con ellos las relaciones espaciales.</p>
+                    </>}>
+                        En la vista «Campo receptivo», se pide elegir el parche de la esquina superior izquierda, primero en la
+                        rejilla de la CNN y luego en la del ViT, y mirar en cada caso si se resalta el de la esquina opuesta.
+                    </Reto>
 
                     <Box type="deep" label="Para profundizar · un tercer camino: el MLP-Mixer (2021)">
                         ¿Hace falta alguna de las dos, la convolución o la atención? Los autores del <strong>MLP-Mixer</strong> sostienen
@@ -2047,7 +2096,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <p>
                         Una cámara trampa o un sensor en un cultivo imponen restricciones severas: sin conexión, con energía de paneles o
                         baterías y con procesadores pequeños. Desplegar el modelo en el propio dispositivo, sin depender de la nube, es el{' '}
-                        <strong>cómputo en el borde</strong> (<em>edge computing</em>), y exige modelos más pequeños.
+                        <strong>cómputo en el borde</strong> (<em>edge computing</em>), y exige modelos más pequeños. El despliegue se retoma en el Capítulo 3.3 del Módulo 3.
                     </p>
                     <h4>Cuantización (de 32 a 8 bits)</h4>
                     <p>
@@ -2107,10 +2156,10 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                             pregunta: '¿Por qué una capa densa no es adecuada como primera capa para una fotografía de un megapíxel?',
                             opciones: [
                                 { texto: 'Porque no puede recibir los tres canales de color a la vez.', correcta: false, nota: 'los tres canales se pueden aplanar juntos; el problema es otro.' },
-                                { texto: 'Porque exige 10⁹ parámetros e ignora la vecindad entre píxeles.', correcta: true },
+                                { texto: 'Porque exige del orden de 10⁹ parámetros e ignora la vecindad entre píxeles.', correcta: true },
                                 { texto: 'Porque su pérdida deja de ser derivable al aplanar la imagen.', correcta: false, nota: 'aplanar no afecta la derivabilidad de la pérdida.' },
                             ],
-                            justificacion: 'Con mil unidades ocultas, la capa tendría 10⁶ × 10³ = 10⁹ parámetros, y al aplanar la imagen cada píxel se trata como una entrada sin vecinos: no hay localidad ni tolerancia a la traslación.'
+                            justificacion: 'Con mil unidades ocultas, la capa tendría 10⁶ × 10³ = 10⁹ parámetros por canal (el triple con los tres canales de color), y al aplanar la imagen cada píxel se trata como una entrada sin vecinos: no hay localidad ni tolerancia a la traslación.'
                         },
                         {
                             pregunta: 'En el recorrido «X / O», el filtro «\\» se desliza sobre la «X». ¿Dónde alcanza su máximo el mapa de características?',
@@ -2236,18 +2285,18 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
         ============================================================ */
         const LSTMCellSVG = ({ cita = null }) => {
             const [ref, angosto] = useDiagramaAngosto(663);
-            const aria = 'Celda LSTM vista como tuberías y válvulas: la memoria antigua C(t-1) circula por la cinta principal; la válvula de olvido la multiplica, se le suma la memoria nueva (memoria candidata por la válvula de entrada) y la válvula de salida expone el estado oculto h(t).';
-            const titulo = 'Analogía de tuberías y válvulas: la tubería de memoria C sufre solo dos interacciones lineales —una multiplicación por la válvula de olvido y una suma de memoria nueva—; la válvula de salida decide cuánta memoria, filtrada por tanh, se expone como h(t).';
+            const aria = 'Celda LSTM vista como una cinta con compuertas: la memoria antigua C(t-1) circula por la cinta principal; la compuerta de olvido la multiplica, se le suma la memoria nueva (memoria candidata por la compuerta de entrada) y la compuerta de salida expone el estado oculto h(t).';
+            const titulo = 'Analogía de la cinta y las compuertas: la cinta de memoria C sufre solo dos interacciones lineales —una multiplicación por la compuerta de olvido y una suma de memoria nueva—; la compuerta de salida decide cuánta memoria, filtrada por tanh, se expone como h(t).';
             return (
             <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm my-4">
                 <div ref={ref} className="overflow-x-auto">
                 {angosto ? (
-                /* variante angosta: la celda girada — la cinta C baja por la izquierda, las válvulas a la derecha y el bus x_t, h_t−1 por el borde derecho */
+                /* variante angosta: la celda girada — la cinta C baja por la izquierda, las compuertas a la derecha y el bus x_t, h_t−1 por el borde derecho */
                 <svg viewBox="0 0 320 568" className="w-full block mx-auto" style={SVG_MOVIL} role="img" aria-label={aria}>
                     <title>{titulo}</title>
                     <rect x="6" y="8" width="308" height="552" rx="16" fill="#FBF8FF" stroke="#3D008D" strokeWidth="2" />
                     <text x="54" y="34" fontSize="14" fill="#3D008D" fontWeight="bold">Celda LSTM · paso t</text>
-                    <text x="54" y="52" fontSize="12" fill="#64748B" fontStyle="italic">analogía de tuberías y válvulas</text>
+                    <text x="54" y="52" fontSize="12" fill="#64748B" fontStyle="italic">analogía de la cinta y las compuertas</text>
 
                     {/* cinta transportadora C (vertical) */}
                     <line x1="34" y1="8" x2="34" y2="558" stroke="#15803D" strokeWidth="4" />
@@ -2257,22 +2306,22 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <text x="50" y="531" fontSize="14" fill="#15803D" fontWeight="bold">C<tspan baselineShift="sub" fontSize="12">t</tspan></text>
                     <text x="50" y="553" fontSize="12" fill="#15803D" fontStyle="italic">memoria actualizada</text>
 
-                    {/* válvula de olvido → ⊙ sobre la cinta */}
+                    {/* compuerta de olvido → ⊙ sobre la cinta */}
                     <circle cx="34" cy="150" r="16" fill="#FEF2F2" stroke="#B91C1C" strokeWidth="2" />
                     <text x="34" y="156" textAnchor="middle" fontSize="16" fill="#B91C1C" fontWeight="bold">⊙</text>
                     <rect x="144" y="124" width="142" height="52" rx="10" fill="#FEF2F2" stroke="#B91C1C" strokeWidth="1.8" />
-                    <text x="215" y="145" textAnchor="middle" fontSize="13" fill="#B91C1C" fontWeight="bold">Válvula de olvido</text>
+                    <text x="215" y="145" textAnchor="middle" fontSize="13" fill="#B91C1C" fontWeight="bold">Compuerta de olvido</text>
                     <text x="215" y="165" textAnchor="middle" fontSize="14" fill="#B91C1C">σ</text>
                     <line x1="144" y1="150" x2="54" y2="150" stroke="#B91C1C" strokeWidth="2" />
                     <polygon points="52,150 64,144 64,156" fill="#B91C1C" />
                     <text x="70" y="141" fontSize="13" fill="#B91C1C" fontWeight="bold">f<tspan baselineShift="sub" fontSize="12">t</tspan></text>
                     <text x="88" y="141" fontSize="12" fill="#64748B" fontStyle="italic">∈ (0, 1)</text>
 
-                    {/* memoria nueva = válvula de entrada ⊙ memoria candidata → + sobre la cinta */}
+                    {/* memoria nueva = compuerta de entrada ⊙ memoria candidata → + sobre la cinta */}
                     <circle cx="34" cy="300" r="16" fill="#F0FDF4" stroke="#15803D" strokeWidth="2" />
                     <text x="34" y="307" textAnchor="middle" fontSize="18" fill="#15803D" fontWeight="bold">+</text>
                     <rect x="144" y="194" width="142" height="64" rx="10" fill="#F0FDF4" stroke="#15803D" strokeWidth="1.8" />
-                    <text x="215" y="213" textAnchor="middle" fontSize="13" fill="#15803D" fontWeight="bold">Válvula de entrada</text>
+                    <text x="215" y="213" textAnchor="middle" fontSize="13" fill="#15803D" fontWeight="bold">Compuerta de entrada</text>
                     <text x="215" y="231" textAnchor="middle" fontSize="14" fill="#15803D">σ</text>
                     <text x="215" y="247" textAnchor="middle" fontSize="13" fill="#15803D" fontWeight="bold">i<tspan baselineShift="sub" fontSize="12">t</tspan></text>
                     <rect x="144" y="268" width="142" height="64" rx="10" fill="#ECFEFF" stroke="#0E7490" strokeWidth="1.8" />
@@ -2289,7 +2338,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <text x="80" y="276" textAnchor="middle" fontSize="12" fill="#15803D" fontStyle="italic">memoria</text>
                     <text x="80" y="291" textAnchor="middle" fontSize="12" fill="#15803D" fontStyle="italic">nueva</text>
 
-                    {/* válvula de salida: toma C_t de la cinta, tanh y ⊙ por o_t → h_t */}
+                    {/* compuerta de salida: toma C_t de la cinta, tanh y ⊙ por o_t → h_t */}
                     <line x1="36" y1="372" x2="58" y2="372" stroke="#3D008D" strokeWidth="1.8" strokeDasharray="4 3" />
                     <rect x="58" y="359" width="48" height="26" rx="6" fill="#F5F0FA" stroke="#3D008D" strokeWidth="1.4" />
                     <text x="82" y="376.5" textAnchor="middle" fontSize="13" fill="#3D008D">tanh</text>
@@ -2297,7 +2346,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <circle cx="122" cy="430" r="13" fill="#F5F0FA" stroke="#3D008D" strokeWidth="1.8" />
                     <text x="122" y="435" textAnchor="middle" fontSize="14" fill="#3D008D" fontWeight="bold">⊙</text>
                     <rect x="144" y="398" width="142" height="64" rx="10" fill="#F5F0FA" stroke="#3D008D" strokeWidth="1.8" />
-                    <text x="215" y="417" textAnchor="middle" fontSize="13" fill="#3D008D" fontWeight="bold">Válvula de salida</text>
+                    <text x="215" y="417" textAnchor="middle" fontSize="13" fill="#3D008D" fontWeight="bold">Compuerta de salida</text>
                     <text x="215" y="435" textAnchor="middle" fontSize="14" fill="#3D008D">σ</text>
                     <text x="215" y="451" textAnchor="middle" fontSize="13" fill="#3D008D" fontWeight="bold">o<tspan baselineShift="sub" fontSize="12">t</tspan></text>
                     <line x1="144" y1="430" x2="135" y2="430" stroke="#3D008D" strokeWidth="1.8" />
@@ -2307,7 +2356,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <text x="204" y="505" fontSize="14" fill="#3D008D" fontWeight="bold">h<tspan baselineShift="sub" fontSize="12">t</tspan></text>
                     <text x="226" y="505" fontSize="12" fill="#64748B" fontStyle="italic">salida</text>
 
-                    {/* bus de entrada compartido: x_t y h_t−1 alimentan las tres válvulas y la candidata */}
+                    {/* bus de entrada compartido: x_t y h_t−1 alimentan las tres compuertas y la candidata */}
                     <text x="262" y="84" textAnchor="middle" fontSize="14" fill="#001A4D" fontWeight="bold">x<tspan baselineShift="sub" fontSize="12">t</tspan></text>
                     <text x="294" y="84" textAnchor="middle" fontSize="14" fill="#001A4D" fontWeight="bold">h<tspan baselineShift="sub" fontSize="12">t−1</tspan></text>
                     <line x1="277" y1="94" x2="277" y2="104" stroke="#94A3B8" strokeWidth="1.4" strokeDasharray="3 3" />
@@ -2325,9 +2374,9 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     {/* Caja de la celda */}
                     <rect x="25" y="52" width="730" height="316" rx="16" fill="#FBF8FF" stroke="#3D008D" strokeWidth="2" />
                     <text x="44" y="80" fontSize="13" fill="#3D008D" fontWeight="bold">Celda LSTM · paso t</text>
-                    <text x="712" y="80" textAnchor="end" fontSize="10.5" fill="#64748B" fontStyle="italic">analogía de tuberías y válvulas</text>
+                    <text x="712" y="80" textAnchor="end" fontSize="10.5" fill="#64748B" fontStyle="italic">analogía de la cinta y las compuertas</text>
 
-                    {/* ===== Cinta transportadora: estado de celda C (la "tubería" de memoria) ===== */}
+                    {/* ===== Cinta transportadora: estado de celda C (la cinta de memoria) ===== */}
                     <line x1="25" y1="120" x2="755" y2="120" stroke="#15803D" strokeWidth="4" />
                     <polygon points="755,120 741,113 741,127" fill="#15803D" />
                     <text x="60" y="108" fontSize="12.5" fill="#15803D" fontWeight="bold">C<tspan baselineShift="sub" fontSize="9">t−1</tspan></text>
@@ -2335,11 +2384,11 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <text x="726" y="108" textAnchor="end" fontSize="12.5" fill="#15803D" fontWeight="bold">C<tspan baselineShift="sub" fontSize="9">t</tspan></text>
                     <text x="726" y="146" textAnchor="end" fontSize="10" fill="#15803D" fontStyle="italic">memoria actualizada</text>
 
-                    {/* ===== Válvula de OLVIDO: multiplica (⊙) la memoria antigua por f_t ===== */}
+                    {/* ===== Compuerta de OLVIDO: multiplica (⊙) la memoria antigua por f_t ===== */}
                     <circle cx="215" cy="120" r="16" fill="#FEF2F2" stroke="#B91C1C" strokeWidth="2" />
                     <text x="215" y="126" textAnchor="middle" fontSize="15" fill="#B91C1C" fontWeight="bold">⊙</text>
                     <rect x="165" y="250" width="100" height="58" rx="10" fill="#FEF2F2" stroke="#B91C1C" strokeWidth="1.8" />
-                    <text x="215" y="272" textAnchor="middle" fontSize="10.5" fill="#B91C1C" fontWeight="bold">Válvula de olvido</text>
+                    <text x="215" y="272" textAnchor="middle" fontSize="10.5" fill="#B91C1C" fontWeight="bold">Compuerta de olvido</text>
                     <text x="215" y="291" textAnchor="middle" fontSize="12" fill="#B91C1C">σ</text>
                     <line x1="215" y1="250" x2="215" y2="140" stroke="#B91C1C" strokeWidth="2" />
                     <polygon points="215,138 209,150 221,150" fill="#B91C1C" />
@@ -2350,9 +2399,9 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <circle cx="450" cy="120" r="16" fill="#F0FDF4" stroke="#15803D" strokeWidth="2" />
                     <text x="450" y="127" textAnchor="middle" fontSize="18" fill="#15803D" fontWeight="bold">+</text>
 
-                    {/* ===== Memoria NUEVA = válvula de entrada (i_t) ⊙ memoria candidata (C̃_t) ===== */}
+                    {/* ===== Memoria NUEVA = compuerta de entrada (i_t) ⊙ memoria candidata (C̃_t) ===== */}
                     <rect x="300" y="250" width="96" height="58" rx="10" fill="#F0FDF4" stroke="#15803D" strokeWidth="1.8" />
-                    <text x="348" y="271" textAnchor="middle" fontSize="9.5" fill="#15803D" fontWeight="bold">Válvula de entrada</text>
+                    <text x="348" y="271" textAnchor="middle" fontSize="9.5" fill="#15803D" fontWeight="bold">Compuerta de entrada</text>
                     <text x="348" y="289" textAnchor="middle" fontSize="12" fill="#15803D">σ</text>
                     <text x="348" y="303" textAnchor="middle" fontSize="10" fill="#15803D" fontWeight="bold">i<tspan baselineShift="sub" fontSize="8">t</tspan></text>
 
@@ -2371,9 +2420,9 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <polygon points="450,138 444,150 456,150" fill="#15803D" />
                     <text x="466" y="180" fontSize="10" fill="#15803D" fontStyle="italic">memoria nueva</text>
 
-                    {/* ===== Válvula de SALIDA: expone tanh(C_t) como h_t ===== */}
+                    {/* ===== Compuerta de SALIDA: expone tanh(C_t) como h_t ===== */}
                     <rect x="590" y="250" width="104" height="58" rx="10" fill="#F5F0FA" stroke="#3D008D" strokeWidth="1.8" />
-                    <text x="642" y="271" textAnchor="middle" fontSize="10.5" fill="#3D008D" fontWeight="bold">Válvula de salida</text>
+                    <text x="642" y="271" textAnchor="middle" fontSize="10.5" fill="#3D008D" fontWeight="bold">Compuerta de salida</text>
                     <text x="642" y="289" textAnchor="middle" fontSize="12" fill="#3D008D">σ</text>
                     <text x="642" y="303" textAnchor="middle" fontSize="10" fill="#3D008D" fontWeight="bold">o<tspan baselineShift="sub" fontSize="8">t</tspan></text>
 
@@ -2386,14 +2435,14 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <line x1="560" y1="176" x2="630" y2="201" stroke="#3D008D" strokeWidth="1.8" strokeDasharray="4 3" />
                     <line x1="642" y1="250" x2="642" y2="218" stroke="#3D008D" strokeWidth="1.8" />
 
-                    {/* salida h_t (baja por la derecha de la válvula de salida) */}
+                    {/* salida h_t (baja por la derecha de la compuerta de salida) */}
                     <line x1="655" y1="205" x2="712" y2="205" stroke="#3D008D" strokeWidth="3" />
                     <line x1="712" y1="205" x2="712" y2="343" stroke="#3D008D" strokeWidth="3" />
                     <polygon points="712,346 706,334 718,334" fill="#3D008D" />
                     <text x="722" y="343" fontSize="12.5" fill="#3D008D" fontWeight="bold">h<tspan baselineShift="sub" fontSize="9">t</tspan></text>
                     <text x="722" y="357" fontSize="9" fill="#64748B" fontStyle="italic">salida</text>
 
-                    {/* ===== Bus de entrada compartido: x_t y h_{t-1} alimentan las 3 válvulas y la candidata ===== */}
+                    {/* ===== Bus de entrada compartido: x_t y h_{t-1} alimentan las 3 compuertas y la candidata ===== */}
                     <text x="92" y="343" textAnchor="middle" fontSize="12.5" fill="#001A4D" fontWeight="bold">x<tspan baselineShift="sub" fontSize="9">t</tspan></text>
                     <text x="150" y="343" textAnchor="middle" fontSize="12.5" fill="#001A4D" fontWeight="bold">h<tspan baselineShift="sub" fontSize="9">t−1</tspan></text>
                     <line x1="122" y1="336" x2="122" y2="326" stroke="#94A3B8" strokeWidth="1.4" strokeDasharray="3 3" />
@@ -2407,10 +2456,10 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                 </div>
                 {!angosto && <AvisoDesplazar />}
                 <PieFigura n="2.2.3" className="mt-2" fuente={<>elaboración propia{cita ? <>; la «cinta» del estado de la celda retoma la metáfora de {cita}</> : null}.</>}>
-                    La LSTM como <strong>tuberías y válvulas</strong>: la memoria C recorre la tubería principal sufriendo solo
-                    <strong> dos interacciones lineales</strong> —la válvula de olvido la multiplica (⊙ por f<sub>t</sub>) y se le suma (+) la
-                    <strong> memoria nueva</strong> (i<sub>t</sub> ⊙ C̃<sub>t</sub>)—: por ese camino, el gradiente solo se multiplica por f<sub>t</sub>. La válvula de salida (o<sub>t</sub>)
-                    decide cuánta memoria, filtrada por tanh, se entrega como estado oculto h<sub>t</sub>, que es la salida y también el h<sub>t−1</sub> del paso siguiente. Las tres válvulas σ y la memoria
+                    La LSTM como <strong>una cinta transportadora con tres compuertas</strong>: la memoria C recorre la cinta sufriendo solo
+                    <strong> dos interacciones lineales</strong> —la compuerta de olvido la multiplica (⊙ por f<sub>t</sub>) y se le suma (+) la
+                    <strong> memoria nueva</strong> (i<sub>t</sub> ⊙ C̃<sub>t</sub>)—: por ese camino, el gradiente solo se multiplica por f<sub>t</sub>. La compuerta de salida (o<sub>t</sub>)
+                    decide cuánta memoria, filtrada por tanh, se entrega como estado oculto h<sub>t</sub>, que es la salida y también el h<sub>t−1</sub> del paso siguiente. Las tres compuertas σ y la memoria
                     candidata reciben las mismas entradas: x<sub>t</sub> y h<sub>t−1</sub>.
                 </PieFigura>
             </div>
@@ -2925,7 +2974,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                     <p>
                         En un texto, las unidades que el modelo recibe una tras otra se llaman <em>tokens</em>: son las unidades
                         indivisibles en que se parte el texto, y qué se toma como <em>token</em> (una palabra, un carácter) es una
-                        decisión de diseño <Cita k="zhang2023dive" p="§9.2.2" />. El sentido de una expresión no es la suma del
+                        decisión de diseño <Cita k="zhang2023dive" p="§9.2.2" />. En el ViT del Capítulo 2.1 §4, cada <em>token</em> es un parche. El sentido de una expresión no es la suma del
                         sentido de sus <em>tokens</em>. «No <strong>dar papaya</strong>» no habla de fruta, y «<strong>hacer una
                         vaca</strong>» no habla de ganado: cada palabra se entiende por las que la acompañan. Un modelo que lea{' '}
                         <em>token</em> a <em>token</em> necesita, por eso, conservar algo de lo que ya leyó.
@@ -2965,7 +3014,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                         con el estado, el estado con el estado siguiente y el estado con la salida (Goodfellow et al. las
                         llaman {String.raw`\(U\)`}, {String.raw`\(W\)`} y {String.raw`\(V\)`}). Son <strong>las mismas en todos los
                         pasos</strong>, de modo que el número de parámetros no crece con la longitud de la
-                        secuencia <Cita k="zhang2023dive" p="§9.4.2" />. La Figura 2.2.1 muestra la red «desenrollada»: una copia del
+                        secuencia <Cita k="zhang2023dive" p="§9.4.2" />. Es la idea de los parámetros compartidos de la convolución (Capítulo 2.1 §2), aplicada a lo largo del tiempo y no del espacio. La Figura 2.2.1 muestra la red «desenrollada»: una copia del
                         mismo bloque por cada paso. En PyTorch, la capa <code>nn.RNN</code> calcula la recurrencia de {String.raw`\(h_t\)`} (sin
                         la capa de salida) y usa la tangente hiperbólica por
                         defecto <Cita k="pytorch_nn" p="nn.RNN" />.
@@ -3032,7 +3081,7 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                         y en cada relevo se deforma un poco. La analogía tiene dos mitades. Hacia adelante, el mensaje llega
                         cambiado al final de la fila: el estado oculto resume con pérdida. Hacia atrás, si el último jugador quiere
                         avisar al primero qué debe corregir, el aviso también pasa por todos los relevos y llega debilitado: eso es
-                        lo que le ocurre al gradiente. La segunda mitad es la que este apartado describe.
+                        lo que le ocurre al gradiente. La segunda mitad es la que este apartado describe: es el producto de factores del «rumor» del Capítulo 4 del Módulo 1, con la diferencia de que aquí todos los relevos comparten la misma matriz de pesos.
                     </Box>
                     <Box type="warn" label="Dos ejemplos ilustrativos">
                         <strong>Clima:</strong> a una RNN simple le resulta fácil relacionar la lluvia de un mes con la del
@@ -3053,7 +3102,8 @@ print(x.shape)  # torch.Size([1, 16, 111, 111])  -> 111 = 222 / 2`} />
                         buena parte de lo aprendido <Cita k="goodfellow2016deep" p="§10.11.1, p. 409" />.
                     </p>
                     <Box type="warn" label={<>Remedio habitual — recorte de gradiente (<em>gradient clipping</em>)</>}>
-                        <p>
+                                                <p>
+                            El Capítulo 4 del Módulo 1 presentó este remedio con <code>clip_grad_norm_</code>; aquí se precisa qué hace.
                             El <strong>recorte de la norma</strong> fija un umbral {String.raw`\(\tau\)`} y, antes de actualizar los
                             parámetros, reescala el gradiente {String.raw`\(g\)`} cuando su norma lo
                             alcanza <Cita k="pascanu2013difficulty" p="§3.2, algoritmo 1" />:
@@ -3390,7 +3440,7 @@ print(out_gru.shape)   # torch.Size([1, 5, 20])`} />
                         { num: '3', title: <>Decodificador (<em>decoder</em>)</>, desc: <>Otra red recurrente genera la salida <em>token</em> por <em>token</em>, condicionada por c.</> },
                     ]} />
                     <Eq>{String.raw`$$ c = h_T \qquad s_t = f(s_{t-1},\, y_{t-1},\, c) $$`}</Eq>
-                    <Eq>{String.raw`$$ P(y_t \mid y_1,\ldots,y_{t-1},\, c) = g(s_t,\, y_{t-1},\, c) $$`}</Eq>
+                    <Eq>{String.raw`$$ p(y_t \mid y_1,\ldots,y_{t-1},\, c) = g(s_t,\, y_{t-1},\, c) $$`}</Eq>
                     <p>
                         Aquí {String.raw`\(h_T\)`} es el último estado del codificador, {String.raw`\(s_t\)`} el estado del
                         decodificador en el paso {String.raw`\(t\)`}, {String.raw`\(f\)`} su celda recurrente y {String.raw`\(g\)`} su
@@ -4270,8 +4320,8 @@ print(out_gru.shape)   # torch.Size([1, 5, 20])`} />
                     <SectionHeader title="Capítulo 2.3 — Modelos generativos y espacios latentes" icon={Icons.Sparkles} />
 
                     <p>
-                        Los modelos de los capítulos anteriores son <strong>discriminativos</strong>: dada una entrada, predicen una
-                        etiqueta. Un modelo <strong>generativo</strong> hace otra cosa: aprende de un conjunto de datos sin etiquetas
+                        Los modelos de los capítulos anteriores se usaron como <strong>discriminativos</strong>: dada una entrada, predicen
+                        una etiqueta o un valor. Un modelo <strong>generativo</strong> hace otra cosa: aprende de un conjunto de datos sin etiquetas
                         un modelo que capte sus características <Cita k="zhang2023dive" p="§20.1" />, y con él puede producir ejemplos
                         nuevos parecidos a los de entrenamiento <Cita k="goodfellow2016deep" p="§5.1.1, p. 100" />. Este capítulo
                         estudia <strong>cuatro modelos que generan</strong> —el autocodificador variacional (VAE), las redes
@@ -4301,7 +4351,7 @@ print(out_gru.shape)   # torch.Size([1, 5, 20])`} />
                         {String.raw`\(G\)`} y {String.raw`\(D\)`} son el generador y el discriminador de una GAN;{' '}
                         {String.raw`\(Q\)`}, {String.raw`\(K\)`} y {String.raw`\(V\)`} son las consultas, las claves y los valores de la
                         atención. La {String.raw`\(V\)`} de los valores no es la {String.raw`\(V(D, G)\)`} del juego de la GAN: cada una
-                        aparece solo en su sección. Los decimales se escriben con coma.
+                        aparece solo en su sección. En la sección 5, {String.raw`\(t\)`} y {String.raw`\(T\)`} cuentan pasos de ruido ({String.raw`\(x_0\)`} es el dato limpio); en la sección 6 vuelven a ser posiciones de una secuencia, como en el Capítulo 2.2. Aquí {String.raw`\(\sigma\)`} es una desviación estándar, no la sigmoide de las compuertas del Capítulo 2.2; {String.raw`\(z\)`} no es la compuerta de actualización de la GRU; {String.raw`\(K\)`} no es el filtro del Capítulo 2.1, y {String.raw`\(\bar{\alpha}_t\)`} no tiene relación con los pesos de atención {String.raw`\(\alpha\)`}. Los decimales se escriben con coma.
                     </p>
                     <Box type="tip" label="Analogía local — la piquería vallenata">
                         En una piquería, los verseadores no recitan canciones memorizadas: han interiorizado las reglas del género
@@ -4384,7 +4434,8 @@ print(out_gru.shape)   # torch.Size([1, 5, 20])`} />
                         útiles. Una manera de lograrlo es darle menos dimensiones que a la entrada. Ese autocodificador se llama{' '}
                         <strong>subcompleto</strong>: al no poder copiarlo todo, la red tiene que captar los rasgos más salientes de
                         los datos <Cita k="goodfellow2016deep" p="§14.1, p. 500" />. A su capa estrecha se le suele
-                        llamar <strong>cuello de botella</strong>. El entrenamiento minimiza una pérdida que penaliza la diferencia
+                        llamar <strong>cuello de botella</strong>. Es la idea del vector de contexto del Capítulo 2.2 §6, vista desde el otro
+                        lado: allí el tamaño fijo era una limitación; aquí es lo que se busca. El entrenamiento minimiza una pérdida que penaliza la diferencia
                         entre la entrada y su reconstrucción, como el error
                         cuadrático <Cita k="goodfellow2016deep" p="§14.1, ec. 14.1" />:
                     </p>
@@ -4468,7 +4519,8 @@ print(x_rec.shape)  # torch.Size([1, 784])  -> misma forma que la entrada
                     </p>
                     <Box type="info" label="Casos ilustrativos">
                         Un <strong>banco</strong> podría entrenar un autocodificador con transacciones normales y revisar a mano las
-                        de mayor error de reconstrucción. Un proyecto de <strong>monitoreo acústico</strong> podría probar un DAE
+                        de mayor error de reconstrucción (el Capítulo 2.2 planteó el mismo problema con una red recurrente, que mira el
+                        orden de las transacciones; el autocodificador juzga cada una por separado). Un proyecto de <strong>monitoreo acústico</strong> podría probar un DAE
                         para separar cantos de aves del ruido de la lluvia. En <strong>conectividad rural</strong>, el código de un
                         autocodificador podría servir para transmitir una versión comprimida de una imagen y reconstruirla después.
                         Son usos posibles, no resultados medidos.
@@ -4560,7 +4612,7 @@ class VAE(nn.Module):
         super().__init__()
         self.enc   = nn.Linear(784, 400)
         self.fc_mu = nn.Linear(400, d_lat)   # media μ del código latente
-        self.fc_lv = nn.Linear(400, d_lat)   # log-varianza log σ^2 (más estable que σ)
+        self.fc_lv = nn.Linear(400, d_lat)   # log-varianza: log σ^2 = 2·log σ (más estable que σ)
         self.dec = nn.Sequential(
             nn.Linear(d_lat, 400), nn.ReLU(),
             nn.Linear(400, 784),   nn.Sigmoid(),   # píxeles reconstruidos en (0, 1)
@@ -4715,8 +4767,8 @@ print(paso(torch.randn(64, 784)))   # (loss_D, loss_G) de un minilote`} />
                         valores de {String.raw`\(z\)`} a la misma muestra y pierde la diversidad necesaria para cubrir los
                         datos <Cita k="goodfellow2014generative" p="§6" />. Hoy se le llama <strong>colapso de modos</strong>{' '}
                         (<em>mode collapse</em>): el generador produce unas pocas muestras que engañan al discriminador y deja de
-                        lado el resto de la distribución (Figura 2.3.6). En la analogía, es el verseador que repite siempre la
-                        misma estrofa ganadora.
+                        lado el resto de la distribución (Figura 2.3.6). En la analogía, es el verseador que repite casi siempre las
+                        mismas pocas estrofas ganadoras.
                     </p>
                     <CalloutPro tema="warn" titulo="Entrenar una GAN puede ser difícil" subtitulo="La pérdida no dice si las muestras mejoran" icon="fa-triangle-exclamation">
                         El entrenamiento simultáneo de las dos redes puede no converger <Cita k="goodfellow2016deep" p="§20.10.4, p. 697" />.
@@ -4729,7 +4781,7 @@ print(paso(torch.randn(64, 784)))   # (loss_D, loss_G) de un minilote`} />
                     <h4>Dos variantes</h4>
                     <p>
                         <strong>DCGAN.</strong> Radford et al. propusieron una familia de GAN convolucionales con unas pautas de
-                        arquitectura: convoluciones con paso en lugar de <em>pooling</em> (de paso fraccionario en el generador), normalización
+                        arquitectura: convoluciones con paso (el <em>stride</em> del Capítulo 2.1) en lugar de <em>pooling</em> (de paso fraccionario en el generador), normalización
                         por lotes en las dos redes, sin capas densas ocultas en las arquitecturas más profundas, ReLU en el generador
                         (con tanh a la salida) y Leaky ReLU en el
                         discriminador <Cita k="radford2016unsupervised" p="§3" />. Las presentan como estables de entrenar en la
@@ -4904,12 +4956,15 @@ print(paso(torch.randn(64, 784)))   # (loss_D, loss_G) de un minilote`} />
                     {/* ============== 6. Transformers ============== */}
                     <h3>6. Transformers: autoatención y generación <em>token</em> a <em>token</em></h3>
                     <p>
-                        El Capítulo 2.2 terminó con la atención de Bahdanau, que relaciona dos secuencias y se apoya en redes
-                        recurrentes. El <strong>Transformer</strong> prescinde de la recurrencia: es una arquitectura basada
+                        El Capítulo 2.2 dejó planteada la autoatención (§8): la atención de Bahdanau relaciona dos secuencias y se apoya en
+                        redes recurrentes. El <strong>Transformer</strong> prescinde de la recurrencia: es una arquitectura basada
                         únicamente en mecanismos de atención <Cita k="vaswani2017attention" p="resumen" />. Usa
                         la <strong>autoatención</strong> (<em>self-attention</em>), un mecanismo que relaciona entre sí las posiciones
                         de una misma secuencia para calcular una representación de ella <Cita k="vaswani2017attention" p="§2" />. Como ya
-                        no hay un estado que pase de un paso al siguiente, todas las posiciones se pueden calcular a la vez.
+                        no hay un estado que pase de un paso al siguiente, todas las posiciones se pueden calcular a la vez. El precio es
+                        que la complejidad de cómputo de la autoatención crece con el cuadrado de la longitud de la secuencia, lo que la
+                        vuelve prohibitivamente lenta en secuencias muy largas <Cita k="zhang2023dive" p="§11.6" />. De ahí el interés
+                        de las alternativas de costo lineal del Capítulo 2.2 §8.
                     </p>
                     <Box type="tip" label="Analogía local — la palabra «vaina»">
                         «Vaina» es un comodín: por sí sola no dice casi nada. En «Pásame esa vaina de la mesa» es un objeto; en
@@ -4930,6 +4985,12 @@ print(paso(torch.randn(64, 784)))   # (loss_D, loss_G) de un minilote`} />
                         <li><strong>Softmax</strong>: convierte cada fila de puntuaciones en pesos positivos que suman 1.</li>
                         <li><strong>Mezcla</strong> (por {String.raw`\(V\)`}): la salida de cada posición es un promedio ponderado de los valores. La Figura 2.3.9 muestra la matriz de pesos de un ejemplo.</li>
                     </ul>
+                    <p>
+                        La atención de Bahdanau del Capítulo 2.2 §7 cabe en este esquema: el estado del decodificador en el paso
+                        anterior hace de consulta, y los estados del codificador hacen a la vez de claves y de
+                        valores <Cita k="zhang2023dive" p="§11.4" />. Cambia la manera de puntuar: allí, una red pequeña (atención
+                        aditiva); aquí, un producto punto escalado. El contexto {String.raw`\(c_t\)`} de aquel capítulo es la salida de una fila.
+                    </p>
 
                     <SelfAttentionSVG />
 
@@ -4976,6 +5037,7 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         hecha de senos y cosenos de distintas frecuencias <Cita k="vaswani2017attention" p="§3.5" />. Otra opción
                         es codificar la posición relativa entre parejas de palabras <Cita k="shaw2018self" p="resumen" />; RoPE
                         codifica la posición absoluta con una rotación e incorpora a la vez la dependencia de la posición relativa <Cita k="su2024roformer" p="resumen" />.
+                        El ViT del Capítulo 2.1 §4 usa otra opción: vectores de posición aprendidos, uno por parche.
                     </p>
                     <p>
                         La <strong>atención de varias cabezas</strong> (<em>multi-head attention</em>) proyecta las consultas, las
@@ -4985,7 +5047,7 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         relación reconocible no está garantizado.
                     </p>
 
-                    <h4>Generar: el decodificador y la máscara causal</h4>
+                    <h4>Generar: la máscara causal</h4>
                     <p>
                         Un modelo de lenguaje como GPT-2 o GPT-3 es un Transformer que genera de
                         forma <strong>autorregresiva</strong>: produce un <em>token</em>, lo añade a la entrada y predice el
@@ -4994,7 +5056,8 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         secuencia con la regla de la cadena:
                     </p>
                     <Eq>{String.raw`$$ p(x_1, x_2, \ldots, x_T) = \prod_{t=1}^{T} p_\theta\big(x_t \mid x_1, \ldots, x_{t-1}\big) $$`}</Eq>
-                    <p>
+                                        <p>
+                        Es la factorización del decodificador del Capítulo 2.2 §6, sin el vector de contexto {String.raw`\(c\)`}.
                         Cada factor es la probabilidad del <em>token</em> siguiente, dados los anteriores. Para que el modelo
                         cumpla esa condición hace falta la <strong>máscara causal</strong>: impide que una posición atienda a las
                         posteriores. Junto con el desplazamiento de las salidas en una posición, eso asegura que la predicción de la
@@ -5020,7 +5083,7 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         escalado sobre las tres frases de la «vaina», con un modelo de juguete cuyos vectores se eligieron a mano.
                         Al seleccionar un <em>token</em> se ven sus puntuaciones, sus pesos y la mezcla de valores; un control
                         permite activar la máscara causal, y el panel final muestra cómo una{' '}
-                        <strong>temperatura</strong> —un número por el que se dividen las puntuaciones antes de la softmax— cambia
+                        <strong>temperatura</strong> —un número por el que se dividen las puntuaciones antes de la softmax, la misma que «suaviza» las probabilidades en la destilación del Capítulo 2.1 §7— cambia
                         la distribución del siguiente <em>token</em>.
                     </p>
                     <AntesDeInteractuar>en «Pásame esa vaina de la mesa», ¿qué porcentaje de su atención se espera que «vaina» dedique a «mesa», la última palabra? Y en el panel de generación, al bajar la temperatura de 1 a 0,3, ¿qué se espera que ocurra con la probabilidad de la palabra más probable? Conviene anotar las dos respuestas.</AntesDeInteractuar>
@@ -5111,13 +5174,14 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         </p>
                     </Box>
 
-                    <Box type="tip" label="Síntesis del Capítulo 2.3">
+                    <Box type="tip" label="Puntos clave del Capítulo 2.3">
                         Un autocodificador comprime y reconstruye; no genera. El VAE fija una distribución sobre el espacio latente
                         y aprende a reconstruir desde ella, de modo que se puede muestrear (el ajiaco). La GAN enfrenta un generador
                         con un discriminador (el verseador y el jurado). La difusión aprende a quitar ruido paso a paso (el río). El
                         Transformer autorregresivo genera <em>token</em> a <em>token</em>, guiado por la atención (la «vaina»). Los
                         cuatro producen datos nuevos a partir de lo aprendido; difieren en qué optimizan, en cuánto cuesta generar
-                        y en qué puede salir mal.
+                        y en qué puede salir mal. La Evaluación final integra los tres capítulos, y el Módulo 3 lleva estos modelos a
+                        la práctica: marcos de trabajo, GPU y despliegue.
                     </Box>
 
                     {/* ============== Cierre: cuestionario ============== */}
@@ -5223,13 +5287,13 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                             justificacion: 'La red recibe el dato con ruido y el número de paso, y se entrena con error cuadrático para predecir el ruido. Es una regresión, sin juego entre dos redes.'
                         },
                         {
-                            pregunta: 'Una palabra tiene, frente a dos palabras, las puntuaciones ya escaladas (ln 3; 0), y los valores de esas dos palabras son 4 y 0. ¿Cuál es la salida de la atención?',
+                            pregunta: 'Una palabra tiene, frente a dos palabras, las puntuaciones ya escaladas (ln 4; 0), y los valores de esas dos palabras son 5 y 0. ¿Cuál es la salida de la atención?',
                             opciones: [
-                                { texto: '3', correcta: true },
-                                { texto: '4', correcta: false, nota: 'la softmax reparte el peso; no se queda con el valor de mayor puntuación.' },
-                                { texto: '2', correcta: false, nota: 'ese es el promedio simple: los pesos no son iguales.' },
+                                { texto: '4', correcta: true },
+                                { texto: '5', correcta: false, nota: 'la softmax reparte el peso; no se queda con el valor de mayor puntuación.' },
+                                { texto: '2,5', correcta: false, nota: 'ese es el promedio simple: los pesos no son iguales.' },
                             ],
-                            justificacion: 'Las exponenciales son 3 y 1; los pesos, 3/4 y 1/4. La salida es 3/4 · 4 + 1/4 · 0 = 3: un promedio ponderado de los valores.'
+                            justificacion: 'Las exponenciales son 4 y 1; los pesos, 4/5 y 1/5. La salida es 4/5 · 5 + 1/5 · 0 = 4: un promedio ponderado de los valores.'
                         },
                         {
                             pregunta: 'Durante el entrenamiento, un Transformer generativo recibe la frase completa y predice todas sus posiciones a la vez. ¿Qué pasaría sin la máscara causal?',
@@ -5273,7 +5337,7 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         <tbody>
                             <tr><td>1. Convolución (campo receptivo local)</td><td>(A) Una planta de tratamiento que limpia por etapas un río que se fue enturbiando tramo a tramo.</td></tr>
                             <tr><td>2. Cuello de botella del autocodificador</td><td>(B) Una cinta transportadora que recorre toda la cadena: en cada estación se le quita o se le añade carga.</td></tr>
-                            <tr><td>3. Estado de la celda (LSTM)</td><td>(C) La palabra «vaina»: su sentido lo decide la frase que la rodea.</td></tr>
+                            <tr><td>3. Estado de celda (LSTM)</td><td>(C) La palabra «vaina»: su sentido lo decide la frase que la rodea.</td></tr>
                             <tr><td>4. Mecanismo de atención</td><td>(D) El teléfono roto: el aviso que el último de la fila quiere enviar al primero pasa por todos los relevos y llega casi apagado.</td></tr>
                             <tr><td>5. Juego adversario de la GAN</td><td>(E) Cada cámara trampa vigila solo su propio claro y todas aplican el mismo criterio de detección.</td></tr>
                             <tr><td>6. Espacio latente del VAE</td><td>(F) Un examen con apuntes abiertos: se vuelve al texto y se resalta lo pertinente para cada pregunta.</td></tr>
@@ -5296,7 +5360,7 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         <tbody>
                             <tr><td>1. <strong>ResNet</strong></td><td>(J) Tiene un solo estado y dos compuertas: la de reinicio y la de actualización.</td></tr>
                             <tr><td>2. <strong>Vision Transformer (ViT)</strong></td><td>(K) Aprende a revertir un proceso de adición gradual de ruido prediciéndolo paso a paso.</td></tr>
-                            <tr><td>3. <strong>GRU</strong></td><td>(L) Conexiones de salto (<em>skip connections</em>) que permiten entrenar redes muy profundas sin degradación.</td></tr>
+                            <tr><td>3. <strong>GRU</strong></td><td>(L) Conexiones de atajo (<em>skip connections</em>) que permiten entrenar redes muy profundas sin degradación.</td></tr>
                             <tr><td>4. <strong>Modelo de difusión</strong></td><td>(M) Convoluciones separables en profundidad para ejecutarse eficientemente en dispositivos de borde.</td></tr>
                             <tr><td>5. <strong>MobileNet</strong></td><td>(N) Trocea la imagen en parches y aplica autoatención global desde la primera capa.</td></tr>
                         </tbody>
@@ -5326,11 +5390,11 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         justificacion: <>La convolución se sustenta en conectividad local y compartición de pesos: un mismo detector reutilizado en toda la imagen aprovecha que una característica útil en una zona suele serlo en otra. El aplanamiento es lo que hace el MLP, y el <em>dropout</em> regulariza, pero no reduce el número de parámetros.</>
                     },
                     {
-                        pregunta: <>Función principal de una capa de <em>max pooling</em> de 2×2:</>,
+                        pregunta: <>Función principal de una capa de <em>max pooling</em> de 2 × 2:</>,
                         opciones: [
                             { texto: 'Aumentar el número de canales del mapa de características para detectar más patrones.', correcta: false },
                             { texto: 'Introducir la no linealidad que falta en la convolución, como lo haría una ReLU.', correcta: false },
-                            { texto: 'Aprender un filtro de 2×2 cuyos pesos resumen cada ventana del mapa en un único valor.', correcta: false },
+                            { texto: 'Aprender un filtro de 2 × 2 cuyos pesos resumen cada ventana del mapa en un único valor.', correcta: false },
                             { texto: 'Reducir la dimensión espacial y tolerar pequeñas traslaciones, sin pesos que aprender.', correcta: true },
                         ],
                         justificacion: <>El <em>max pooling</em> conserva la activación más fuerte de cada ventana y descarta su ubicación exacta: reduce el tamaño y otorga una invarianza local aproximada, sin pesos que entrenar. Los canales los fija el número de filtros, y la no linealidad, la ReLU.</>
@@ -5343,7 +5407,7 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                             { texto: 'No cambian, porque la proyección lineal de los parches restaura el orden original de la imagen.', correcta: false },
                             { texto: 'El entrenamiento diverge, porque la softmax exige que sus entradas lleguen ordenadas.', correcta: false },
                         ],
-                        justificacion: 'Sin codificación posicional, la autoatención trata los parches como un conjunto: reordenarlos solo reordena sus salidas (a esa propiedad se le llama equivarianza a permutaciones). Por eso el ViT suma una codificación posicional a cada parche, como numerar las baldosas de la foto de fototrampa (Capítulos 2.1 y 2.3).'
+                        justificacion: 'Sin codificación posicional, la autoatención trata los parches como un conjunto: reordenarlos solo reordena sus salidas (a esa propiedad se le llama equivarianza a permutaciones). Por eso el ViT suma una codificación posicional a cada parche, como numerar las baldosas de la foto de fototrampa (Capítulo 2.1 §4; la codificación posicional del Transformer, en el 2.3 §6).'
                     },
                     {
                         pregunta: 'Una GAN cuyo discriminador gana muy pronto y una RNN simple con secuencias largas comparten un síntoma. ¿Cuál?',
@@ -5366,15 +5430,15 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         justificacion: 'Por el camino directo del estado de celda, la derivada de un paso es fₜ: no aparecen la matriz recurrente ni la derivada de la tangente hiperbólica. El alivio depende de que la red mantenga fₜ cerca de 1. Las compuertas usan sigmoides, no ReLU; el estado oculto no se elimina, es lo que la celda entrega; y la LSTM sigue siendo secuencial.'
                     },
                     {
-                        pregunta: '¿Cuáles de estas afirmaciones sobre la LSTM y la GRU tienen respaldo en lo visto en el capítulo? (dos opciones correctas)',
+                        pregunta: '¿Cuáles de estas afirmaciones sobre la LSTM y la GRU tienen respaldo en lo visto en el Capítulo 2.2? (dos opciones correctas)',
                         multiple: true,
                         opciones: [
                             { texto: 'Con los mismos tamaños, la GRU tiene tres cuartas partes de los parámetros de la LSTM.', correcta: true },
                             { texto: 'La GRU rinde mejor que la LSTM en todas las tareas en que se las ha comparado.', correcta: false },
-                            { texto: 'Con precisión finita, la LSTM puede llevar una cuenta sin límite y la GRU no.', correcta: true },
+                            { texto: 'Con precisión finita y un cómputo acotado por la longitud de la entrada, la LSTM puede llevar una cuenta sin límite y la GRU no.', correcta: true },
                             { texto: 'La LSTM conserva el gradiente intacto, valga lo que valga su compuerta de olvido.', correcta: false },
                         ],
-                        justificacion: <>La GRU tiene tres bloques de pesos y la LSTM, cuatro. Con precisión finita, la LSTM puede contar sin límite y la GRU no <Cita k="weiss2018practical" p="§1" />. En rendimiento no hay un ganador: Chung et al. no pudieron concluir cuál de las dos es mejor <Cita k="chung2014empirical" p="§6" />. Y por el camino del estado de celda el gradiente se multiplica por la compuerta de olvido: si esta vale poco, se desvanece.</>
+                        justificacion: <>La GRU tiene tres bloques de pesos y la LSTM, cuatro. Con precisión finita y un cómputo acotado por la longitud de la entrada, la LSTM puede contar sin límite y la GRU no <Cita k="weiss2018practical" p="§1" />. En rendimiento no hay un ganador: Chung et al. no pudieron concluir cuál de las dos es mejor <Cita k="chung2014empirical" p="§6" />. Y por el camino del estado de celda el gradiente se multiplica por la compuerta de olvido: si esta vale poco, se desvanece.</>
                     },
                     {
                         pregunta: '¿Qué cambia al pasar de la atención de Bahdanau a la autoatención del Transformer?',
@@ -5391,20 +5455,20 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         opciones: [
                             { texto: 'El VAE añade un discriminador que juzga si cada reconstrucción parece un dato real o una copia.', correcta: false },
                             { texto: 'El VAE usa un cuello de botella mucho más estrecho que el del AE, y eso basta para generar.', correcta: false },
-                            { texto: 'El VAE codifica cada entrada como una distribución (μ, σ²), no como un punto, y muestrea de ella.', correcta: true },
+                            { texto: 'El VAE codifica cada entrada como una distribución 𝒩(μ, σ²), no como un punto, y muestrea de ella.', correcta: true },
                             { texto: 'El VAE minimiza solo el error de reconstrucción, igual que el AE, pero con más capas ocultas.', correcta: false },
                         ],
                         justificacion: 'El autocodificador codifica cada dato como un punto; el VAE, como una distribución que el término KL acerca a 𝒩(0, I). Por eso se puede tomar una muestra de esa normal y decodificarla, que es lo que permite generar. El discriminador es de la GAN, y estrechar el cuello de botella no basta para generar.'
                     },
                     {
-                        pregunta: 'Un AE entrenado solo con transacciones normales alerta de un posible fraude cuando…',
+                        pregunta: 'Un AE entrenado solo con transacciones normales marca una transacción como posible fraude cuando…',
                         opciones: [
                             { texto: '…el error de reconstrucción supera un umbral calibrado con datos de validación.', correcta: true },
                             { texto: '…el código latente z de la transacción queda exactamente en el origen del espacio latente.', correcta: false },
                             { texto: '…el discriminador asigna una probabilidad baja de que la transacción sea real.', correcta: false },
                             { texto: '…la divergencia KL respecto a 𝒩(0, I) se vuelve negativa para esa transacción.', correcta: false },
                         ],
-                        justificacion: 'El AE aprende a reconstruir lo normal; una transacción anómala se reconstruye mal y su error supera el umbral, que se fija con datos de validación. Un AE no tiene discriminador, y la divergencia KL nunca es negativa.'
+                        justificacion: 'El AE aprende a reconstruir lo normal; se espera que una transacción anómala se reconstruya peor, y se marca cuando su error supera el umbral, que se fija con datos de validación. No está garantizado: un autocodificador con mucha capacidad puede reconstruir bien lo que no ha visto. Un AE no tiene discriminador, y la divergencia KL nunca es negativa.'
                     },
                     {
                         pregunta: 'Se quiere tomar la foto de una hoja, ubicarla en un espacio latente y generar, con una sola pasada de red, variantes cercanas a ella. ¿Qué modelo lo permite de forma directa?',
@@ -5427,7 +5491,7 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                         justificacion: 'La atención funciona como una búsqueda: la consulta de cada palabra se confronta con las claves de todas y, según la afinidad (softmax), transfiere sus valores para construir el significado contextual. En un Transformer, Q, K y V salen de tres proyecciones aprendidas distintas (en la herramienta de la «vaina», las claves y los valores coinciden para simplificar), y la posición la aporta la codificación posicional.'
                     },
                     {
-                        pregunta: 'La cuantización de 32 a 8 bits en el cómputo de borde busca, sobre todo…',
+                        pregunta: 'La cuantización de 32 a 8 bits en el cómputo en el borde busca, sobre todo…',
                         opciones: [
                             { texto: 'reducir a la cuarta parte el tamaño del modelo, a costa de algo de exactitud.', correcta: true },
                             { texto: 'aumentar la precisión numérica de los pesos para generalizar mejor en campo.', correcta: false },
@@ -5455,7 +5519,7 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
                 <Box type="tip" label="Cierre del Módulo 2">
                     Quien resuelve con solvencia esta evaluación domina los tres paradigmas del módulo: la <strong>visión</strong>{' '}
                     (CNN y ViT), las <strong>secuencias</strong> (RNN, LSTM, GRU y atención) y la <strong>generación</strong>{' '}
-                    (AE, VAE, GAN, difusión y Transformers). El siguiente paso es el <strong>Módulo 3: Implementación</strong>{' '}
+                    (VAE, GAN, difusión y Transformers, con el autocodificador como antecedente). El siguiente paso es el <strong>Módulo 3: Implementación</strong>{' '}
                     (marcos de trabajo o <em>frameworks</em>, HPC con GPU y despliegue de flujos de trabajo o <em>pipelines</em>). Los temas dudosos conviene repasarlos en los
                     capítulos correspondientes antes de avanzar.
                 </Box>
@@ -5471,41 +5535,41 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
         const GLOSARIO_M2 = [
             ['Convolución', 'Operación que desliza un filtro (kernel) sobre la imagen para detectar patrones locales (bordes, texturas) y producir un mapa de características.'],
             ['Filtro (kernel)', 'Pequeña matriz de pesos aprendibles que se desliza sobre la entrada; la red ajusta sus valores para detectar características visuales específicas.'],
-            ['Paso (*stride*)', 'Número de celdas que el filtro avanza en cada desplazamiento. Un paso mayor que 1 reduce el alto y el ancho de la salida.'],
-            ['*Padding* (relleno)', 'Píxeles (usualmente ceros) añadidos alrededor de la entrada para conservar las dimensiones tras la convolución y no perder información del borde.'],
-            ['*Pooling* (agrupación)', 'Submuestreo que reduce el tamaño espacial. El *max pooling* toma el máximo de cada región y aporta, sin parámetros, una invarianza aproximada a pequeñas traslaciones.'],
+            ['Paso (*stride*)', 'Número de celdas que el filtro avanza en cada desplazamiento. Un paso mayor que 1 reduce el alto y el ancho de la salida. No es el paso t de una secuencia (Capítulo 2.2) ni un paso de difusión (Capítulo 2.3).'],
+            ['Relleno (*padding*)', 'Píxeles (de ordinario ceros) añadidos alrededor de la entrada para no perder el borde. Con filtro de lado impar, paso 1 y p = ⌊k/2⌋, la salida conserva el alto y el ancho; en los demás casos solo reduce cuánto se encoge.'],
+            ['*Pooling*', 'Submuestreo que reduce el tamaño espacial. El *max pooling* toma el máximo de cada región y aporta, sin parámetros, una invarianza aproximada a pequeñas traslaciones.'],
             ['Mapa de características', 'Salida de una convolución; indica dónde y con qué intensidad aparece una característica detectada por el filtro en la entrada.'],
             ['Invarianza a la traslación', 'Capacidad de reconocer un objeto sin importar su posición en la imagen. Los pesos compartidos hacen la detección equivariante (el mapa se desplaza con el objeto) y el *pooling* la vuelve aproximadamente invariante a desplazamientos pequeños.'],
             ['Campo receptivo', 'Región de la entrada que influye en una neurona. Local en las CNN (crece con la profundidad) y global desde la primera capa en los ViT.'],
-            ['ResNet', 'Red residual con conexiones de atajo (*skip connections*) que permiten entrenar redes muy profundas sin degradación; una de las redes troncales (*backbones*) de referencia.'],
-            ['Vision Transformer (ViT)', 'Arquitectura que trocea la imagen en parches, los proyecta a *embeddings* y aplica autoatención global; necesita datos masivos o preentrenamiento por su débil sesgo inductivo.'],
-            ['Sesgo inductivo', 'Supuestos incorporados de fábrica en una arquitectura (localidad y equivarianza en la CNN); el ViT casi carece de él y debe aprenderlo de los datos.'],
-            ['Aprendizaje por transferencia (*transfer learning*)', 'Reutilizar el conocimiento de un modelo preentrenado en un conjunto de datos masivo (ImageNet) para una tarea nueva con menos datos.'],
-            ['Ajuste fino (*fine-tuning*)', 'Estrategia de aprendizaje por transferencia que descongela y reentrena algunas capas finales con una tasa de aprendizaje baja para adaptarlas a la nueva tarea.'],
+            ['ResNet', 'Red residual con conexiones de atajo (*skip connections*): cada bloque aprende un residuo F(x) y entrega F(x) + x, lo que ataca la degradación de las redes muy profundas.'],
+            ['Vision Transformer (ViT)', 'Arquitectura que trocea la imagen en parches, los proyecta a vectores y aplica autoatención global; tiene menos sesgo inductivo que una CNN y, por eso, necesita más datos o preentrenamiento.'],
+            ['Sesgo inductivo', 'Supuestos incorporados de fábrica en una arquitectura (localidad y equivarianza en la CNN); el ViT tiene mucho menos y debe aprender más de los datos.'],
+            ['Transferencia de aprendizaje (*transfer learning*)', 'Reutilizar lo aprendido por un modelo preentrenado en un conjunto de datos grande (ImageNet) para una tarea nueva con menos datos.'],
+            ['Ajuste fino (*fine-tuning*)', 'Estrategia de transferencia de aprendizaje: se añade una capa de salida nueva, que se entrena desde cero, y los demás parámetros se ajustan a partir de sus valores preentrenados, con una tasa de aprendizaje menor.'],
             ['Cuantización', 'Reducir la precisión de los pesos (p. ej., de FP32 a INT8) para obtener un modelo unas 4 veces más pequeño y, en hardware con aritmética entera, más rápido, con cierta pérdida de exactitud.'],
-            ['Computación en el borde (*edge computing*)', 'Procesar los datos localmente en el dispositivo (dron, cámara trampa) en lugar de enviarlos a la nube; clave en zonas de baja conectividad.'],
+            ['Cómputo en el borde (*edge computing*)', 'Desplegar el modelo en el propio dispositivo (dron, cámara trampa), sin depender de la nube; exige modelos más pequeños.'],
             ['RNN', 'Red neuronal recurrente: procesa datos secuenciales manteniendo un estado oculto (memoria) que evoluciona en cada paso de tiempo.'],
             ['BPTT (*backpropagation through time*)', 'Retropropagación a través del tiempo: la retropropagación aplicada a la red desenrollada; el gradiente de cada matriz reúne la contribución de todos los pasos.'],
-            ['Desvanecimiento del gradiente', 'Reducción exponencial del gradiente al retroceder muchos pasos, por multiplicar muchos jacobianos; hace muy lento aprender dependencias largas con una RNN simple.'],
+            ['Desvanecimiento del gradiente', 'Reducción exponencial del gradiente al retroceder muchas capas o muchos pasos, cuando el producto de jacobianos se encoge; hace muy lento aprender dependencias largas con una RNN simple.'],
             ['Estado oculto', 'Vector que resume, con pérdida, la secuencia vista hasta el paso actual; se calcula con la entrada del paso y el estado anterior.'],
             ['LSTM', 'Memoria larga de corto plazo (*long short-term memory*): celda con tres compuertas y un estado de celda que se actualiza por suma, lo que alivia el desvanecimiento del gradiente.'],
-            ['Estado de la celda', 'Memoria interna de la LSTM, la «cinta transportadora» de la analogía: se actualiza por suma, y por ese camino el gradiente solo se multiplica por la compuerta de olvido.'],
+            ['Estado de celda', 'Memoria interna de la LSTM, la «cinta transportadora» de la analogía: se actualiza por suma, y por ese camino el gradiente solo se multiplica por la compuerta de olvido.'],
             ['Compuerta (*gate*)', 'Capa sigmoide de una LSTM o una GRU que regula cuánta información pasa: sus valores están entre 0 y 1, sin llegar a ninguno de los dos.'],
             ['GRU', 'Unidad recurrente con compuertas (*gated recurrent unit*): un estado y dos compuertas, con tres cuartas partes de los parámetros de una LSTM del mismo tamaño; la evidencia no da un ganador entre las dos.'],
             ['Codificador-decodificador (seq2seq)', 'Esquema de dos redes recurrentes: el codificador resume la entrada en un vector de contexto de tamaño fijo y el decodificador genera la salida *token* por *token*.'],
-            ['Vector de contexto', 'Resumen de tamaño fijo que produce el codificador; puede quedarse corto para una secuencia larga, lo que motivó el mecanismo de atención.'],
+            ['Vector de contexto', 'Resumen de la entrada que recibe el decodificador. En el codificador-decodificador básico es un solo vector de tamaño fijo, que puede quedarse corto para una secuencia larga; con atención se recalcula en cada paso como suma ponderada de los estados del codificador.'],
             ['Atención', 'Mecanismo que, en cada paso, pondera todas las posiciones de la entrada con pesos que suman 1 y entrega su promedio ponderado.'],
             ['Autoatención', 'Atención que relaciona entre sí las posiciones de una misma secuencia; es la pieza central del Transformer.'],
             ['Consulta, clave y valor (Q, K, V)', 'Los tres papeles de la atención (*query*, *key*, *value*): la consulta se compara con las claves, y con los pesos que resultan se promedian los valores.'],
             ['Transformer', 'Arquitectura basada únicamente en mecanismos de atención, sin recurrencia; en el entrenamiento procesa todas las posiciones a la vez, y la generación autorregresiva es *token* a *token*.'],
-            ['Codificación posicional (*positional encoding*)', 'Señal fija (senos y cosenos) o aprendida (ViT, GPT) que se suma a cada *embedding* para indicar su posición, ya que la atención por sí sola es ciega al orden.'],
-            ['*Embedding*', 'Representación de un concepto (palabra, parche, usuario) como vector continuo donde la distancia geométrica refleja la similitud semántica.'],
+            ['Codificación posicional (*positional encoding*)', 'Información de posición que se añade a la entrada de la atención, ciega al orden por sí sola: senos y cosenos fijos (Transformer original), vectores aprendidos (ViT) o una rotación (RoPE).'],
+            ['*Embedding* (incrustación)', 'Vector aprendido que representa una unidad de entrada (un *token* de texto, un parche de imagen) a la entrada de la red.'],
             ['Autocodificador (*autoencoder*, AE)', 'Red que se entrena para copiar su entrada en su salida a través de un código; no genera datos nuevos por sí sola.'],
-            ['Cuello de botella', 'Capa central de un autocodificador, con menos dimensiones que la entrada; al no poder copiarlo todo, la red tiene que captar los rasgos más salientes de los datos.'],
+            ['Cuello de botella', 'Capa estrecha entre un codificador y un decodificador. En un autocodificador es deliberada: al no poder copiarlo todo, la red tiene que captar los rasgos más salientes de los datos. En el codificador-decodificador recurrente (Capítulo 2.2) es el vector de contexto de tamaño fijo, que limita lo que se puede transmitir.'],
             ['Espacio latente', 'Espacio de las variables latentes z, por lo común de menos dimensiones que los datos; una red generadora convierte sus puntos en datos.'],
             ['Variedad (*manifold*)', 'Región de baja dimensión dentro de un espacio mayor. La hipótesis de la variedad supone que los datos reales se concentran cerca de una; es una hipótesis, no un teorema.'],
-            ['VAE', 'Autocodificador variacional (*variational autoencoder*): el codificador entrega una distribución (media μ y desviación σ) en lugar de un punto, y el entrenamiento la acerca a la normal estándar, de la que después se muestrea para generar.'],
-            ['GAN', 'Red generativa antagónica (*generative adversarial network*): un generador y un discriminador se entrenan uno contra otro en un juego minimax.'],
+            ['VAE', 'Autocodificador variacional (*variational autoencoder*): el codificador entrega una distribución (media μ y desviación estándar σ, en la práctica como logaritmo) en lugar de un punto, y el entrenamiento la acerca a la normal estándar, de la que después se muestrea para generar.'],
+            ['GAN', 'Red generativa antagónica o adversaria (*generative adversarial network*): un generador y un discriminador se entrenan uno contra otro en un juego minimax.'],
             ['Generador / discriminador', 'Las dos redes de una GAN: el generador crea muestras sintéticas y el discriminador intenta distinguirlas de las reales.'],
             ['Colapso de modos (*mode collapse*)', 'Fallo de las GAN: el generador produce unas pocas muestras que engañan al discriminador y deja de cubrir el resto de la distribución.'],
             ['Modelos de difusión', 'Modelos generativos que añaden ruido a los datos por pasos y aprenden a revertir ese proceso; para generar parten de ruido puro.'],
@@ -5517,14 +5581,21 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
             ['Equilibrio de la GAN', 'Situación teórica en la que las muestras del generador son indistinguibles de los datos y el discriminador responde 1/2 en todas partes.'],
             ['Pérdida no saturante', 'Pérdida del generador que maximiza log D(G(z)); tiene el mismo punto fijo que la original y da gradientes fuertes cuando el discriminador rechaza con confianza.'],
             ['DCGAN', 'GAN convolucional con unas pautas de arquitectura (convoluciones con paso, normalización por lotes, sin capas densas ocultas) que sus autores presentan como estables de entrenar en la mayoría de los casos.'],
-            ['WGAN (distancia de Wasserstein)', 'GAN que aproxima la distancia de Wasserstein y da gradientes útiles aunque las distribuciones apenas se solapen; la WGAN-GP sustituye el recorte de pesos por una penalización del gradiente.'],
+            ['WGAN (distancia de Wasserstein)', 'GAN que usa la distancia de Wasserstein-1; en el ejemplo de sus autores permite aprender por descenso de gradiente donde otras distancias no. La WGAN-GP sustituye el recorte de pesos por una penalización del gradiente.'],
             ['Calendario de ruido (βₜ)', 'Secuencia de varianzas que fija cuánto ruido se inyecta en cada paso del proceso directo de un modelo de difusión.'],
             ['Máscara causal', 'Impide que una posición atienda a las posteriores; hace falta sobre todo en el entrenamiento, cuando el modelo recibe la frase completa.'],
             ['Generación autorregresiva', 'Producir una secuencia un *token* a la vez, condicionando cada predicción en todo lo ya generado.'],
             ['*Token*', 'Unidad mínima en que se segmenta la entrada (palabra, subpalabra o carácter; en el ViT, un parche) antes de pasar por la red.'],
-            ['Atención multicabeza (*multi-head attention*)', 'Varias atenciones en paralelo, cada una con sus propias proyecciones; cada cabeza puede atender a partes distintas de la entrada.'],
+            ['Atención de varias cabezas (*multi-head attention*)', 'Varias atenciones en paralelo, cada una con sus propias proyecciones; cada cabeza puede atender a partes distintas de la entrada.'],
             ['Autocodificador de eliminación de ruido (DAE)', 'Autocodificador (*denoising autoencoder*) que recibe un dato corrompido y se entrena para predecir el dato original.'],
-            ['Convolución separable en profundidad', 'Factoriza la convolución en un filtrado por canal y una mezcla 1×1; reduce las operaciones y es la base de MobileNet.'],
+            ['Explosión del gradiente', 'Crecimiento del gradiente al retroceder muchos pasos, cuando el producto de jacobianos crece en lugar de encogerse; ocurre pocas veces, pero con mucho daño para la optimización.'],
+            ['Recorte de gradiente (*gradient clipping*)', 'Remedio contra la explosión del gradiente: se fija un umbral y, antes de actualizar los parámetros, se reescala el gradiente cuando su norma lo alcanza. No sirve contra el desvanecimiento.'],
+            ['Modelo generativo / discriminativo', 'El discriminativo predice una etiqueta o un valor a partir de una entrada; el generativo aprende de datos sin etiquetas cómo son y puede producir ejemplos nuevos parecidos.'],
+            ['Extracción de características', 'Estrategia de transferencia de aprendizaje: la red preentrenada se deja congelada y solo se entrena una capa de salida nueva.'],
+            ['Poda (*pruning*)', 'Compresión que elimina las conexiones de peso menor que un umbral en una red ya entrenada y reentrena las restantes.'],
+            ['Destilación del conocimiento', 'Transferir el conocimiento de un modelo grande a uno pequeño, que aprende de las probabilidades que el grande asigna a todas las clases.'],
+            ['Modelos de difusión latente', 'Modelos que aplican la difusión al espacio latente de un autocodificador preentrenado, y no a los píxeles, lo que reduce el costo.'],
+            ['Convolución separable en profundidad', 'Factoriza la convolución en un filtrado por canal y una mezcla 1 × 1; reduce las operaciones y es la base de MobileNet.'],
         ];
 
         const GlosarioSection = () => (
@@ -5533,8 +5604,8 @@ print(A.shape)        # torch.Size([4, 4])  -> quién atiende a quién
 
                 <Box type="info" label="Sobre este glosario">
                     Reúne, en orden alfabético, los términos clave del Módulo 2: visión (CNN y ViT), datos
-                    secuenciales (RNN, LSTM, GRU y atención) y modelos generativos (AE, VAE, GAN, difusión y
-                    Transformers). Cada definición es deliberadamente concisa; los detalles y
+                    secuenciales (RNN, LSTM, GRU y atención) y modelos generativos (VAE, GAN, difusión y
+                    Transformers) y su antecedente, el autocodificador. Cada definición es deliberadamente concisa; los detalles y
                     analogías completas residen en los capítulos respectivos.
                 </Box>
 

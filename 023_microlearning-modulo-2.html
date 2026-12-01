@@ -1194,8 +1194,8 @@
                             className={`text-xs font-bold px-4 py-1.5 rounded-full border-2 transition-all ${familia === 'diff' ? 'border-amber-600 text-amber-700 bg-amber-50' : 'border-gray-300 text-gray-600 hover:border-amber-600'}`}>Difusión</button>
                     </div>
                     <p className="text-center text-xs text-gray-500 mt-3 italic leading-relaxed">
-                        El VAE optimiza una reconstrucción regularizada; la GAN, un juego adversario inestable pero nítido;
-                        la difusión, un objetivo de regresión estable que hoy domina la generación de imágenes.
+                        El VAE optimiza el ELBO; la GAN, un juego que puede no converger;
+                        la difusión, una regresión que predice el ruido, con un muestreo de muchos pasos.
                     </p>
                 </div>
             );
@@ -1292,12 +1292,12 @@
                         </button>
                         <button onClick={() => setModo('finetune')}
                             className={`text-xs font-bold px-4 py-1.5 rounded-full border-2 transition-all ${modo === 'finetune' ? 'border-green-500 text-green-700 bg-green-50' : 'border-gray-300 text-gray-600 hover:border-green-500'}`}>
-                            <i className="fas fa-fire mr-1"></i>Ajuste fino (más datos)
+                            <i className="fas fa-fire mr-1"></i>Ajuste fino (si no alcanza)
                         </button>
                     </div>
                     <p className="text-center text-xs text-gray-500 mt-3 italic leading-relaxed">
-                        Las capas iniciales aprenden detectores universales (bordes, texturas) que se reutilizan tal cual.
-                        Con <strong>pocos datos</strong> conviene congelar la base; con <strong>más datos o un dominio distinto</strong> se descongelan las capas superiores.
+                        En la primera capa se aprenden características parecidas a filtros de Gabor y manchas de color, que no parecen específicas de un conjunto de datos.
+                        Con <strong>pocos datos</strong> conviene congelar la base; si la extracción de características no alcanza, o las imágenes difieren mucho de ImageNet, se ajustan los pesos preentrenados con una tasa de aprendizaje menor.
                     </p>
                 </div>
             );
@@ -1339,7 +1339,7 @@
         const capsules = [
             {
                 id: 1, num: '01', icon: 'fa-table-cells', badgeColor: 'primary',
-                title: 'Convolución vs. capa densa: por qué la CNN gana en imágenes',
+                title: 'Convolución vs. capa densa: por qué no basta un MLP para imágenes',
                 duracion: '~ 4 min',
                 video: {
                     titulo: 'But what is a convolution?',
@@ -1347,7 +1347,7 @@
                     url: 'https://www.youtube.com/watch?v=KuXjwB4LzSA',
                     descripcion: 'Explica la convolución como operación de deslizar y sumar (incluidos los kernels de imagen). Esta cápsula la conecta con la CNN y su ventaja frente a la capa densa.',
                 },
-                objetivo: 'Comprender por qué un perceptrón multicapa (MLP) fracasa con imágenes y cómo la convolución resuelve la explosión de parámetros mediante conectividad local y pesos compartidos.',
+                objetivo: 'Comprender por qué no basta un perceptrón multicapa (MLP) para imágenes y cómo la convolución resuelve la explosión de parámetros mediante conectividad local y pesos compartidos.',
                 analogia: {
                     tipo: 'tip',
                     titulo: 'Analogía: la red de cámaras trampa',
@@ -1368,15 +1368,15 @@
                             Una imagen digital es una matriz de píxeles. Una imagen modesta de 1.000×1.000 representa
                             1.000.000 de entradas. En una capa totalmente conectada (densa), cada una de las 1.000
                             neuronas de la primera capa oculta se conectaría a <strong>cada</strong> píxel, lo que da
-                            mil millones de pesos solo en la primera capa: un número astronómico que conduce casi
-                            inevitablemente al sobreajuste.
+                            mil millones de pesos solo en la primera capa, y sin noción de vecindad.
                         </p>
                         <p>
-                            Las CNN resuelven esto con tres ideas. La <strong>conectividad local</strong>: cada neurona
-                            solo observa un pequeño parche (por ejemplo, 3×3). Los <strong>pesos compartidos</strong>:
-                            el mismo filtro se aplica en toda la imagen, porque si un detector de bordes es útil en una
-                            zona, lo es en cualquier otra. Y el <strong>submuestreo</strong> (<em>pooling</em>), que aporta
-                            una invarianza aproximada a traslaciones pequeñas. El mismo filtro detecta al jaguar en cualquier zona de la foto, y el mapa de características se desplaza con él.
+                            La convolución aprovecha tres ideas. Las <strong>interacciones dispersas</strong> (conectividad
+                            local): cada neurona solo observa un pequeño parche (por ejemplo, 3×3). Los <strong>parámetros
+                            compartidos</strong>: el mismo filtro se aplica en toda la imagen, porque si un detector de bordes
+                            es útil en una zona, lo es en cualquier otra. Y la <strong>equivarianza</strong>: el mismo filtro
+                            detecta al jaguar en cualquier zona de la foto, y el mapa de características se desplaza con él.
+                            El <em>pooling</em> añade una invarianza aproximada a traslaciones pequeñas.
                         </p>
                         <p>
                             La operación de convolución desliza un filtro aprendible sobre la imagen y produce un mapa
@@ -1595,14 +1595,13 @@
                         <>
                             <p>
                                 Entrenar una red desde cero es como formar a un profesional desde la primaria. El
-                                <strong> aprendizaje por transferencia</strong> (<em>transfer learning</em>) aprovecha que las capas iniciales de una red entrenada
-                                en millones de imágenes (ImageNet) ya aprendieron a detectar <strong>bordes, colores y
-                                texturas universales</strong>: un borde en una foto de un perro es igual a un borde en una
-                                radiografía.
+                                <strong> aprendizaje por transferencia</strong> (<em>transfer learning</em>) aprovecha que la primera capa de una red entrenada
+                                con ImageNet ya aprendió características parecidas a <strong>filtros de Gabor y manchas de
+                                color</strong>, que no parecen específicas de un conjunto de datos o de una tarea.
                             </p>
                             <ul>
                                 <li><strong>Extracción de características:</strong> con pocos datos, se congela toda la base y solo se entrena un clasificador nuevo al final.</li>
-                                <li><strong>Ajuste fino:</strong> con más datos o un dominio muy distinto, se descongelan las capas superiores y se reentrenan con una tasa de aprendizaje muy baja.</li>
+                                <li><strong>Ajuste fino:</strong> si la extracción de características no alcanza, o las imágenes difieren mucho de ImageNet, se ajustan los pesos preentrenados con una tasa de aprendizaje menor.</li>
                             </ul>
                         </>
                     ),
@@ -1612,17 +1611,16 @@
                     <div>
                         <p>
                             En contextos con cómputo y datos limitados —clasificar fauna con unos pocos miles de imágenes
-                            de cámaras trampa, o detectar roya en hojas de café— entrenar una red profunda desde cero es
-                            inviable y provoca sobreajuste inmediato. La solución pragmática y estándar es reutilizar una
-                            red preentrenada (ResNet, EfficientNet, MobileNet).
+                            de cámaras trampa, o detectar roya en hojas de café— se parte de una red preentrenada (ResNet,
+                            EfficientNet, MobileNet) en lugar de entrenar una red profunda desde cero.
                         </p>
                         <p>
                             La decisión entre <strong>extracción de características</strong> y <strong>ajuste fino</strong>{' '}
                             depende de dos variables: el tamaño del conjunto de datos y su similitud con el conjunto original.
                             Con un conjunto pequeño y similar, se congelan los pesos base y se entrena solo el clasificador.
-                            Con un conjunto grande o muy diferente (imágenes médicas, satelitales), se descongelan las últimas
-                            capas convolucionales. La precaución clave: usar una tasa de aprendizaje <strong>baja</strong>{' '}
-                            en las capas descongeladas, para no destruir con gradientes grandes el conocimiento ya adquirido.
+                            Si la extracción de características no alcanza, o las imágenes difieren mucho de ImageNet (médicas,
+                            satelitales), se ajustan los pesos preentrenados. La precaución clave: usar una tasa de aprendizaje{' '}
+                            <strong>menor</strong> en esos pesos, para no deshacer en pocos pasos lo que aportó el preentrenamiento.
                         </p>
                     </div>
                 ),
@@ -1632,7 +1630,7 @@
                     opciones: [
                         { texto: 'Entrenar desde cero una CNN pequeña de 3 capas, más acorde con 100 fotos.', correcta: false, justificacion: 'Una red pequeña sobreajusta menos que una grande entrenada desde cero, pero desaprovecha los filtros ya aprendidos en ImageNet, que con tan pocos datos son la mayor ventaja disponible.' },
                         { texto: 'Descongelar todas las capas desde el inicio con una tasa de aprendizaje alta.', correcta: false, justificacion: 'Una tasa alta sobre toda la red destruiría con gradientes grandes los pesos preentrenados útiles. El ajuste fino agresivo solo se justifica con muchos datos, y siempre con una tasa de aprendizaje baja.' },
-                        { texto: 'Congelar la base preentrenada y entrenar solo un clasificador nuevo.', correcta: true, justificacion: 'Con un conjunto de datos pequeño y similar al original, la red actúa como extractor de características fijo: los pesos base (que ya detectan bordes y texturas universales) se congelan y solo se entrena la nueva capa de clasificación, lo que reduce el riesgo de sobreajuste.' },
+                        { texto: 'Congelar la base preentrenada y entrenar solo un clasificador nuevo.', correcta: true, justificacion: 'Con un conjunto de datos pequeño y similar al original, la red actúa como extractor de características fijo: los pesos base (cuya primera capa ya detecta rasgos parecidos a filtros de Gabor y manchas de color) se congelan y solo se entrena la nueva capa de clasificación, lo que reduce el riesgo de sobreajuste.' },
                         { texto: 'Entrenar la ResNet completa desde cero, con aumento de datos agresivo.', correcta: false, justificacion: 'Con 100 fotos, millones de parámetros entrenados desde cero sobreajustan aun con aumento de datos; además se desperdicia el conocimiento preentrenado.' },
                     ],
                 },
