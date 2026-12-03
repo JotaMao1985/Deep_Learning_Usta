@@ -618,16 +618,17 @@
                 icon: 'fa-layer-group',
                 tag: 'tema/frameworks',
                 badgeColor: 'primary',
-                duracion: '≈45 min lectura',
+                /* Resultados de aprendizaje: literales del recuadro de Cap31Section (03_…html) */
                 ra: [
-                    <>Justificar por qué un <em>framework</em> es indispensable: diferenciación automática (autograd), aceleración en GPU y abstracción de la complejidad, frente a programar el descenso del gradiente «a mano».</>,
-                    <>Contrastar TensorFlow/Keras (ecosistema de despliegue maduro, ejecución inmediata o <em>eager</em>) con PyTorch (grafos dinámicos, dominio en investigación) y comprender el papel de Keras 3 como API compatible con varios motores (multi-<em>backend</em>).</>,
-                    <>Seleccionar y justificar con criterios técnicos el <em>framework</em> adecuado según el caso de uso (producción y borde frente a investigación y prototipado rápido).</>,
-                    <>Reconocer la convergencia actual de los ecosistemas y el papel de ONNX como formato pasaporte interoperable entre <em>frameworks</em>.</>,
-                    'Distinguir API de alto nivel (Keras) de API de bajo nivel y mapear las equivalencias mínimas entre TensorFlow y PyTorch.',
+                    <>Explicar la diferencia entre construir un grafo para ejecutarlo después y ejecutar de inmediato, y qué hace <span className="inline-code">tf.function</span>.</>,
+                    'Operar con tensores de PyTorch y predecir su forma y el dispositivo en que quedan.',
+                    'Elegir entre las tres API de Keras para una arquitectura dada y justificar la elección.',
+                    <>Explicar qué registra Autograd y calcular a mano un gradiente que luego entrega <span className="inline-code">backward()</span>.</>,
+                    <>Escribir y ordenar el bucle de entrenamiento de PyTorch y compararlo con <span className="inline-code">fit()</span> de Keras.</>,
+                    'Elegir marco de trabajo y vía de despliegue para un caso, diciendo de qué condiciones depende la elección.',
                 ],
                 analogia: {
-                    titulo: <>Analogía local: la cocina (el <em>framework</em> como infraestructura)</>,
+                    titulo: 'Analogías locales: la cocina y el bus troncal',
                     contenido: (
                         <div>
                             <p>
@@ -637,14 +638,14 @@
                                 organizado— que calcula los gradientes, mueve los tensores a la GPU y abstrae la complejidad para que el
                                 ingeniero se concentre en el diseño del modelo.
                             </p>
-                            <Box type="tip" label="TensorFlow frente a PyTorch">
+                            <Box type="tip" label="El bus troncal y la bicicleta">
                                 <p>
-                                    Elegir entre <strong>TensorFlow</strong> y <strong>PyTorch</strong> es como decidir entre{' '}
-                                    <strong>TransMilenio</strong> y <strong>bicicleta</strong> en Bogotá. TransMilenio (TensorFlow) tiene rutas
-                                    establecidas y una infraestructura robusta de despliegue (TF Serving, LiteRT, TF.js); la bicicleta (PyTorch)
-                                    da libertad total de ruta, ideal para investigar, pero exige más esfuerzo del programador.{' '}
-                                    <strong>Keras 3</strong> permite escribir el código una vez y ejecutarlo sobre cualquiera de los dos motores
-                                    (o JAX).
+                                    Elegir entre Keras con <span className="inline-code">fit()</span> y el bucle de PyTorch se parece a decidir
+                                    entre un <strong>bus troncal</strong> y una <strong>bicicleta</strong>. El bus tiene estaciones y rutas ya
+                                    construidas, y lleva lejos con poco esfuerzo siempre que el destino esté en la ruta. La bicicleta va por donde
+                                    se quiera, y pedalea quien la monta. Ninguno es mejor: depende del destino.{' '}
+                                    <strong>Keras 3</strong> corre sobre varios motores (<em>backends</em>): JAX, TensorFlow y PyTorch; un modelo
+                                    guardado con uno se puede cargar con otro si sus componentes propios usan operaciones independientes del motor.
                                 </p>
                             </Box>
                         </div>
@@ -665,29 +666,27 @@
                         ],
                     },
                     {
-                        pregunta: 'Una entidad necesita desplegar un modelo en producción con un ecosistema maduro de servicio y de borde. ¿Qué elección es la más directa y por qué?',
+                        pregunta: 'Un proyecto nuevo necesita servir un modelo de PyTorch en un servidor. ¿Cuál de estas opciones conviene descartar, según el estado de las herramientas en noviembre de 2026?',
                         opciones: [
-                            { texto: 'TensorFlow/Keras, por su ecosistema de despliegue maduro (TF Serving, LiteRT, TF.js).', correcta: true,
-                              justificacion: 'TensorFlow ofrece una pila de despliegue consolidada (SavedModel, TF Serving, LiteRT, TF.js): para producción y borde es la vía más directa. PyTorch también despliega (ExecuTorch, ONNX), pero con más piezas.' },
-                            { texto: 'PyTorch, porque domina la investigación y eso garantiza el despliegue más sencillo en el borde.', correcta: false,
-                              justificacion: 'Dominar la investigación no implica tener la pila de despliegue más directa; en el borde, PyTorch depende de ExecuTorch u ONNX.' },
-                            { texto: 'JAX, porque compila con XLA y trae incluido su propio servidor de inferencia para producción.', correcta: false,
-                              justificacion: 'JAX compila con XLA, pero no incluye un servidor de inferencia propio; se despliega exportando a otros formatos.' },
-                            { texto: 'Keras 3 con motor PyTorch, porque así el modelo se sirve con TF Serving sin exportar nada.', correcta: false,
-                              justificacion: 'TF Serving necesita un SavedModel de TensorFlow; con el motor PyTorch hay que exportar el modelo de todos modos.' },
+                            { texto: 'TorchServe', correcta: true,
+                              justificacion: 'El repositorio de TorchServe avisa que ya no se mantiene activamente y que no hay planes de parches de seguridad. Empezar un proyecto sobre él es heredar ese riesgo.' },
+                            { texto: 'ONNX Runtime detrás de una API propia', correcta: false,
+                              justificacion: 'Es la vía que usa el curso en el Capítulo 3.3.' },
+                            { texto: 'Triton Inference Server', correcta: false,
+                              justificacion: 'Sigue en desarrollo y despliega modelos de PyTorch y de ONNX.' },
                         ],
                     },
                     {
-                        pregunta: 'Un equipo entrena en PyTorch, pero debe entregar el modelo a un cliente que ejecuta otro motor de inferencia. ¿Qué resuelve la portabilidad?',
+                        pregunta: 'Un equipo entrena en PyTorch, pero debe entregar el modelo a un cliente que lo ejecuta con otro entorno de ejecución. ¿Qué resuelve la portabilidad?',
                         opciones: [
                             { texto: 'Guardar el state_dict (.pth) y cargarlo en TensorFlow con model.load_weights().', correcta: false,
                               justificacion: 'El state_dict es un diccionario de tensores propio de PyTorch; TensorFlow no sabe reconstruir la arquitectura a partir de él.' },
-                            { texto: 'Serializar el modelo con pickle, que guarda la clase y los pesos para cualquier motor.', correcta: false,
-                              justificacion: 'pickle depende de Python y de la clase original: no es un formato de intercambio entre motores y, además, es inseguro de cargar.' },
+                            { texto: 'Serializar el modelo con pickle, que guarda la clase y los pesos para cualquier entorno de ejecución.', correcta: false,
+                              justificacion: 'pickle depende de Python y de la clase original: no es un formato de intercambio entre entornos de ejecución y, además, es inseguro de cargar.' },
                             { texto: 'Exportarlo a .pt2 con torch.export, un formato que TensorFlow lee de forma nativa.', correcta: false,
                               justificacion: 'El .pt2 se carga con torch.export.load dentro del ecosistema PyTorch; TensorFlow no lo lee.' },
-                            { texto: 'Exportarlo a ONNX, el formato abierto que actúa como «pasaporte» entre motores.', correcta: true,
-                              justificacion: 'ONNX (Open Neural Network Exchange) es un formato abierto de la Linux Foundation: el modelo exportado se ejecuta con ONNX Runtime u otros motores sin reescribirlo.' },
+                            { texto: 'Exportarlo a ONNX, el formato abierto que actúa como «pasaporte» entre entornos de ejecución.', correcta: true,
+                              justificacion: 'ONNX (Open Neural Network Exchange) es un formato abierto para representar modelos, proyecto comunitario creado por Facebook y Microsoft: otros entornos de ejecución, como ONNX Runtime, saben leerlo sin reescribir el modelo. Como en cualquier frontera, el pasaporte no basta: hay que comprobar que el modelo exportado reproduce las salidas del original.' },
                         ],
                     },
                 ],
@@ -699,39 +698,43 @@
                 icon: 'fa-microchip',
                 tag: 'tema/gpu',
                 badgeColor: 'secondary',
-                duracion: '≈45 min lectura',
+                /* Resultados de aprendizaje: literales del recuadro de Cap32Section (03_…html) */
                 ra: [
-                    'Explicar por qué la GPU acelera el entrenamiento (miles de núcleos paralelos, Tensor Cores) frente a la CPU: en operaciones matriciales es varias veces más rápida y, en modelos grandes, uno o dos órdenes de magnitud.',
-                    'Comprender la VRAM como el recurso más limitante (pesos, gradientes, estados del optimizador y activaciones) y diagnosticar el error CUDA out of memory (OOM).',
-                    'Aplicar precisión mixta (AMP): calcular en FP16/BF16 y conservar en FP32 los pesos maestros, con aceleraciones de hasta 2–3× en GPU con Tensor Cores y un ahorro de memoria menor que la mitad, concentrado en las activaciones.',
-                    <>Implementar puntos de control (<em>checkpointing</em>) para reanudar entrenamientos interrumpidos, esencial frente a los límites de cuota de Google Colab y Kaggle.</>,
-                    'Operar plataformas gratuitas en la nube (Colab T4, Kaggle P100 o 2×T4) gestionando la cuota de cómputo, y reconocer las estrategias con varias GPU (DDP, FSDP).',
+                    'Explicar por qué una GPU acelera el entrenamiento (miles de hilos con el mismo código y un ancho de banda de memoria alto), cuándo rinden más sus Tensor Cores y qué aporta cada capa de la pila: controlador, CUDA, cuDNN y marco de trabajo.',
+                    <>Estimar la memoria de un entrenamiento a partir del número de parámetros, la precisión, el optimizador y el lote (16 bytes por parámetro con Adam en la cuenta de ZeRO, 18 con <span className="inline-code">autocast</span>) y decir qué componente domina.</>,
+                    'Decidir qué reducir ante un error de memoria insuficiente y en qué orden, y calcular el lote efectivo y el número de actualizaciones cuando se acumulan gradientes.',
+                    <>Activar la precisión mixta en PyTorch y en Keras, ordenar el bucle con <span className="inline-code">autocast</span> y <span className="inline-code">GradScaler</span>, elegir FP16 o BF16 según la capacidad de cómputo de la GPU y explicar por qué el ahorro total de memoria es menor que la mitad, o incluso negativo.</>,
+                    'Elegir entre DataParallel, DistributedDataParallel y FSDP según el número de GPU y si el modelo cabe en una de ellas.',
+                    'Planificar el cómputo de un proyecto con recursos gratuitos: elegir entre Colab y Kaggle según la cuota, la duración de la sesión, la memoria y dónde están los datos, y guardar puntos de control que permitan reanudar.',
                 ],
                 analogia: {
                     titulo: 'Analogías locales: la despulpadora, la bodega y la minga',
                     contenido: (
                         <div>
-                            <Box type="tip" label="La despulpadora industrial (GPU frente a CPU)">
+                            <Box type="tip" label="La despulpadora (GPU frente a CPU)">
                                 <p>
-                                    Despulpar el café grano a grano con la mano es lento; una <strong>despulpadora industrial</strong>{' '}
-                                    procesa cientos de granos a la vez. La CPU es la mano (hábil y versátil, pero de grano en grano); la GPU es
-                                    la despulpadora (menos versátil, pero con miles de operaciones en paralelo). Con modelos grandes, la
-                                    diferencia puede ser la que separa días de horas.
+                                    Un caficultor debe despulpar 500 kilos de café antes del amanecer. A mano, grano por grano, no termina a
+                                    tiempo; una <strong>despulpadora</strong> trata muchos granos a la vez con un mismo movimiento. La CPU se
+                                    parece al trabajador hábil, que resuelve rápido cada tarea aunque sea distinta de la anterior; la GPU, a la
+                                    despulpadora, que repite la misma operación sobre muchos granos al tiempo. La despulpadora gana cuando hay
+                                    mucho trabajo idéntico que repartir; si cada grano pidiera una decisión distinta, la ventaja se perdería.
                                 </p>
                             </Box>
                             <Box type="danger" label="La bodega y el error CUDA OOM (VRAM)">
                                 <p>
                                     La <strong>VRAM</strong> es la <strong>bodega de la plaza de mercado</strong>: si se intenta almacenar más
                                     de lo que cabe (lotes grandes, modelo pesado, activaciones), la bodega se desborda y aparece el error
-                                    <strong> CUDA out of memory</strong>. Se mitiga reduciendo el tamaño de lote, con precisión mixta o con
-                                    recálculo de activaciones (<em>gradient checkpointing</em>).
+                                    <strong> CUDA out of memory</strong>. Ante el error, el curso prueba primero a reducir el lote (tras revisar
+                                    que el bucle no acumule historial); la precisión mixta, cuando dominan las activaciones, y la recomputación
+                                    de activaciones (<em>activation checkpointing</em>) son las otras palancas.
                                 </p>
                             </Box>
                             <Box type="info" label="La minga (entrenamiento con varias GPU)">
                                 <p>
-                                    En la <strong>minga</strong> de las comunidades indígenas y campesinas de los Andes, cada participante trabaja una porción de la tarea y al final todos
-                                    comparten el resultado. En el entrenamiento distribuido (DDP/FSDP), cada GPU procesa una porción de los datos
-                                    y al final todas sincronizan sus gradientes.
+                                    En una <strong>minga</strong>, mucha gente trabaja junta en una tarea común y cada quien se encarga de una
+                                    parte. El paralelismo de datos se le parece: cada GPU procesa una porción del lote y, al final de cada paso,
+                                    todas juntan sus gradientes para dar el mismo paso. La analogía sirve para DataParallel y para DDP; no para
+                                    FSDP, que además reparte el modelo entre las GPU.
                                 </p>
                             </Box>
                         </div>
@@ -744,7 +747,7 @@
                             { texto: 'Pasa todo el modelo a FP16, incluidos los pesos maestros, y por eso libera la mitad exacta.', correcta: false,
                               justificacion: 'Si los pesos maestros pasaran a FP16, las actualizaciones pequeñas se perderían; AMP los conserva en FP32.' },
                             { texto: 'Calcula en FP16/BF16, pero guarda pesos maestros, gradientes y estados de Adam en FP32.', correcta: true,
-                              justificacion: 'El ahorro se da sobre todo en las activaciones, que se guardan en 16 bits; como los pesos maestros, sus gradientes y los estados de Adam siguen en FP32, el ahorro total es menor que la mitad (≈31 % en ResNet-18 con lote 32). A cambio, activa los Tensor Cores y acelera hasta 2–3×.' },
+                              justificacion: 'Con autocast, los pesos, sus gradientes y los estados de Adam siguen en FP32: el ahorro de memoria viene de las activaciones, es menor que la mitad (la calculadora del Capítulo 3.2 estima un 31 % para ResNet-18 con Adam y lote 32) y puede ser negativo si dominan los estados del modelo. En velocidad, la guía de NVIDIA da hasta 3× en los modelos más intensivos en aritmética, en GPU con Tensor Cores.' },
                             { texto: 'Pasa a FP16 solo los pesos del modelo; las activaciones siguen en FP32 por estabilidad.', correcta: false,
                               justificacion: 'Es al revés: las activaciones van en 16 bits y los pesos maestros se quedan en FP32.' },
                             { texto: 'Reduce automáticamente el tamaño de lote para que el modelo quepa en la VRAM disponible.', correcta: false,
@@ -757,10 +760,10 @@
                             { texto: 'Reducir el tamaño de lote hasta que el entrenamiento quepa en la memoria.', correcta: false,
                               justificacion: 'Sí es válida: con menos imágenes por lote, las activaciones ocupan menos VRAM.' },
                             { texto: 'Activar la precisión mixta para reducir la memoria de las activaciones.', correcta: false,
-                              justificacion: 'Sí es válida: las activaciones en 16 bits ocupan la mitad que en FP32.' },
+                              justificacion: 'Sí es válida cuando dominan las activaciones: con autocast bajan, aunque no a la mitad exacta (en la calculadora del Capítulo 3.2, las de ResNet-50 por muestra quedan en el 52 % de su valor en FP32); si dominan los estados del modelo, puede gastar más.' },
                             { texto: 'Aumentar el tamaño de lote para «llenar mejor» la VRAM disponible.', correcta: true,
-                              justificacion: 'El OOM ocurre porque se excede la VRAM; un lote mayor agrava el desbordamiento. Las vías correctas son reducir el lote, usar precisión mixta o recalcular activaciones (*gradient checkpointing*).' },
-                            { texto: <>Recalcular activaciones (<em>gradient checkpointing</em>) en lugar de guardarlas todas.</>, correcta: false,
+                              justificacion: 'El OOM ocurre porque se excede la VRAM; un lote mayor agrava el desbordamiento. Las vías del Capítulo 3.2: revisar primero que el bucle no acumule historial; después, el curso prueba a reducir el lote, y la precisión mixta y la recomputación de activaciones (*activation checkpointing*) son las otras palancas (si la red tiene capas de normalización por lotes, conviene probar antes la precisión mixta).' },
+                            { texto: <>Recomputar activaciones (<em>activation checkpointing</em>) en lugar de guardarlas todas.</>, correcta: false,
                               justificacion: 'Sí es válida: cambia memoria por cómputo, porque guarda solo algunas activaciones y recalcula el resto en el paso hacia atrás.' },
                         ],
                     },
@@ -774,7 +777,7 @@
                             { texto: 'Colab exige un punto de control guardado para asignar una GPU en la siguiente sesión.', correcta: false,
                               justificacion: 'La asignación de GPU depende de la disponibilidad y de la cuota, no de que exista un punto de control.' },
                             { texto: 'Libera la VRAM que ocupan las activaciones mientras avanza el entrenamiento.', correcta: false,
-                              justificacion: 'Eso describe el *gradient checkpointing* (recálculo de activaciones), una técnica distinta del guardado periódico del estado.' },
+                              justificacion: 'Eso describe la recomputación de activaciones (*activation checkpointing*), una técnica distinta del punto de control.' },
                         ],
                     },
                 ],
@@ -782,44 +785,51 @@
             {
                 id: 3,
                 num: '03',
-                title: 'Pipelines de datos y despliegue (tf.data / DataLoader, aumento de datos, ONNX y borde)',
+                title: 'Pipelines de datos y despliegue (flujos de datos, aumento de datos, guardado y despliegue, y de un modelo entrenado a un servicio)',
                 icon: 'fa-diagram-project',
                 tag: 'tema/pipelines',
                 badgeColor: 'gold',
-                duracion: '≈50 min lectura',
+                /* Resultados de aprendizaje: literales del recuadro de Cap33Section (03_…html) */
                 ra: [
-                    <>Diagnosticar la hambruna de GPU (<em>GPU starvation</em>): la GPU queda ociosa porque el flujo de datos no la alimenta a tiempo.</>,
-                    'Construir flujos de datos eficientes con tf.data (map, cache, shuffle, batch, prefetch) y DataLoader (num_workers, pin_memory, prefetch_factor).',
-                    <>Aplicar aumento de datos (<em>data augmentation</em>), incluidos Mixup y CutMix, como regularización para maximizar el rendimiento con datos limitados (por defecto con torchvision.transforms.v2).</>,
-                    'Exportar el modelo a formatos estándar (SavedModel/.keras, .pth y ONNX en un único archivo con el exportador basado en torch.export) y verificar la consistencia de las predicciones.',
-                    'Diseñar una ruta de despliegue sin conexión en campo: cuantización a INT8, LiteRT/ExecuTorch para borde y API REST en la nube, con criterios de despliegue responsable.',
+                    <>Diagnosticar si un entrenamiento espera a la preparación de los datos o al cálculo, explicar por qué la precarga oculta el menor de los dos tiempos y no el mayor, y decidir cuándo hacen falta más procesos o hilos de carga (<span className="inline-code">num_workers</span>, <span className="inline-code">num_parallel_calls</span>), <span className="inline-code">cache</span> o <span className="inline-code">pin_memory</span>.</>,
+                    <>Construir un flujo de entrada con <span className="inline-code">tf.data</span> y con <span className="inline-code">DataLoader</span>, ordenar sus operaciones justificando cada posición y calcular cuántos lotes entrega por época, con el último lote incompleto o sin él.</>,
+                    'Elegir transformaciones de aumento de datos para una tarea dada, distinguir las que conservan la etiqueta de las que la borran o la cambian por la de otra clase, aplicarlas solo al entrenamiento y explicar cómo mezclan las etiquetas Mixup y CutMix.',
+                    <>Guardar y volver a cargar un modelo en PyTorch (<span className="inline-code">state_dict</span>, <span className="inline-code">weights_only=True</span>) y en Keras (<span className="inline-code">.keras</span>, <span className="inline-code">model.export()</span>), distinguir guardar de reanudar y de desplegar, y encontrar el error en un fragmento de guardado y carga.</>,
+                    'Exportar un modelo a ONNX en un solo archivo, comprobar con ONNX Runtime que reproduce las salidas del original, cuantizarlo a 8 bits, calcular su tamaño en FP32 y en INT8 a partir de sus parámetros, medir su latencia con un protocolo declarado y servirlo con FastAPI.',
+                    'Elegir formato y entorno de ejecución para un destino dado —un servidor o un teléfono sin conexión— con las condiciones de cada opción, y proponer las decisiones de un despliegue responsable: un umbral con salida alternativa, la vigilancia de la deriva, el cuidado de los datos personales y la documentación del modelo.',
                 ],
                 analogia: {
-                    titulo: 'Analogías locales: el restaurante de La Candelaria y el pasaporte universal',
+                    titulo: 'Analogías locales: el restaurante de La Candelaria y el pasaporte',
                     contenido: (
                         <div>
                             <Box type="warn" label="El restaurante de La Candelaria (hambruna de GPU)">
                                 <p>
-                                    El <strong>chef</strong> (la GPU) es rapidísimo, pero la cocina depende de un solo <strong>mesero</strong>{' '}
-                                    (el <em>pipeline</em>): si el mesero no trae los ingredientes a tiempo, el chef queda esperando ocioso. Esa es la
-                                    <strong> «hambruna de GPU»</strong>. Se resuelve con varios meseros en paralelo
-                                    (<span className="inline-code">num_workers</span>) y preparando el siguiente plato mientras se cocina el actual
-                                    (<span className="inline-code">prefetch</span>).
+                                    El <strong>chef</strong> (la GPU) cocina rápido, pero depende de un solo <strong>mesero</strong>{' '}
+                                    (el flujo de datos): mientras el mesero va y viene, el chef espera. Esa espera es lo que este curso llama
+                                    <strong> «hambruna de GPU»</strong>. Que alguien prepare el plato siguiente mientras el chef cocina el actual
+                                    (la precarga, <span className="inline-code">prefetch</span>) oculta el menor de los dos tiempos; si el mesero
+                                    tarda más que el chef, hacen falta más meseros (<span className="inline-code">num_workers</span> o{' '}
+                                    <span className="inline-code">num_parallel_calls</span>). Y conviene no volver a picar en cada servicio lo que ya
+                                    se picó la primera vez (<span className="inline-code">cache</span>).
                                 </p>
                             </Box>
-                            <Box type="info" label="El pasaporte universal (ONNX)">
+                            <Box type="info" label="El pasaporte (ONNX)">
                                 <p>
-                                    Un modelo entrenado en un <em>framework</em> es como un ciudadano sin pasaporte: no puede cruzar fronteras.
-                                    <strong> ONNX</strong> es el <strong>pasaporte universal</strong> que permite llevar el modelo de un motor a
-                                    otro y desplegarlo en <em>runtimes</em> portables (ONNX Runtime), verificando que las predicciones siguen siendo
-                                    consistentes (<span className="inline-code">np.allclose</span>).
+                                    Un modelo entrenado en PyTorch es como un viajero cuyos documentos solo se reconocen en su país.{' '}
+                                    <strong>ONNX</strong> le da un <strong>pasaporte</strong>: un formato común que otros entornos de ejecución,
+                                    como ONNX Runtime, saben leer. Y como en cualquier frontera, el pasaporte no basta: hay que comprobar que quien
+                                    llega es el mismo que salió (<span className="inline-code">np.allclose</span>).
                                 </p>
                             </Box>
                             <Box type="eth" label="Despliegue responsable en campo">
                                 <p>
-                                    Llevar la rama visual a la tablet del técnico en campo exige
-                                    <strong> cuantización a INT8, LiteRT sin conexión</strong> y explicitar los principios de <strong>Transparencia</strong> y
-                                    <strong> Beneficio Social</strong>: un falso positivo o negativo afecta decisiones reales del caficultor.
+                                    Llevar la rama visual al dispositivo de campo, sin conexión, pide un formato que corra en el dispositivo
+                                    (<span className="inline-code">.tflite</span> con LiteRT, <span className="inline-code">.pte</span> con
+                                    ExecuTorch, o el <span className="inline-code">.onnx</span> con ONNX Runtime, que también corre en Android e
+                                    iOS); ahí el tamaño cuenta, y para reducirlo están la cuantización y la poda. Llevar el modelo a la finca
+                                    traslada sus errores a quien decide con él: cuatro decisiones de despliegue responsable hacen explícitos esos
+                                    límites, un <strong>umbral con salida alternativa</strong>, la <strong>vigilancia de la deriva</strong>, el{' '}
+                                    <strong>cuidado de los datos personales</strong> y la <strong>transparencia y la documentación</strong> del modelo.
                                 </p>
                             </Box>
                         </div>
@@ -830,13 +840,13 @@
                         pregunta: 'El entrenamiento es lento aunque la GPU es potente, y al monitorearla está casi siempre ociosa. ¿Cuál es la causa más probable y su remedio?',
                         opciones: [
                             { texto: 'El modelo es demasiado grande y la GPU lo procesa en serie; se resuelve con precisión mixta.', correcta: false,
-                              justificacion: 'Un modelo grande mantendría ocupada la GPU, no ociosa; la precisión mixta acelera el cómputo, pero no la carga de datos.' },
+                              justificacion: 'Un modelo grande mantendría ocupada la GPU, no ociosa; la precisión mixta puede acelerar el cálculo, pero no la carga de datos.' },
                             { texto: 'La tasa de aprendizaje es demasiado alta y el optimizador no avanza; se resuelve bajándola.', correcta: false,
                               justificacion: 'La tasa de aprendizaje afecta a la convergencia, no a la utilización de la GPU.' },
                             { texto: 'La GPU se sobrecalienta y reduce su frecuencia; se resuelve con lotes más pequeños.', correcta: false,
                               justificacion: 'El estrangulamiento térmico baja el rendimiento, pero no deja la GPU ociosa la mayor parte del tiempo; y un lote menor la dejaría aún más ociosa.' },
-                            { texto: 'Hambruna de GPU: los datos llegan tarde; se resuelve con prefetch, num_workers y cache.', correcta: true,
-                              justificacion: 'Si la CPU prepara los lotes más despacio de lo que la GPU los consume, la GPU espera ociosa («hambruna de GPU»). Solapar carga y cómputo (prefetch), paralelizar la carga (num_workers) y cachear resuelven el cuello de botella.' },
+                            { texto: 'Hambruna de GPU: los datos llegan tarde; se mitiga con prefetch, num_workers y cache.', correcta: true,
+                              justificacion: 'Si la CPU prepara los lotes más despacio de lo que la GPU los consume, la GPU espera (lo que este curso llama «hambruna de GPU»). La precarga (prefetch) solapa la preparación con el entrenamiento y oculta el menor de los dos tiempos; si preparar tarda más, hacen falta más procesos o hilos de carga (num_workers, num_parallel_calls), y cache evita repetir un map costoso en cada época.' },
                         ],
                     },
                     {
@@ -858,9 +868,9 @@
                             { texto: 'Servir el modelo FP32 completo por API REST y exigir conexión permanente en campo.', correcta: false,
                               justificacion: 'En zonas con conectividad escasa, depender de la red deja al técnico sin diagnóstico.' },
                             { texto: 'Exportar a ONNX y convertirlo a LiteRT con el conversor oficial ONNX → LiteRT.', correcta: false,
-                              justificacion: 'No existe un conversor oficial ONNX → LiteRT: a LiteRT se llega desde Keras/TF o, desde PyTorch, con LiteRT Torch; ONNX se ejecuta con ONNX Runtime.' },
+                              justificacion: 'Las vías que describe el curso hacia LiteRT parten de PyTorch (LiteRT Torch), de TensorFlow o de JAX, no de ONNX; un .onnx se ejecuta en el dispositivo con ONNX Runtime, que también corre en Android.' },
                             { texto: 'Cuantizar a INT8 y ejecutar con LiteRT en la tablet; la rama temporal, por API REST.', correcta: true,
-                              justificacion: 'La cuantización a INT8 reduce el tamaño ≈4× y, en CPU móvil, suele acelerar 2–3×; con LiteRT la inferencia es local, sin internet. La rama temporal, menos urgente, se sirve por API REST cuando hay red: es la ruta dual del escenario de referencia.' },
+                              justificacion: 'Cuantizar a INT8 pasa cada peso de 4 bytes a 1; el archivo se acerca a ser cuatro veces más pequeño cuando los pesos dominan su tamaño (en el Capítulo 3.3, con 2 433 parámetros se dividió por 1,8, y con MobileNetV3-L, por 3,9), y la exactitud y la latencia se miden donde el modelo va a correr, porque la ganancia de velocidad depende del *hardware*. Con LiteRT la inferencia es local, sin internet. La rama temporal se sirve por API REST cuando hay red, como en el escenario de la Fase 3.' },
                             { texto: 'Usar precisión mixta en la tablet para reentrenar allí el modelo con las fotos nuevas.', correcta: false,
                               justificacion: 'La tablet solo infiere; reentrenar en el dispositivo no es el objetivo del despliegue y la precisión mixta es una técnica de entrenamiento en GPU.' },
                         ],
@@ -881,7 +891,7 @@
                 caso: 'La deserción escolar en zonas rurales de Colombia: tensión estructural entre la promesa de la IA para identificar estudiantes en riesgo y las limitaciones operativas, éticas y sociales de desplegar sistemas predictivos en contextos de alta vulnerabilidad. Según DANE y el MEN, la deserción intraanual en la ruralidad dispersa supera el 5 % y la no culminación de media supera el 40 % en Vaupés y Guainía. El estudiante analiza un sistema multimodal (LSTM para trayectorias, Transformers tipo BETO para texto pedagógico, autocodificadores para anomalías y CNN-OCR para boletines escaneados) y su despliegue en el borde con vigilancia ética.',
                 pasos: [
                     'Inmersión en el material base: ver de forma activa el video capstone de esta Guía 3 («Alertas Tempranas contra la Deserción») y tomar notas sobre las diferencias arquitectónicas entre CNN, RNN, LSTM, GRU, autocodificadores y Transformers y su papel en un sistema multimodal de alerta temprana.',
-                    'Profundización conceptual y caso rural: estudiar la fusión multimodal tardía (cada rama produce un vector de representación que una capa densa combina) y la destilación del conocimiento (material del Módulo 2), la cuantización, la poda y el despliegue en el borde (Capítulo 3.3), la infraestructura nacional de cómputo (RENATA, Guane-1, Apolo, BIOS; Capítulo 3.2) y, en el video capstone, el aprendizaje federado y la destilación a DistilBETO.',
+                    'Profundización conceptual y caso rural: estudiar la fusión multimodal tardía (cada rama produce un vector de representación que una capa densa combina) y la destilación del conocimiento (material del Módulo 2), la cuantización, la poda y el despliegue en el borde (Capítulo 3.3), la infraestructura nacional de cómputo que describe el Capítulo 3.2 (RENATA, Apolo de EAFIT y SC3 de la UIS, con su clúster GUANE) y, en el video capstone, el aprendizaje federado (con RENATA, Guane-1, Apolo y BIOS) y la destilación a DistilBETO.',
                     <>Reflexión escrita en el foro: redactar un escrito argumentado con postura propia sobre la viabilidad y los riesgos del sistema, que incorpore criterios de equidad algorítmica (<em>fairness through unawareness</em>, <em>equalized odds</em>, paridad demográfica), el riesgo de profecía autocumplida y al menos dos referencias en APA 7.</>,
                 ],
                 /* Rúbrica canónica de la Guía 3 (docx 1875_Guia_Profundizacion_S3_v2 = guia-3.md): 5 criterios, 30/25/20/15/10 */
@@ -1001,48 +1011,49 @@
             },
         ];
 
-        /* Glosario (literales del cap 3-1, 3-2 y 3-3 del Módulo 3) */
+        /* Glosario: cada definición es la literal de GLOSARIO_M3 (03_Modulo_3_Implementacion_Deep_Learning.html).
+           «CUDA OOM» no está allí: sigue al Capítulo 3.2. La regla de Kaggle sobre el Proyecto Centinela es del curso. */
         const glossary = [
-            { t: 'TensorFlow',           d: <><em>Framework</em> de código abierto de Google para aprendizaje profundo. Incluye Keras como API de alto nivel y un ecosistema de despliegue (TF Serving, LiteRT, TF.js). Analogía: la notaría digital, con ejecución inmediata (<em>eager</em>) desde TF 2.x.</> },
-            { t: 'PyTorch',              d: <><em>Framework</em> creado por Facebook AI Research (hoy Meta) y gobernado desde 2022 por la PyTorch Foundation (Linux Foundation), con grafos computacionales dinámicos. Desde 2019 es mayoritario en los artículos con código de las grandes conferencias. Analogía: el río Magdalena, cuya ruta decide cada crecida.</> },
-            { t: 'Keras 3',              d: <>API compatible con varios motores (multi-<em>backend</em>: TensorFlow, PyTorch, JAX) lanzada a finales de 2023. Permite escribir el código una vez y ejecutarlo en cualquier motor.</> },
-            { t: 'GPU',                  d: 'Unidad de procesamiento gráfico: hardware con miles de núcleos paralelos optimizado para operaciones matriciales; en modelos grandes acelera uno o dos órdenes de magnitud respecto a la CPU. Analogía: la despulpadora industrial de café.' },
-            { t: 'CUDA',                 d: 'Plataforma de computación paralela de NVIDIA (2006) que permite ejecutar código en GPU. Base de todo el ecosistema de aprendizaje profundo acelerado.' },
-            { t: 'Tensor Core',          d: 'Unidad de hardware especializada en multiplicación-acumulación de matrices (MMA). En la A100, hasta 16× más rendimiento en FP16 que los núcleos CUDA en FP32.' },
-            { t: 'VRAM',                 d: 'Memoria de video de la GPU; el recurso más limitante. Almacena pesos, gradientes, estados del optimizador y activaciones. Analogía: la bodega de la plaza de mercado.' },
-            { t: 'Precisión mixta (AMP)', d: 'Técnica que calcula en FP16/BF16 y conserva en FP32 los pesos maestros, sus gradientes y los estados del optimizador: acelera hasta 2–3× en GPU con Tensor Cores y reduce sobre todo la memoria de las activaciones; el ahorro total es menor que la mitad (≈31 % en ResNet-18 con lote 32).' },
-            { t: 'CUDA OOM',             d: <>Error «out of memory» que aparece cuando el modelo, los lotes y las activaciones exceden la VRAM disponible. Se mitiga reduciendo el tamaño de lote, con precisión mixta o con recálculo de activaciones (<em>gradient checkpointing</em>).</> },
-            { t: 'DataLoader (PyTorch)', d: 'Clase que gestiona la carga paralela de datos con num_workers, pin_memory y prefetch_factor para maximizar la utilización de la GPU.' },
-            { t: 'tf.data (TensorFlow)', d: 'API declarativa para construir flujos de datos eficientes con operaciones encadenadas (map, cache, shuffle, batch, prefetch).' },
-            { t: 'Precarga (*prefetch*)', d: 'Técnica que superpone la preparación del siguiente lote (CPU) con el entrenamiento del lote actual (GPU). Analogía: preparar el siguiente plato mientras el actual se cocina.' },
-            { t: 'pin_memory',           d: <>Parámetro del DataLoader que asigna los tensores en memoria fijada (<em>page-locked</em>) de la CPU, lo que permite transferencias asíncronas más rápidas a la GPU.</> },
-            { t: 'num_workers',          d: 'Número de subprocesos del DataLoader que cargan datos en paralelo en segundo plano. Analogía: meseros trabajando en paralelo.' },
-            { t: 'Aumento de datos (*data augmentation*)', d: 'Técnica de regularización que aplica transformaciones aleatorias (volteo, rotación, color) a los datos de entrenamiento. Analogía: entrenar a la Selección en condiciones variadas.' },
-            { t: 'Mixup / CutMix',       d: 'Técnicas de aumento que mezclan dos muestras: Mixup interpola imágenes y etiquetas; CutMix recorta una región y la pega en otra, ajustando las etiquetas por área.' },
-            { t: 'AlbumentationsX',      d: <>Biblioteca de aumento de imágenes, sucesora de Albumentations (MIT, archivada; la 2.0.8 funciona, pero ya no recibe correcciones). Se distribuye con licencia AGPL-3.0 (<em>copyleft</em>: el código que la incorpore, si se distribuye o se ofrece como servicio en red, debe publicarse con la misma licencia) o comercial; conviene leer sus términos vigentes antes de usarla fuera del aula. El curso usa por defecto torchvision.transforms.v2 (BSD-3).</> },
-            { t: 'Hambruna de GPU (*GPU starvation*)', d: 'La GPU permanece ociosa esperando datos porque el flujo de datos no la alimenta a tiempo. Se mitiga con prefetch, num_workers y cache. Analogía: el restaurante de La Candelaria.' },
-            { t: 'ONNX',                 d: 'Open Neural Network Exchange: formato abierto para modelos, mantenido por LF AI & Data (Linux Foundation). Desde PyTorch 2.9, torch.onnx.export usa por defecto el exportador basado en torch.export; con external_data=False se obtiene un único archivo .onnx. Analogía: el pasaporte universal del modelo.' },
-            { t: 'torch.export',         d: 'Sucesor de TorchScript (declarado obsoleto en la documentación de PyTorch 2.9). Captura el modelo como un grafo AOT (ATen) que se guarda en .pt2 y se carga con torch.export.load; para C++ hace falta AOTInductor y para móviles, ExecuTorch.' },
+            { t: 'TensorFlow',           d: 'Marco de trabajo de código abierto de Google para aprendizaje profundo. Incluye Keras como API de alto nivel y un ecosistema de despliegue (TF Serving, LiteRT, TF.js). Analogía: de la notaría de los años 90 (TensorFlow 1.x) a la notaría digital (TensorFlow 2).' },
+            { t: 'PyTorch',              d: 'Biblioteca de aprendizaje profundo que en 2022 pasó de Meta a la Linux Foundation. Ejecuta de inmediato y construye el grafo al ejecutar.' },
+            { t: 'Keras 3',              d: <>Reescritura completa de Keras, de 2023, que corre sobre varios motores (<em>backends</em>): JAX, TensorFlow y PyTorch, y OpenVINO solo para inferencia. Un modelo guardado en un motor se puede cargar en otro si sus componentes propios usan operaciones independientes del motor, como las de keras.ops; el motor se elige con KERAS_BACKEND antes de importar Keras.</> },
+            { t: 'GPU',                  d: 'Unidad de procesamiento gráfico: ejecuta miles de hilos en paralelo con el mismo código (SIMT) y dedica más transistores al cálculo que a la caché y al control. Acelera el entrenamiento cuando hay mucho trabajo idéntico que repartir (Capítulo 3.2). Analogía: la despulpadora de café.' },
+            { t: 'CUDA',                 d: 'Plataforma de NVIDIA para usar la GPU en cómputo general, sin pasar por las API gráficas; las fuentes la fechan en 2006 o 2007. Sobre ella corren cuDNN y NCCL.' },
+            { t: 'Tensor Core',          d: 'Unidad de la GPU especializada en multiplicar y acumular matrices, desde las arquitecturas Volta y Turing. Su ventaja aparece en 16 bits: en la A100, 312 TFLOPS de pico en FP16 con Tensor Cores, frente a 19,5 en FP32 (16×) y a 78 en FP16 (4×) sin ellos.' },
+            { t: 'VRAM',                 d: 'Memoria de la GPU. Al entrenar guarda pesos, gradientes, estados del optimizador y activaciones; decide qué modelo y qué lote caben, no qué tan rápido se entrena. Analogía: la bodega de la plaza de mercado.' },
+            { t: 'Precisión mixta automática (AMP, *automatic mixed precision*)', d: 'Entrena con torch.autocast, que da a cada operación un tipo de 16 bits (float16 o bfloat16) o float32, y, con float16, con GradScaler, que escala la pérdida; en Keras, con la política mixed_float16. La guía de NVIDIA da hasta 3× en los modelos más intensivos en aritmética. Con autocast, los pesos siguen en FP32: el ahorro de memoria viene de las activaciones, es menor que la mitad y puede ser negativo si dominan los estados del modelo.' },
+            { t: 'CUDA OOM',             d: <>Error «<em>out of memory</em>» que aparece cuando el modelo, los lotes y las activaciones exceden la VRAM disponible. Ante el error, el curso prueba primero a reducir el lote (tras revisar que el bucle no acumule historial); la precisión mixta, cuando dominan las activaciones, y la recomputación de activaciones (<em>activation checkpointing</em>) son las otras palancas.</> },
+            { t: 'DataLoader (PyTorch)', d: 'Clase de PyTorch que recorre un Dataset y entrega lotes; sus argumentos fijan el tamaño del lote, el barajado, los procesos de carga (num_workers), la precarga por proceso (prefetch_factor) y la memoria fijada (pin_memory).' },
+            { t: 'tf.data (TensorFlow)', d: 'API de TensorFlow para construir flujos de entrada encadenando transformaciones (map, cache, shuffle, batch, prefetch); su entorno de ejecución se encarga de ejecutarlos de forma eficiente.' },
+            { t: 'Precarga (*prefetch*)', d: 'Prepara el lote siguiente mientras se entrena con el actual: el paso dura el mayor de los dos tiempos, no la suma. Si preparar tarda más que entrenar, hacen falta además varios procesos o hilos de carga. Analogía: preparar el siguiente plato mientras el actual se cocina.' },
+            { t: 'pin_memory',           d: <>Parámetro del DataLoader que copia los tensores en memoria fijada (<em>page-locked</em>) antes de devolverlos; con CUDA, la copia a la GPU es más rápida y, con non_blocking=True, puede ser asíncrona.</> },
+            { t: 'num_workers',          d: 'Número de subprocesos que cargan los datos del DataLoader; con 0, el valor por omisión, la carga ocurre en el proceso principal y el entrenamiento la espera. Analogía: varios meseros que trabajan en paralelo; en la simulación, los trabajadores de carga.' },
+            { t: 'Aumento de datos (*data augmentation*)', d: 'Técnica de regularización que amplía el conjunto de entrenamiento con versiones transformadas de sus ejemplos (volteo, rotación, color) que deben conservar la etiqueta. Usualmente se aplica solo al entrenamiento; el aumento en tiempo de prueba es la excepción. Analogía: entrenar a la Selección Colombia en condiciones variadas.' },
+            { t: 'Mixup / CutMix',       d: 'Técnicas de aumento que mezclan dos ejemplos y sus etiquetas: Mixup interpola las entradas y las etiquetas con un peso λ sorteado de una distribución Beta(α, α); CutMix pega un recorte de una imagen en otra y reparte la etiqueta según el área. En el artículo de CutMix, Mixup agrava el exceso de confianza del modelo y CutMix lo alivia.' },
+            { t: 'AlbumentationsX',      d: 'Sucesora de Albumentations, cuyo repositorio (licencia MIT, última versión 2.0.8) se archivó el 10 de julio de 2025. Se publica con licencia AGPL-3.0-only y con licencias comerciales; su README pide Python 3.11 o superior e instalar PyTorch antes que ella, y trae una instrucción aparte para quien ya tenga OpenCV 5.1 o posterior (consulta: 2026-12-02).' },
+            { t: 'Hambruna de GPU',      d: 'Nombre que usa este curso para la espera de la GPU cuando el flujo de datos no le entrega los lotes a tiempo. Se mitiga con precarga, más procesos o hilos de carga (num_workers, num_parallel_calls) y cache.' },
+            { t: 'ONNX',                 d: 'Open Neural Network Exchange: formato abierto para representar modelos; proyecto comunitario creado por Facebook y Microsoft. Cada grafo lleva un opset, la versión de sus operadores. Desde PyTorch 2.9 se exporta por defecto con el exportador basado en torch.export. Analogía: el pasaporte del modelo.' },
+            { t: 'torch.export',         d: 'Captura un módulo de PyTorch como un grafo trazado de antemano, sin semántica de Python. Se guarda como .pt2; en el Capítulo 3.3 se cargó sin la clase del modelo, aunque con PyTorch. Reemplaza a TorchScript. De él parten el exportador ONNX (por defecto desde la 2.9), AOTInductor y ExecuTorch, que produce archivos .pte, no .pt2.' },
             { t: 'Transferencia de aprendizaje (*transfer learning*)', d: 'Reutilizar un modelo preentrenado (ResNet-18, MobileNetV3) para una tarea nueva con menos datos y cómputo; clave en entornos con recursos limitados.' },
-            { t: 'Cuantización',         d: 'Reducir la precisión de los pesos (p. ej., de FP32 a INT8) para obtener un modelo ≈4× más pequeño y, en CPU móvil, típicamente 2–3× más rápido, con cierta pérdida de exactitud; clave para el borde.' },
-            { t: 'LiteRT',               d: 'Sucesor de TensorFlow Lite. Proyecto independiente para inferencia optimizada en móviles y borde, con API nativas en Kotlin y C++.' },
-            { t: 'ExecuTorch',           d: 'Entorno de ejecución oficial de PyTorch para móviles y borde (sucesor de PyTorch Mobile; versión 1.0 en octubre de 2025). Consume modelos de torch.export. Soporta Arm, Apple y Qualcomm.' },
-            { t: 'SavedModel',           d: 'Formato nativo de TensorFlow para despliegue. Almacena el grafo, los pesos y la lógica de servicio. Estándar para TF Serving, LiteRT y TF.js.' },
-            { t: 'Punto de control (*checkpoint*)', d: 'Guardado periódico del estado del modelo, el optimizador, la época y la pérdida; permite reanudar un entrenamiento interrumpido (esencial en Colab).' },
-            { t: 'FSDP',                 d: 'Fully Sharded Data Parallel: estrategia con varias GPU que fragmenta pesos, gradientes y estados del optimizador, para entrenar modelos que exceden la VRAM de una GPU (Zhao et al., 2023).' },
-            { t: 'DDP',                  d: 'Distributed Data Parallel: estrategia con varias GPU que replica el modelo en cada dispositivo, procesa porciones distintas de datos y sincroniza los gradientes (Li et al., 2020). Analogía: la minga.' },
-            { t: 'Google Colab',         d: 'Entorno de cuadernos Jupyter en la nube de Google con acceso gratuito a GPU T4, con sesiones de hasta 12 h y límites variables y no publicados. Los planes de pago (Pro y Pro+) dan GPU más potentes; precios y cuotas cambian (consulta: 2026-10-11, FAQ de Colab).' },
-            { t: 'Kaggle Notebooks',     d: 'Plataforma de ciencia de datos con GPU gratuitas (P100 o 2×T4, que suman 32 GB de VRAM) y una cuota semanal visible en la configuración de la cuenta (≈30 h/semana a octubre de 2026). Sus conjuntos de datos no se admiten en el Proyecto Centinela.' },
+            { t: 'Cuantización',         d: <>Representar pesos y activaciones con enteros de 8 bits, más una escala y un punto cero; en la cuantización estática, la escala de las activaciones se fija de antemano con datos de calibración, y en la dinámica se calcula al vuelo. Cada peso pasa de 4 bytes a 1, pero el archivo solo se divide por cerca de cuatro cuando los pesos dominan su tamaño: con 2 433 parámetros, por 1,8; con MobileNetV3-L, por 3,9 (Capítulo 3.3). Que el modelo sea más rápido depende del <em>hardware</em>, y la exactitud se comprueba clase por clase.</> },
+            { t: 'LiteRT',               d: 'Entorno de ejecución de Google para inferencia en dispositivos de borde, construido sobre TensorFlow Lite; usa el formato .tflite y convierte modelos de PyTorch (con LiteRT Torch), TensorFlow y JAX.' },
+            { t: 'ExecuTorch',           d: <>Solución de PyTorch para inferencia en dispositivos de borde. Parte de torch.export.export y produce un archivo .pte especializado en un <em>backend</em>, como XNNPACK en la CPU o Vulkan en la GPU; la documentación de PyTorch Mobile, que ya no tiene soporte activo, remite a él.</> },
+            { t: 'SavedModel',           d: 'Formato de TensorFlow que guarda un programa completo, con sus parámetros entrenados y su cómputo, y no necesita el código que construyó el modelo; sirve para desplegar con TensorFlow Serving, TensorFlow.js o LiteRT (antes TensorFlow Lite). En Keras 3 se escribe con model.export(), no con save().' },
+            { t: 'Punto de control (*checkpoint*)', d: 'Archivo con el estado del modelo y del optimizador —y, si hay precisión mixta, del GradScaler—, la época y la pérdida; permite reanudar un entrenamiento interrumpido en la época siguiente, y con el estado del generador aleatorio, repetirlo exactamente. En Colab se guarda fuera de la máquina virtual, por ejemplo en Drive. No confundir con la recomputación de activaciones.' },
+            { t: 'FSDP',                 d: <><em>Fully Sharded Data Parallel</em>: mantiene fragmentados los parámetros, los gradientes y los estados del optimizador y reconstruye solo una unidad a la vez; admite modelos que con DDP no caben en una GPU.</> },
+            { t: 'DDP (DistributedDataParallel)', d: <>Un proceso por GPU; los procesos suman sus gradientes con AllReduce (con GPU, el <em>backend</em> de comunicación recomendado es NCCL). La documentación de PyTorch lo recomienda en lugar de DataParallel, aun en un solo nodo. Analogía: la minga.</> },
+            { t: 'Google Colab',         d: 'Servicio de cuadernos Jupyter alojado por Google, con acceso sin costo a GPU y TPU, sin garantías y con límites que no publica; en su versión gratuita, un cuaderno corre como máximo 12 h, según la disponibilidad. Los planes de pago (Pro, Pro+ y pago por uso) se miden en unidades de cómputo, que caducan a los 90 días (consulta: 2026-12-01).' },
+            { t: 'Kaggle Notebooks',     d: 'Cuadernos de Kaggle con GPU gratuitas (una P100, o dos T4) y una cuota semanal de GPU de 30 h o a veces más; sesiones de hasta 12 h con GPU y 9 h con TPU, que se cierran por inactividad (consulta: 2026-12-01). Integra conjuntos de datos y modelos. Sus conjuntos de datos no se admiten en el Proyecto Centinela.' },
         ];
 
         /* Recursos (literales de los capítulos y de la bibliografía oficial del Módulo 3) */
         const resources = {
             bibliografia: [
                 { ref: 'Goodfellow, I., Bengio, Y. y Courville, A. (2016). Deep learning. MIT Press.', url: 'https://www.deeplearningbook.org' },
-                { ref: 'Géron, A. (2022). Hands-on machine learning with Scikit-Learn, Keras, and TensorFlow: Concepts, tools, and techniques to build intelligent systems (3.ª ed.). O\'Reilly Media.', url: 'https://www.oreilly.com/library/view/hands-on-machine-learning/9781098125967/' },
                 { ref: 'Géron, A. (2025). Hands-on machine learning with Scikit-Learn and PyTorch: Concepts, tools, and techniques to build intelligent systems. O\'Reilly Media.', url: null },
                 { ref: 'Stevens, E., Antiga, L. y Viehmann, T. (2020). Deep learning with PyTorch. Manning.', url: 'https://www.manning.com/books/deep-learning-with-pytorch' },
                 { ref: 'Chollet, F. y Watson, M. (2025). Deep learning with Python (3.ª ed.). Manning.', url: 'https://deeplearningwithpython.io/' },
+                { ref: 'Zhang, A., Lipton, Z. C., Li, M. y Smola, A. J. (2023). Dive into deep learning (1.ª ed.). Cambridge University Press.', url: 'https://github.com/d2l-ai/d2l-en/tree/v1.0.3' },
                 { ref: 'Micikevicius, P., Narang, S., Alben, J., Diamos, G., Elsen, E., Garcia, D., Ginsburg, B., Houston, M., Kuchaiev, O., Venkatesh, G. y Wu, H. (2018). Mixed precision training. En 6th International Conference on Learning Representations (ICLR 2018).', url: 'https://arxiv.org/abs/1710.03740' },
                 { ref: 'Zhang, H., Cisse, M., Dauphin, Y. N. y Lopez-Paz, D. (2018). mixup: Beyond empirical risk minimization. En 6th International Conference on Learning Representations (ICLR 2018).', url: 'https://arxiv.org/abs/1710.09412' },
                 { ref: 'Yun, S., Han, D., Chun, S., Oh, S. J., Yoo, Y. y Choe, J. (2019). CutMix: Regularization strategy to train strong classifiers with localizable features. En 2019 IEEE/CVF International Conference on Computer Vision (ICCV) (pp. 6022–6031). IEEE.', url: 'https://doi.org/10.1109/ICCV.2019.00612' },
@@ -1057,7 +1068,7 @@
                 { ref: 'NVIDIA. (s. f.). NVIDIA cuDNN.', url: 'https://developer.nvidia.com/cudnn' },
                 { ref: 'Google. (s. f.). Google Colaboratory: Frequently asked questions.', url: 'https://research.google.com/colaboratory/faq.html' },
                 { ref: 'Microsoft. (s. f.). ONNX Runtime.', url: 'https://onnxruntime.ai/' },
-                { ref: 'Google AI Edge. (s. f.). LiteRT overview.', url: 'https://ai.google.dev/edge/litert' },
+                { ref: 'Google AI Edge. (s. f.). LiteRT: High-performance on-device machine learning framework.', url: 'https://developers.google.com/edge/litert' },
             ],
             datasets: [
                 { ref: 'Parraga-Alava, J., Cusme, K., Loor, A. y Santander, E. (2019). RoCoLe: A robusta coffee leaf images dataset (Versión 2) [Conjunto de datos]. Mendeley Data. Escenario de referencia de la Fase 3.', url: 'https://doi.org/10.17632/c5yvn32dzg.2' },
@@ -1079,7 +1090,7 @@
                 titulo: 'Semana 2 — Cómputo de alto rendimiento, despliegue y entregas',
                 eventos: [
                     { fecha: COHORTE_ANIO + '-07-01', hora: '19:30 – 21:00', tipo: 'Encuentro 2', tipoColor: '#3D008D', titulo: 'Computación de alto rendimiento (GPU)', desc: 'GPU frente a CPU y Tensor Cores; VRAM y CUDA OOM; precisión mixta (AMP) y puntos de control; Google Colab y Kaggle; estrategias con varias GPU (DDP/FSDP).', link: TEAMS_URL, linkLabel: 'Teams sincrónico' },
-                    { fecha: COHORTE_ANIO + '-07-02', hora: '19:30 – 21:00', tipo: 'Encuentro 3', tipoColor: '#3D008D', titulo: 'Pipelines de datos y despliegue', desc: 'Hambruna de GPU; tf.data y DataLoader (prefetch/cache, num_workers); aumento de datos; exportación a ONNX y LiteRT, y ruta de despliegue sin conexión en campo.', link: TEAMS_URL, linkLabel: 'Teams sincrónico' },
+                    { fecha: COHORTE_ANIO + '-07-02', hora: '19:30 – 21:00', tipo: 'Encuentro 3', tipoColor: '#3D008D', titulo: 'Pipelines de datos y despliegue', desc: 'Flujos de datos y «hambruna de GPU» (tf.data y DataLoader: precarga, num_workers, cache); aumento de datos; guardado y formatos de despliegue (ONNX, LiteRT, ExecuTorch), y de un modelo entrenado a un servicio (ONNX Runtime y FastAPI), con la ruta de despliegue sin conexión en campo.', link: TEAMS_URL, linkLabel: 'Teams sincrónico' },
                     { fecha: 'Fecha en el campus virtual', tipo: 'Guía 3', tipoColor: '#15803D', titulo: 'Momento 1: Guía de Profundización 3 (5 %)', desc: 'Escrito reflexivo en el foro sobre arquitecturas multimodales para la deserción escolar rural, con criterios de equidad algorítmica y APA 7 (6–8 h). Apoyo: video capstone «Alertas Tempranas contra la Deserción» (≈ 5 min 42 s).', link: 'https://campus.usta.edu.co', linkLabel: 'Campus virtual' },
                     { fecha: 'Fecha en el campus virtual', hora: '23:59', tipo: 'Fase 3', tipoColor: '#BE185D', titulo: 'Momento 2: Proyecto Centinela · Fase 3 (25 %)', desc: '«De Colab al Cafetal»: flujo de datos + GPU con precisión mixta + optimización para el borde + exportación ONNX + despliegue sin conexión, con Bitácora y Auditoría de IA.', link: 'https://campus.usta.edu.co', linkLabel: 'Campus virtual' },
                     { fecha: COHORTE_ANIO + '-07-06', tipo: 'Cierre', tipoColor: '#001A4D', titulo: 'Cuestionario Final del curso (10 %)', desc: 'Evaluación en línea de cierre del curso: integra los tres módulos.', link: 'https://campus.usta.edu.co', linkLabel: 'Campus virtual' },
@@ -1408,7 +1419,7 @@
                     <div className="flex-1 min-w-[200px]">
                         <div className="flex flex-wrap items-center gap-1.5 mb-1">
                             <Tag color={ch.badgeColor} icon="fa-tag">#{ch.tag}</Tag>
-                            <Tag color="gray" icon="fa-clock">{ch.duracion}</Tag>
+                            {ch.duracion && <Tag color="gray" icon="fa-clock">{ch.duracion}</Tag>}
                             {isVisto && <Tag color="green" icon="fa-circle-check">Visto</Tag>}
                         </div>
                         <h3 className="text-lg md:text-xl font-extrabold text-navy leading-tight flex items-center gap-2">
