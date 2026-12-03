@@ -668,7 +668,7 @@
                     <svg viewBox="0 0 300 254" className="svg-chart" style={SVG_MOVIL} role="img"
                         aria-labelledby="fwFigTitle-m fwFigDesc-m">
                         <title id="fwFigTitle-m">Dos cocinas: model.fit de Keras frente al bucle de entrenamiento explícito de PyTorch</title>
-                        <desc id="fwFigDesc-m">Comparación de dos frameworks de Deep Learning. En TensorFlow con Keras, el entrenamiento se resuelve con un model.fit de alto nivel: pocos pasos declarativos. En PyTorch, el bucle de entrenamiento es explícito y de bajo control: limpiar gradientes, forward, backward y actualizar pesos. Keras 3 es un puente que ejecuta el mismo código sobre TensorFlow, PyTorch o JAX cambiando una variable de entorno.</desc>
+                        <desc id="fwFigDesc-m">Comparación de dos frameworks de Deep Learning. En TensorFlow con Keras, el entrenamiento se resuelve con un model.fit de alto nivel: pocos pasos declarativos. En PyTorch, el bucle de entrenamiento es explícito y de bajo control: limpiar gradientes, forward, backward y actualizar pesos. Keras 3 es un puente: el mismo código corre sobre TensorFlow, PyTorch o JAX si el motor se fija antes de importar Keras y los componentes propios usan keras.ops.</desc>
                         <defs>
                             <linearGradient id="fwBox-m" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#F5F0FA" />
@@ -711,8 +711,8 @@
                                         <text x={b.x + 46} y={174} textAnchor="middle" fontSize="13" fontWeight="bold" fill={b.c}>{b.t}</text>
                                     </g>
                                 ))}
-                                <text x={150} y={222} textAnchor="middle" fontSize="12.5" fill="#64748B" fontWeight="600">cambia una variable de entorno ·</text>
-                                <text x={150} y={240} textAnchor="middle" fontSize="12.5" fill="#64748B" fontWeight="600">no se reescribe el modelo</text>
+                                <text x={150} y={222} textAnchor="middle" fontSize="12.5" fill="#64748B" fontWeight="600">variable fijada antes de importar ·</text>
+                                <text x={150} y={240} textAnchor="middle" fontSize="12.5" fill="#64748B" fontWeight="600">capas integradas o keras.ops</text>
                             </>
                         )}
                     </svg>
@@ -720,7 +720,7 @@
                     <svg viewBox={`0 0 ${W} ${H}`} className="svg-chart" role="img"
                         aria-labelledby="fwFigTitle fwFigDesc">
                         <title id="fwFigTitle">Dos cocinas: model.fit de Keras frente al bucle de entrenamiento explícito de PyTorch</title>
-                        <desc id="fwFigDesc">Comparación de dos frameworks de Deep Learning. En TensorFlow con Keras, el entrenamiento se resuelve con un model.fit de alto nivel: pocos pasos declarativos. En PyTorch, el bucle de entrenamiento es explícito y de bajo control: limpiar gradientes, forward, backward y actualizar pesos. Keras 3 es un puente que ejecuta el mismo código sobre TensorFlow, PyTorch o JAX cambiando una variable de entorno.</desc>
+                        <desc id="fwFigDesc">Comparación de dos frameworks de Deep Learning. En TensorFlow con Keras, el entrenamiento se resuelve con un model.fit de alto nivel: pocos pasos declarativos. En PyTorch, el bucle de entrenamiento es explícito y de bajo control: limpiar gradientes, forward, backward y actualizar pesos. Keras 3 es un puente: el mismo código corre sobre TensorFlow, PyTorch o JAX si el motor se fija antes de importar Keras y los componentes propios usan keras.ops.</desc>
                         <defs>
                             <linearGradient id="fwBox" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#F5F0FA" />
@@ -761,7 +761,7 @@
                                         <text x={b.x + 40} y={178} textAnchor="middle" fontSize="11" fontWeight="bold" fill={b.c}>{b.t}</text>
                                     </g>
                                 ))}
-                                <text x={W / 2} y={H - 18} textAnchor="middle" fontSize="9" fill="#64748B" fontWeight="600">cambia una variable de entorno · no se reescribe el modelo</text>
+                                <text x={W / 2} y={H - 18} textAnchor="middle" fontSize="9" fill="#64748B" fontWeight="600">variable fijada antes de importar · capas integradas o keras.ops</text>
                             </>
                         )}
                     </svg>
@@ -782,7 +782,7 @@
                     </div>
                     <p className="text-center text-xs text-gray-500 mt-3 italic leading-relaxed">
                         Keras esconde el bucle en <strong>model.fit</strong> (cómodo); PyTorch lo deja <strong>explícito</strong> (control total,
-                        ideal para precisión mixta o gradient checkpointing). <strong>Keras 3</strong> corre el mismo código sobre TF, PyTorch o JAX.
+                        ideal para precisión mixta o acumulación de gradientes). <strong>Keras 3</strong> corre sobre TF, PyTorch o JAX, con el motor fijado antes de importar Keras.
                     </p>
                 </div>
             );
@@ -801,14 +801,14 @@
             return (
                 <div ref={revRef} className="visual-container reveal">
                     <h4 className="visual-title">
-                        <i className="fas fa-gauge-high text-secondary mr-2"></i>Que la GPU no espere: solapar CPU y GPU
+                        <i className="fas fa-gauge-high text-secondary mr-2"></i>Que la GPU espere menos: solapar CPU y GPU
                     </h4>
                     {angosto ? (
                     /* Variante angosta: 300 de ancho, rótulos de carril arriba de cada carril */
                     <svg viewBox="0 0 300 288" className="svg-chart" style={SVG_MOVIL} role="img"
                         aria-labelledby="pfFigTitle-m pfFigDesc-m">
-                        <title id="pfFigTitle-m">Solapar CPU y GPU con prefetch para que la GPU no quede ociosa</title>
-                        <desc id="pfFigDesc-m">Comparación del uso de CPU y GPU sin y con prefetch. Sin prefetch, la GPU queda ociosa esperando a que la CPU prepare cada lote, dejando huecos en la línea de tiempo. Con prefetch y AUTOTUNE, la CPU prepara el lote siguiente mientras la GPU entrena con el lote actual, eliminando los tiempos muertos.</desc>
+                        <title id="pfFigTitle-m">Solapar CPU y GPU con prefetch para que la GPU espere menos</title>
+                        <desc id="pfFigDesc-m">Comparación del uso de CPU y GPU sin y con prefetch. Sin prefetch, la GPU queda ociosa esperando a que la CPU prepare cada lote, dejando huecos en la línea de tiempo. Con prefetch y AUTOTUNE, la CPU prepara el lote siguiente mientras la GPU entrena el actual: el paso dura el mayor de los dos tiempos. Aquí preparar tarda menos y los huecos se cierran; si tardara más, harían falta más trabajadores.</desc>
                         <defs>
                             <linearGradient id="pfGpu-m" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#86EFAC" />
@@ -820,7 +820,7 @@
                         ) : (
                             <>
                                 <text x={150} y={18} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#15803D">Con prefetch(AUTOTUNE) —</text>
-                                <text x={150} y={35} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#15803D">sin tiempos muertos</text>
+                                <text x={150} y={35} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#15803D">si preparar tarda menos que entrenar</text>
                             </>
                         )}
                         {/* Rótulos de carril */}
@@ -865,8 +865,8 @@
                     ) : (
                     <svg viewBox={`0 0 ${W} ${H}`} className="svg-chart" role="img"
                         aria-labelledby="pfFigTitle pfFigDesc">
-                        <title id="pfFigTitle">Solapar CPU y GPU con prefetch para que la GPU no quede ociosa</title>
-                        <desc id="pfFigDesc">Comparación del uso de CPU y GPU sin y con prefetch. Sin prefetch, la GPU queda ociosa esperando a que la CPU prepare cada lote, dejando huecos en la línea de tiempo. Con prefetch y AUTOTUNE, la CPU prepara el lote siguiente mientras la GPU entrena con el lote actual, eliminando los tiempos muertos.</desc>
+                        <title id="pfFigTitle">Solapar CPU y GPU con prefetch para que la GPU espere menos</title>
+                        <desc id="pfFigDesc">Comparación del uso de CPU y GPU sin y con prefetch. Sin prefetch, la GPU queda ociosa esperando a que la CPU prepare cada lote, dejando huecos en la línea de tiempo. Con prefetch y AUTOTUNE, la CPU prepara el lote siguiente mientras la GPU entrena el actual: el paso dura el mayor de los dos tiempos. Aquí preparar tarda menos y los huecos se cierran; si tardara más, harían falta más trabajadores.</desc>
                         <defs>
                             <linearGradient id="pfGpu" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#86EFAC" />
@@ -875,7 +875,7 @@
                         </defs>
                         <text x={W / 2} y={22} textAnchor="middle" fontSize="11" fontWeight="bold"
                             fill={modo === 'sin' ? '#B91C1C' : '#15803D'}>
-                            {modo === 'sin' ? 'Sin prefetch — la GPU queda ociosa' : 'Con prefetch(AUTOTUNE) — sin tiempos muertos'}
+                            {modo === 'sin' ? 'Sin prefetch — la GPU queda ociosa' : 'Con prefetch — si preparar tarda menos que entrenar'}
                         </text>
                         {/* Etiquetas de fila */}
                         <text x={26} y={62} fontSize="10" fill="#475569" fontWeight="600">CPU</text>
@@ -926,7 +926,7 @@
                     </div>
                     <p className="text-center text-xs text-gray-500 mt-3 italic leading-relaxed">
                         <strong>.prefetch(AUTOTUNE)</strong> va al final porque solapa la preparación en CPU del lote N+1 con el entrenamiento en GPU del lote N.
-                        Si la GPU espera datos, sufre <strong>hambruna de GPU</strong> (<em>GPU starvation</em>): cómputo caro desperdiciado.
+                        Si la GPU espera datos, el curso lo llama <strong>«hambruna de GPU»</strong> (las fuentes hablan de aceleradores ociosos): cómputo caro desperdiciado.
                     </p>
                 </div>
             );
@@ -940,7 +940,7 @@
 
             // Capacidad total de VRAM ilustrativa (barra) y cuánto ocupa el modelo
             const totalH = 150, barX = 60, barW = 70, barTop = 40;
-            // Con precisión mixta, las activaciones ocupan la mitad, pero los pesos maestros, sus gradientes y Adam
+            // Con precisión mixta, las activaciones ocupan cerca de la mitad, pero los pesos maestros, sus gradientes y Adam
             // siguen en FP32: el ahorro total es menor que la mitad (≈31 % en ResNet-18 con lote 32; M3-D-11)
             const ocupado = modo === 'fp32' ? 1.0 : 0.69;
             const usadoH = totalH * ocupado;
@@ -958,7 +958,7 @@
                     <svg viewBox="0 0 300 292" className="svg-chart" style={SVG_MOVIL} role="img"
                         aria-labelledby="vramFigTitle-m vramFigDesc-m">
                         <title id="vramFigTitle-m">Precisión mixta: libera VRAM frente a FP32, pero menos de la mitad</title>
-                        <desc id="vramFigDesc-m">Comparación del consumo de VRAM entre FP32 y precisión mixta FP16. En FP32 el modelo y sus tensores llenan la memoria de video. Con precisión mixta, las activaciones se guardan en 16 bits y ocupan la mitad, pero los pesos maestros, sus gradientes y los estados de Adam siguen en FP32: el entrenamiento usa cerca de dos tercios de la VRAM y queda espacio libre para un lote mayor, mientras los Tensor Cores aceleran el cómputo hasta dos o tres veces.</desc>
+                        <desc id="vramFigDesc-m">Comparación del consumo de VRAM entre FP32 y precisión mixta FP16. En FP32 el modelo y sus tensores llenan la memoria de video. Con precisión mixta, las activaciones se guardan en 16 bits y ocupan cerca de la mitad, pero los pesos, sus gradientes y los estados de Adam siguen en FP32: la calculadora del Capítulo 3.2 estima para ResNet-18 con lote 32 un 69 % de la VRAM en FP32, y queda espacio libre para un lote mayor. En velocidad, la guía de NVIDIA da hasta 3× en los modelos más intensivos en aritmética.</desc>
                         <defs>
                             <linearGradient id="vramUsed-m" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#3D008D" />
@@ -987,20 +987,20 @@
                             </>
                         )}
                         <text x={bB + bW / 2} y={barTop + totalH + 20} textAnchor="middle" fontSize="12.5" fill="#15803D" fontWeight="700">
-                            {modo === 'fp16' ? '≈69 % usado' : '—'}
+                            {modo === 'fp16' ? '≈69 % (estimación)' : '—'}
                         </text>
 
                         {/* Tensor Cores */}
                         <rect x={10} y={224} width={280} height={62} rx="9" fill="#ECFEFF" stroke="#0E7490" strokeWidth="1.6" />
                         <text x={150} y={244} textAnchor="middle" fontSize="13" fill="#0E7490" fontWeight="bold">Tensor Cores (16 bits)</text>
-                        <text x={150} y={262} textAnchor="middle" fontSize="12.5" fill="#0E7490">hasta 2–3× más rápido ·</text>
-                        <text x={150} y={278} textAnchor="middle" fontSize="12.5" fill="#0E7490">pesos maestros en FP32</text>
+                        <text x={150} y={262} textAnchor="middle" fontSize="12.5" fill="#0E7490">hasta 3× en los modelos que más</text>
+                        <text x={150} y={278} textAnchor="middle" fontSize="12.5" fill="#0E7490">se prestan · pesos en FP32</text>
                     </svg>
                     ) : (
                     <svg viewBox={`0 0 ${W} ${H}`} className="svg-chart" role="img"
                         aria-labelledby="vramFigTitle vramFigDesc">
                         <title id="vramFigTitle">Precisión mixta: libera VRAM frente a FP32, pero menos de la mitad</title>
-                        <desc id="vramFigDesc">Comparación del consumo de VRAM entre FP32 y precisión mixta FP16. En FP32 el modelo y sus tensores llenan la memoria de video. Con precisión mixta, las activaciones se guardan en 16 bits y ocupan la mitad, pero los pesos maestros, sus gradientes y los estados de Adam siguen en FP32: el entrenamiento usa cerca de dos tercios de la VRAM y queda espacio libre para un lote mayor, mientras los Tensor Cores aceleran el cómputo hasta dos o tres veces.</desc>
+                        <desc id="vramFigDesc">Comparación del consumo de VRAM entre FP32 y precisión mixta FP16. En FP32 el modelo y sus tensores llenan la memoria de video. Con precisión mixta, las activaciones se guardan en 16 bits y ocupan cerca de la mitad, pero los pesos, sus gradientes y los estados de Adam siguen en FP32: la calculadora del Capítulo 3.2 estima para ResNet-18 con lote 32 un 69 % de la VRAM en FP32, y queda espacio libre para un lote mayor. En velocidad, la guía de NVIDIA da hasta 3× en los modelos más intensivos en aritmética.</desc>
                         <defs>
                             <linearGradient id="vramUsed" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor="#3D008D" />
@@ -1029,14 +1029,14 @@
                             </>
                         )}
                         <text x={250 + barW / 2} y={barTop + totalH + 16} textAnchor="middle" fontSize="9" fill="#15803D" fontWeight="700">
-                            {modo === 'fp16' ? '≈69 % usado' : '—'}
+                            {modo === 'fp16' ? '≈69 % (estimación)' : '—'}
                         </text>
 
                         {/* Tensor Cores */}
                         {/* debajo del pie de las barras: antes tapaba «≈69 % usado» y el fondo de la barra FP16 */}
                         <rect x={150} y={213} width={210} height={35} rx="9" fill="#ECFEFF" stroke="#0E7490" strokeWidth="1.6" />
                         <text x={255} y={228} textAnchor="middle" fontSize="9.5" fill="#0E7490" fontWeight="bold">Tensor Cores (16 bits)</text>
-                        <text x={255} y={241} textAnchor="middle" fontSize="8.5" fill="#0E7490">hasta 2–3× más rápido · pesos maestros en FP32</text>
+                        <text x={255} y={241} textAnchor="middle" fontSize="8.5" fill="#0E7490">hasta 3× en los modelos que más se prestan</text>
                     </svg>
                     )}
                     <div className="flex gap-2 mt-3 justify-center flex-wrap">
@@ -1051,8 +1051,9 @@
                     </div>
                     <p className="text-center text-xs text-gray-500 mt-3 italic leading-relaxed">
                         La <strong>precisión mixta</strong> hace la mayoría de los cálculos en 16 bits sobre los <strong>Tensor Cores</strong>, unidades distintas de los
-                        núcleos CUDA de propósito general, y mantiene los <strong>pesos maestros en FP32</strong>: <strong>hasta 2–3× más rápido</strong> y menos memoria
-                        de activaciones; el ahorro <strong>total</strong> es menor que la mitad (≈31 % en ResNet-18 con lote 32).
+                        núcleos CUDA de propósito general, y mantiene los <strong>pesos maestros en FP32</strong>. En velocidad, en GPU con Tensor Cores, la guía de NVIDIA da
+                        <strong>hasta 3×</strong> en los modelos más intensivos en aritmética; en memoria, baja sobre todo la de las activaciones, y el ahorro <strong>total</strong> es
+                        menor que la mitad (la calculadora del Capítulo 3.2 estima un 31 % para ResNet-18 con lote 32).
                     </p>
                 </div>
             );
@@ -1087,7 +1088,7 @@
                     <svg viewBox="0 0 300 420" className="svg-chart" style={SVG_MOVIL} role="img"
                         aria-labelledby="augFigTitle-m augFigDesc-m">
                         <title id="augFigTitle-m">Aumento de datos: las tres familias geométrica, fotométrica y mezcla de muestras</title>
-                        <desc id="augFigDesc-m">Taxonomía del aumento de datos en tres familias. Geométricas: Flip horizontal, Rotation, ResizedCrop y Affine, que cambian la estructura espacial. Fotométricas: ColorJitter, GaussianBlur y RandomAutocontrast, que alteran los valores de píxel. Mezcla de muestras: Mixup y CutMix, que combinan dos imágenes y sus etiquetas. Todas se aplican solo al conjunto de entrenamiento.</desc>
+                        <desc id="augFigDesc-m">Taxonomía del aumento de datos en tres familias. Geométricas: Flip horizontal, Rotation, ResizedCrop y Affine, que cambian la estructura espacial. Fotométricas: ColorJitter, GaussianBlur y RandomAutocontrast, que alteran los valores de píxel. Mezcla de muestras: Mixup y CutMix, que combinan dos imágenes y sus etiquetas. Por lo general, todas se aplican solo al conjunto de entrenamiento.</desc>
                         <rect x={70} y={8} width={160} height={36} rx="9" fill="#3D008D" />
                         <text x={150} y={31} textAnchor="middle" fontSize="13.5" fill="#fff" fontWeight="bold">Aumento de datos</text>
                         <path d={`M150 44 V52 H12 V${famM[famM.length - 1].y + 20}`} fill="none" stroke="#94A3B8" strokeWidth="1.3" strokeDasharray="4 3" />
@@ -1118,7 +1119,7 @@
                     <svg viewBox={`0 0 ${W} ${H}`} className="svg-chart" role="img"
                         aria-labelledby="augFigTitle augFigDesc">
                         <title id="augFigTitle">Aumento de datos: las tres familias geométrica, fotométrica y mezcla de muestras</title>
-                        <desc id="augFigDesc">Taxonomía del aumento de datos en tres familias. Geométricas: Flip horizontal, Rotation, ResizedCrop y Affine, que cambian la estructura espacial. Fotométricas: ColorJitter, GaussianBlur y RandomAutocontrast, que alteran los valores de píxel. Mezcla de muestras: Mixup y CutMix, que combinan dos imágenes y sus etiquetas. Todas se aplican solo al conjunto de entrenamiento.</desc>
+                        <desc id="augFigDesc">Taxonomía del aumento de datos en tres familias. Geométricas: Flip horizontal, Rotation, ResizedCrop y Affine, que cambian la estructura espacial. Fotométricas: ColorJitter, GaussianBlur y RandomAutocontrast, que alteran los valores de píxel. Mezcla de muestras: Mixup y CutMix, que combinan dos imágenes y sus etiquetas. Por lo general, todas se aplican solo al conjunto de entrenamiento.</desc>
                         <rect x={120} y={16} width={120} height={34} rx="9" fill="#3D008D" />
                         <text x={180} y={37} textAnchor="middle" fontSize="11" fill="#fff" fontWeight="bold">Aumento de datos</text>
                         {cols.map((col, ci) => (
@@ -1141,7 +1142,7 @@
                     </svg>
                     )}
                     <p className="text-center text-xs text-gray-500 mt-3 italic leading-relaxed">
-                        El aumento de datos crea variaciones realistas para regularizar y combatir el sobreajuste, pero <strong>solo en entrenamiento</strong> (nunca en validación ni prueba).
+                        El aumento de datos crea variaciones realistas para regularizar y combatir el sobreajuste, pero, por lo general, <strong>solo en entrenamiento</strong> (validación y prueba pasan sin transformaciones aleatorias).
                         La clave: <strong>respetar la semántica</strong> — una transformación que altera la información diagnóstica es contraproducente.
                     </p>
                 </div>
@@ -1164,7 +1165,7 @@
                     <svg viewBox="0 0 300 288" className="svg-chart" style={SVG_MOVIL} role="img"
                         aria-labelledby="dpFigTitle-m dpFigDesc-m">
                         <title id="dpFigTitle-m">Del notebook al cafetal: LiteRT para la tablet y ONNX para la nube</title>
-                        <desc id="dpFigDesc-m">Flujo de exportación y despliegue. Un modelo entrenado en un notebook se guarda en su formato nativo, punto pth de PyTorch o punto keras. La rama visual se cuantiza a INT8 y se convierte a LiteRT, desde Keras/TF o con LiteRT Torch, para correr offline en una tablet. En paralelo, el modelo se exporta a ONNX, el pasaporte interoperable, y la rama temporal se sirve por API REST con ONNX Runtime en la nube. No existe un conversor oficial de ONNX a LiteRT.</desc>
+                        <desc id="dpFigDesc-m">Flujo de exportación y despliegue. Un modelo entrenado en un notebook se guarda en su formato nativo, punto pth de PyTorch o punto keras. La rama visual se convierte a .tflite en float32, con LiteRT Torch o con model.export de Keras, y después se cuantiza a INT8 con LiteRT Quantizer, para correr sin conexión en una tablet; también puede ir como .pte con ExecuTorch o como .onnx con ONNX Runtime. En paralelo, el modelo se exporta a ONNX, el pasaporte, y la rama temporal se sirve por API REST con ONNX Runtime en la nube.</desc>
                         <defs>
                             <linearGradient id="dpGrad-m" x1="0" y1="0" x2="1" y2="0">
                                 <stop offset="0%" stopColor="#3D008D" />
@@ -1178,10 +1179,10 @@
                         <rect x={96} y={8} width={108} height={48} rx="10" fill="url(#dpGrad-m)" />
                         <text x={150} y={29} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">Notebook</text>
                         <text x={150} y={46} textAnchor="middle" fontSize="12.5" fill="#E9D5FF">.keras · .pth</text>
-                        {/* Rama visual: cuantización y LiteRT (desde Keras/TF o con LiteRT Torch) */}
+                        {/* Rama visual: .tflite en float32 (LiteRT Torch o Keras) y después LiteRT Quantizer */}
                         <line x1={120} y1={56} x2={120} y2={172} stroke="#94A3B8" strokeWidth="1.6" markerEnd="url(#dpArr-m)" />
-                        <text x={112} y={108} textAnchor="end" fontSize="12.5" fill="#15803D" fontWeight="700">cuantizar (INT8)</text>
-                        <text x={112} y={125} textAnchor="end" fontSize="12.5" fill="#15803D" fontWeight="700">→ LiteRT</text>
+                        <text x={112} y={108} textAnchor="end" fontSize="12.5" fill="#15803D" fontWeight="700">.tflite (float32)</text>
+                        <text x={112} y={125} textAnchor="end" fontSize="12.5" fill="#15803D" fontWeight="700">→ INT8</text>
                         {/* ONNX pasaporte → nube */}
                         <line x1={190} y1={56} x2={190} y2={82} stroke="#94A3B8" strokeWidth="1.6" markerEnd="url(#dpArr-m)" />
                         <rect x={160} y={86} width={130} height={48} rx="10" fill="#001A4D" />
@@ -1198,14 +1199,14 @@
                         <text x={224} y={196} textAnchor="middle" fontSize="13" fontWeight="700" fill="#fff">Nube</text>
                         <text x={224} y={213} textAnchor="middle" fontSize="12.5" fill="#CFFAFE">ONNX Runtime</text>
                         <text x={224} y={229} textAnchor="middle" fontSize="12.5" fill="#CFFAFE">API REST · temporal</text>
-                        <text x={150} y={262} textAnchor="middle" fontSize="12.5" fill="#64748B">sin conversor oficial ONNX → LiteRT:</text>
-                        <text x={150} y={278} textAnchor="middle" fontSize="12.5" fill="#64748B">se parte de Keras/TF o de LiteRT Torch</text>
+                        <text x={150} y={262} textAnchor="middle" fontSize="12.5" fill="#64748B">otras vías: .pte con ExecuTorch</text>
+                        <text x={150} y={278} textAnchor="middle" fontSize="12.5" fill="#64748B">o .onnx con ONNX Runtime</text>
                     </svg>
                     ) : (
                     <svg viewBox={`0 0 ${W} ${H}`} className="svg-chart" role="img"
                         aria-labelledby="dpFigTitle dpFigDesc">
                         <title id="dpFigTitle">Del notebook al cafetal: LiteRT para la tablet y ONNX para la nube</title>
-                        <desc id="dpFigDesc">Flujo de exportación y despliegue. Un modelo entrenado en un notebook se guarda en su formato nativo, punto pth de PyTorch o punto keras. La rama visual se cuantiza a INT8 y se convierte a LiteRT, desde Keras/TF o con LiteRT Torch, para correr offline en una tablet. En paralelo, el modelo se exporta a ONNX, el pasaporte interoperable, y la rama temporal se sirve por API REST con ONNX Runtime en la nube. No existe un conversor oficial de ONNX a LiteRT.</desc>
+                        <desc id="dpFigDesc">Flujo de exportación y despliegue. Un modelo entrenado en un notebook se guarda en su formato nativo, punto pth de PyTorch o punto keras. La rama visual se convierte a .tflite en float32, con LiteRT Torch o con model.export de Keras, y después se cuantiza a INT8 con LiteRT Quantizer, para correr sin conexión en una tablet; también puede ir como .pte con ExecuTorch o como .onnx con ONNX Runtime. En paralelo, el modelo se exporta a ONNX, el pasaporte, y la rama temporal se sirve por API REST con ONNX Runtime en la nube.</desc>
                         <defs>
                             <linearGradient id="dpGrad" x1="0" y1="0" x2="1" y2="0">
                                 <stop offset="0%" stopColor="#3D008D" />
@@ -1219,9 +1220,9 @@
                         <rect x={20} y={100} width={86} height={48} rx="10" fill="url(#dpGrad)" />
                         <text x={63} y={120} textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff">Notebook</text>
                         <text x={63} y={134} textAnchor="middle" fontSize="8" fill="#E9D5FF">.keras · .pth</text>
-                        {/* Rama visual: cuantización y LiteRT (desde Keras/TF o con LiteRT Torch) */}
+                        {/* Rama visual: .tflite en float32 (LiteRT Torch o Keras) y después LiteRT Quantizer */}
                         <line x1={106} y1={108} x2={260} y2={70} stroke="#94A3B8" strokeWidth="1.6" markerEnd="url(#dpArr)" />
-                        <text x={165} y={72} textAnchor="middle" fontSize="8.5" fill="#15803D" fontWeight="700">cuantizar (INT8) → LiteRT</text>
+                        <text x={165} y={72} textAnchor="middle" fontSize="8.5" fill="#15803D" fontWeight="700">.tflite (float32) → cuantizar (INT8)</text>
                         {/* ONNX pasaporte → nube */}
                         <line x1={106} y1={140} x2={138} y2={150} stroke="#94A3B8" strokeWidth="1.6" markerEnd="url(#dpArr)" />
                         <rect x={140} y={136} width={86} height={44} rx="10" fill="#001A4D" />
@@ -1238,12 +1239,13 @@
                         <text x={306} y={178} textAnchor="middle" fontSize="10" fontWeight="700" fill="#fff">Nube</text>
                         <text x={306} y={192} textAnchor="middle" fontSize="8" fill="#CFFAFE">ONNX Runtime</text>
                         <text x={306} y={203} textAnchor="middle" fontSize="7.5" fill="#CFFAFE">API REST · temporal</text>
-                        <text x={W / 2} y={232} textAnchor="middle" fontSize="7.5" fill="#64748B">sin conversor oficial ONNX → LiteRT: se parte de Keras/TF o de LiteRT Torch</text>
+                        <text x={W / 2} y={232} textAnchor="middle" fontSize="7.5" fill="#64748B">otras vías al dispositivo: .pte con ExecuTorch o .onnx con ONNX Runtime</text>
                     </svg>
                     )}
                     <p className="text-center text-xs text-gray-500 mt-3 italic leading-relaxed">
-                        Se guarda en el formato nativo (<strong>state_dict/.keras</strong>); la rama visual se cuantiza y se convierte a <strong>LiteRT</strong> para la
-                        tablet, y el modelo se exporta a <strong>ONNX</strong> (el «pasaporte» interoperable) para servirlo con ONNX Runtime.{' '}
+                        Se guarda en el formato nativo (<strong>state_dict/.keras</strong>); la rama visual se convierte a .tflite con <strong>LiteRT Torch</strong>
+                        (o con model.export de Keras) y después se cuantiza con LiteRT Quantizer para la tablet (también puede ir como .pte con ExecuTorch
+                        o como .onnx con ONNX Runtime), y el modelo se exporta a <strong>ONNX</strong> (el «pasaporte») para servirlo con ONNX Runtime.{' '}
                         <strong>torch.export</strong> es el sucesor de TorchScript.
                     </p>
                 </div>
@@ -1359,12 +1361,12 @@
                                 Usar <strong>PyTorch</strong> es <strong>cocinar paso a paso</strong>, con el bucle escrito a mano: limpiar la olla
                                 (<span className="inline-code">zero_grad</span>), cocinar (<span className="inline-code">forward</span>),
                                 probar y corregir (<span className="inline-code">backward</span>) y servir
-                                (<span className="inline-code">step</span>). Más trabajo, pero control total: ideal para precisión mixta,
-                                acumulación de gradientes o investigación.
+                                (<span className="inline-code">step</span>). Más trabajo, pero control total: ideal para precisión mixta
+                                o acumulación de gradientes.
                             </p>
                             <p>
-                                Y <strong>Keras 3</strong> es una cocina con tres fogones intercambiables: la misma receta corre sobre TF,
-                                PyTorch o JAX con solo cambiar el fogón (una variable de entorno).
+                                Y <strong>Keras 3</strong> es una cocina con tres fogones: el fogón (TF, PyTorch o JAX) se elige antes de empezar,
+                                con una variable de entorno fijada antes de importar Keras, y no se cambia a mitad de la receta.
                             </p>
                         </>
                     ),
@@ -1379,9 +1381,9 @@
                         </p>
                         <p>
                             <strong>PyTorch</strong> deja el <strong>bucle de entrenamiento explícito</strong> en manos del programador.
-                            Esa transparencia (zero_grad → forward → backward → step) es la preferida en investigación —desde 2019,
-                            la mayoría de los artículos con código de las grandes conferencias usa PyTorch— y facilita técnicas finas como la
-                            precisión mixta o el recálculo de activaciones (<em>gradient checkpointing</em>).
+                            Esa transparencia (zero_grad → salida y pérdida → backward → step) deja cada paso a la vista: el Capítulo 3.2
+                            la aprovecha para añadir la precisión mixta y la acumulación de gradientes, y trata también la recomputación de
+                            activaciones (<em>activation checkpointing</em>).
                         </p>
                         <CodeWindow title="keras_vs_pytorch.py">{
 `# Keras: el bucle está oculto en model.fit
@@ -1397,9 +1399,10 @@ for x, y in dataloader:
     optimizador.step()            # actualizar pesos`
                         }</CodeWindow>
                         <p>
-                            <strong>Keras 3</strong> (finales de 2023) volvió a Keras <strong>agnóstico del motor</strong> (<em>backend</em>): el mismo código
-                            corre sobre TensorFlow, PyTorch o JAX cambiando <span className="inline-code">os.environ['KERAS_BACKEND']</span>.
-                            Se prototipa con la simplicidad de Keras y se despliega con el <em>backend</em> que más convenga, sin reescribir el modelo.
+                            <strong>Keras 3</strong> (2023) corre sobre varios motores (<em>backend</em>): el motor se fija con{' '}
+                            <span className="inline-code">os.environ['KERAS_BACKEND']</span> antes de importar Keras, y no se puede cambiar después.
+                            Un modelo pasa de un motor a otro sin reescribirse si sus componentes propios usan operaciones independientes del motor,
+                            como las de <span className="inline-code">keras.ops</span>.
                         </p>
                     </div>
                 ),
@@ -1410,13 +1413,13 @@ for x, y in dataloader:
                         { texto: 'Convertir automáticamente el modelo a TensorFlow para desplegarlo luego con LiteRT.', correcta: false, justificacion: <>Keras 3 no convierte modelos entre <em>frameworks</em>: el motor se elige antes de importar keras, y la conversión a LiteRT es un paso aparte.</> },
                         { texto: 'Entrenar sin GPU a la misma velocidad, porque compila el modelo para la CPU.', correcta: false, justificacion: <>El motor sigue usando la GPU cuando está disponible; Keras 3 abstrae el <em>framework</em> subyacente, no el hardware de cómputo.</> },
                         { texto: 'Exportar cualquier modelo a ONNX sin un paso de exportación explícito.', correcta: false, justificacion: 'La exportación a ONNX sigue siendo un paso explícito; Keras 3 resuelve la portabilidad del motor de entrenamiento, no la serialización para el despliegue.' },
-                        { texto: 'Correr el mismo código en TensorFlow, PyTorch o JAX con una variable de entorno.', correcta: true, justificacion: 'Keras 3 es agnóstico del motor: con os.environ["KERAS_BACKEND"] = "torch", "tensorflow" o "jax", el mismo modelo corre sobre cualquiera de los tres, sin reescribirlo.' },
+                        { texto: 'Correr el mismo código en TensorFlow, PyTorch o JAX con una variable de entorno.', correcta: true, justificacion: 'Con os.environ["KERAS_BACKEND"] fijado antes de importar Keras, un modelo hecho con capas integradas, o con componentes propios escritos con keras.ops, corre sobre TensorFlow, PyTorch o JAX sin reescribirlo.' },
                     ],
                 },
             },
             {
                 id: 2, num: '02', icon: 'fa-gauge-high', badgeColor: 'teal',
-                title: <><em>Pipelines</em> de datos: que la GPU nunca espere</>,
+                title: <><em>Pipelines</em> de datos: que la GPU espere lo menos posible</>,
                 duracion: '≈ 5 min',
                 video: {
                     titulo: 'Input Data Pipelines - TensorFlow Essentials #4',
@@ -1424,7 +1427,7 @@ for x, y in dataloader:
                     url: 'https://www.youtube.com/watch?v=f6XVfgJTbp4',
                     descripcion: 'Tutorial en inglés sobre la construcción de flujos de entrada con tf.data en TensorFlow, como complemento del orden map → cache → shuffle → batch → prefetch.',
                 },
-                objetivo: <>Comprender por qué un <em>pipeline</em> de datos eficiente (tf.data con prefetch/cache o DataLoader con num_workers/pin_memory) evita la hambruna de GPU (<em>GPU starvation</em>), solapando la preparación en CPU con el entrenamiento en GPU.</>,
+                objetivo: <>Comprender por qué un <em>pipeline</em> de datos eficiente (tf.data con prefetch/cache o DataLoader con num_workers/pin_memory) reduce la «hambruna de GPU», solapando la preparación en CPU con el entrenamiento en GPU.</>,
                 analogia: {
                     tipo: 'tip',
                     titulo: 'Analogía: el restaurante con cocina veloz y meseros lentos',
@@ -1433,13 +1436,16 @@ for x, y in dataloader:
                             <p>
                                 La <strong>GPU es una cocina carísima y rapidísima</strong>; la <strong>CPU son los meseros</strong> que
                                 preparan y traen cada bandeja de datos. Si los meseros traen un plato, esperan a que la cocina termine y
-                                solo entonces preparan el siguiente, la cocina pasa buena parte del tiempo <strong>ociosa</strong>: eso es la
-                                <strong> hambruna de GPU</strong> (<em>GPU starvation</em>).
+                                solo entonces preparan el siguiente, la cocina pasa buena parte del tiempo <strong>ociosa</strong>: el curso lo llama
+                                <strong> «hambruna de GPU»</strong>.
                             </p>
                             <p>
-                                El <strong>prefetch</strong> es contratar meseros que preparan el lote N+1 <em>mientras</em> la cocina aún
-                                trabaja el lote N. El cuello de botella desaparece: la cocina no para nunca. En PyTorch ese rol lo cumplen los{' '}
-                                <span className="inline-code">num_workers</span> del DataLoader y <span className="inline-code">pin_memory</span>.
+                                La precarga (<strong>prefetch</strong>) es que alguien prepare el lote N+1 <em>mientras</em> la cocina trabaja
+                                el lote N: el paso dura el mayor de los dos tiempos y no la suma. Si los meseros tardan más que la cocina, la
+                                precarga no basta y hacen falta más meseros: en PyTorch, los{' '}
+                                <span className="inline-code">num_workers</span> del DataLoader, con los que llega también su precarga
+                                (<span className="inline-code">prefetch_factor</span>). <span className="inline-code">pin_memory</span> es otra
+                                cosa: con CUDA, acelera la copia a la GPU.
                             </p>
                         </>
                     ),
@@ -1456,21 +1462,23 @@ for x, y in dataloader:
                             En <strong>tf.data</strong> el orden importa: <span className="inline-code">map(AUTOTUNE)</span> preprocesa en
                             paralelo, <span className="inline-code">cache()</span> guarda el resultado, luego{' '}
                             <span className="inline-code">shuffle</span> y <span className="inline-code">batch</span>, y{' '}
-                            <span className="inline-code">prefetch(AUTOTUNE)</span> va <strong>siempre al final</strong>.
-                            En PyTorch, el <span className="inline-code">DataLoader</span> consigue lo mismo con{' '}
-                            <span className="inline-code">num_workers</span> (procesos que cargan en paralelo) y{' '}
-                            <span className="inline-code">pin_memory=True</span> (transferencia más rápida a la GPU).
+                            <span className="inline-code">prefetch(AUTOTUNE)</span> cierra la cadena, como recomienda la referencia para la mayoría de los flujos.
+                            En PyTorch, el <span className="inline-code">DataLoader</span> reparte la carga con{' '}
+                            <span className="inline-code">num_workers</span> (procesos que cargan en paralelo y traen su propia precarga,{' '}
+                            <span className="inline-code">prefetch_factor</span>) y, con CUDA,{' '}
+                            <span className="inline-code">pin_memory=True</span> acelera la copia a la GPU; la caché no figura entre sus funciones.
                         </p>
                         <CodeWindow title="pipeline.py">{
-`# tf.data — prefetch SIEMPRE al final
+`# tf.data — prefetch al final
 ds = (ds.map(preprocesar, num_parallel_calls=tf.data.AUTOTUNE)
         .cache()
         .shuffle(1000).batch(32)
         .prefetch(tf.data.AUTOTUNE))   # solapa CPU(N+1) con GPU(N)
 
-# PyTorch — equivalente con el DataLoader
+# PyTorch — DataLoader con procesos de carga (sin caché propia)
 loader = DataLoader(dataset, batch_size=32, shuffle=True,
-                    num_workers=4, pin_memory=True)`
+                    num_workers=4,
+                    pin_memory=torch.cuda.is_available())`
                         }</CodeWindow>
                     </div>
                 ),
@@ -1496,21 +1504,21 @@ loader = DataLoader(dataset, batch_size=32, shuffle=True,
                     descripcion: 'Explicación en español de por qué una GPU entrena modelos más rápido que una CPU: miles de núcleos sencillos en paralelo frente a pocos núcleos rápidos. El hardware citado es de 2019, pero el principio sigue vigente.',
                     complemento: { titulo: 'Automatic mixed precision examples', canal: 'PyTorch Foundation, documentación oficial, en inglés', url: 'https://docs.pytorch.org/docs/stable/notes/amp_examples.html' },
                 },
-                objetivo: 'Entender la diferencia entre núcleos CUDA y Tensor Cores, qué son FP16/BF16, por qué la VRAM es el recurso escaso y cómo la precisión mixta acelera el entrenamiento hasta 2–3× y reduce sobre todo la memoria de las activaciones (el ahorro total es menor que la mitad).',
+                objetivo: 'Entender la diferencia entre núcleos CUDA y Tensor Cores, qué son FP16 y BF16, qué llena la VRAM y por qué la precisión mixta reduce sobre todo la memoria de las activaciones (el ahorro total es menor que la mitad, o incluso negativo).',
                 analogia: {
                     tipo: 'warn',
                     titulo: 'Analogía: la despulpadora veloz y la bodega que se llena',
                     contenido: (
                         <>
                             <p>
-                                Los <strong>Tensor Cores</strong> son como una <strong>despulpadora industrial</strong> diseñada para una
-                                sola tarea —multiplicar y acumular matrices— a una velocidad que los núcleos CUDA de propósito general no
-                                alcanzan. Pero solo trabajan a tope si les dan el café en el formato que esperan: <strong>16 bits</strong>.
+                                Si la GPU es la <strong>despulpadora</strong>, los <strong>Tensor Cores</strong> son una pieza especializada de esa
+                                máquina: multiplican y acumulan matrices, y rinden más cuando el café llega en el formato que esperan:
+                                <strong>16 bits</strong> (en la T4, FP16).
                             </p>
                             <p>
                                 La <strong>VRAM es la bodega</strong> de la plaza de mercado: no importa cuántos camiones de datos lleguen, si la
                                 bodega se llena, el proceso se detiene (CUDA out of memory). Guardar las activaciones en <strong>16 bits en vez de
-                                32</strong> es empacar esa parte del café en la mitad del volumen, y la despulpadora vuela. Pero los{' '}
+                                32</strong> es empacar esa parte del café en cerca de la mitad del volumen. Pero los{' '}
                                 <strong>pesos maestros</strong>, sus gradientes y los estados de Adam se conservan en FP32 (la copia «oficial» para
                                 no perder precisión al acumular): la bodega gana espacio, aunque no el doble.
                             </p>
@@ -1522,14 +1530,18 @@ loader = DataLoader(dataset, batch_size=32, shuffle=True,
                     <div>
                         <p>
                             Una GPU moderna tiene dos tipos de unidades: los <strong>núcleos CUDA</strong>, de propósito general, y los
-                            <strong> Tensor Cores</strong> (desde Volta, 2017), especializados en multiplicación-acumulación de matrices.
-                            En una A100, los CUDA dan ≈19,5 TFLOPS en FP32, pero los Tensor Cores alcanzan ≈312 TFLOPS en FP16: un salto enorme.
+                            <strong> Tensor Cores</strong> (uno de los rasgos de la arquitectura Volta, la de la V100), especializados en
+                            multiplicación-acumulación de matrices. En una A100, NVIDIA da como picos 19,5 TFLOPS en FP32 y 78 en FP16 sin Tensor
+                            Cores, y 312 en FP16 con ellos: 16 veces la cifra en FP32, pero 4 veces a igual precisión. Son picos teóricos, no
+                            tiempos medidos.
                         </p>
                         <p>
                             La <strong>VRAM</strong> almacena a la vez pesos, estados del optimizador, gradientes, activaciones y el lote de entrada.
-                            Es el recurso más escaso: cuando se agota, llega el temido CUDA OOM. La <strong>precisión mixta</strong> realiza la
+                            En los entornos gratuitos suele ser el primer límite que aparece al crecer el modelo o el lote (criterio del curso):
+                            cuando se agota, llega el CUDA OOM. La <strong>precisión mixta</strong> realiza la
                             mayoría de los cálculos en <strong>16 bits</strong> (FP16 o BF16) sobre los Tensor Cores, manteniendo los pesos maestros
-                            en FP32 por estabilidad. BF16 (preferido en Ampere o posteriores) iguala el rango de FP32 sin escalado; FP16 requiere
+                            en FP32 por estabilidad. BF16, que los Tensor Cores aceptan desde la capacidad de cómputo 8.0 (A100), tiene el rango
+                            de FP32 y no necesita escalado; FP16, el único de 16 bits que aceptan los Tensor Cores de la T4, requiere
                             <em> escalado de pérdida</em>.
                         </p>
                         <CodeWindow title="amp.py">{
@@ -1549,11 +1561,11 @@ keras.mixed_precision.set_global_policy("mixed_float16")`
                 ),
                 formula: String.raw`$$\text{VRAM}_{\text{pesos}} \approx 2N\ \text{GB} \quad(N\ \text{mil millones de parámetros en FP16})$$`,
                 mcq: {
-                    pregunta: 'Una T4 (16 GB) no admite un lote de 64 imágenes en FP32. ¿Qué cambia en la memoria al activar la precisión mixta (AMP)?',
+                    pregunta: 'En la T4 de la calculadora, ResNet-50 con Adam y lote 256 no cabe en FP32. ¿Qué cambia en la memoria al activar la precisión mixta (autocast)?',
                     opciones: [
                         { texto: 'Todo el modelo pasa a 16 bits y la VRAM total ocupada baja justo a la mitad.', correcta: false, justificacion: 'AMP no pasa todo a 16 bits: los pesos maestros, sus gradientes y los estados de Adam siguen en FP32, así que el ahorro total es menor que la mitad.' },
                         { texto: 'Nada en la memoria: AMP solo acelera el cálculo sin cambiar lo que ocupa la VRAM.', correcta: false, justificacion: 'Sí cambia: las activaciones, que suelen dominar la memoria en una CNN con lotes grandes, se guardan en 16 bits.' },
-                        { texto: 'Las activaciones ocupan cerca de la mitad; los pesos maestros siguen en FP32.', correcta: true, justificacion: 'Las activaciones se guardan en 16 bits y ocupan cerca de la mitad; los pesos maestros, sus gradientes y los estados de Adam siguen en FP32. El ahorro total es del orden de un tercio en una CNN mediana (≈31 % en ResNet-18 con lote 32), y además se activan los Tensor Cores (hasta 2–3× más rápido).' },
+                        { texto: 'Las activaciones ocupan cerca de la mitad; los pesos maestros siguen en FP32.', correcta: true, justificacion: 'Las activaciones se guardan en 16 bits y ocupan cerca de la mitad; los pesos maestros, sus gradientes y los estados de Adam siguen en FP32. La calculadora estima 22,4 GB en FP32 y 12,1 GB con autocast y lote 256, que caben en los 14,5 GB útiles; en velocidad, la guía de NVIDIA da hasta 3× en los modelos más intensivos en aritmética.' },
                         { texto: 'El lote se reduce solo a 32 imágenes para que el entrenamiento quepa en la VRAM.', correcta: false, justificacion: 'AMP no toca el tamaño de lote; reducirlo es otra palanca, que decide el ingeniero.' },
                     ],
                 },
@@ -1582,7 +1594,7 @@ keras.mixed_precision.set_global_policy("mixed_float16")`
                             <p>
                                 Pero un buen DT <strong>no entrena lo imposible</strong>: no pone a jugar con el balón cuadrado. Una transformación
                                 que rompe la realidad de la clase —voltear una señal de tránsito, teñir de verde una pústula de roya— le enseña al
-                                modelo cosas falsas. Y solo se entrena <strong>antes</strong> del partido (en train), nunca durante la evaluación.
+                                modelo cosas falsas. Y, por lo general, solo se entrena <strong>antes</strong> del partido (en train), no durante la evaluación.
                             </p>
                         </>
                     ),
@@ -1599,8 +1611,9 @@ keras.mixed_precision.set_global_policy("mixed_float16")`
                             que combinan dos imágenes y sus etiquetas.
                         </p>
                         <p>
-                            Dos reglas de oro: se aplica <strong>solo al conjunto de entrenamiento</strong> (jamás a validación/test, que deben
-                            reflejar datos reales) y debe <strong>respetar la semántica</strong> de la clase. Una transformación que altera la
+                            Dos reglas de oro: por lo general se aplica <strong>solo al conjunto de entrenamiento</strong> (validación y prueba pasan
+                            sin transformaciones aleatorias, para que la métrica sea la de datos reales; el aumento en tiempo de prueba es una
+                            excepción que el Capítulo 3.3 no usa) y debe <strong>respetar la semántica</strong> de la clase. Una transformación que altera la
                             información diagnóstica no ayuda: confunde al modelo con etiquetas que ya no corresponden a la imagen.{' '}
                             <span className="inline-code">Normalize</span> no es un aumento: es un preprocesamiento que se aplica igual en
                             entrenamiento, validación y prueba.
@@ -1675,21 +1688,22 @@ val_tfms = v2.Compose([
                         <p>
                             Para guardar un modelo se prefiere su <strong>formato nativo</strong>: en PyTorch el{' '}
                             <span className="inline-code">state_dict</span> (solo los pesos, no la clase), en Keras el archivo{' '}
-                            <span className="inline-code">.keras</span>. Pero un <span className="inline-code">.pth</span> y un{' '}
-                            <span className="inline-code">.keras</span> son <strong>dos implementaciones equivalentes</strong>, no el mismo objeto:
-                            para portabilidad real conviene un único <em>framework</em> y <strong>ONNX como pasaporte interoperable</strong>.
+                            <span className="inline-code">.keras</span>. Un <span className="inline-code">.pth</span> (el <span className="inline-code">state_dict</span> de PyTorch) y un{' '}
+                            <span className="inline-code">.keras</span> (el archivo de Keras 3) sirven para <strong>guardar</strong> y volver a cargar en su propio
+                            marco: no se despliegan tal cual. Para desplegar, se exporta un solo modelo, por ejemplo a <strong>ONNX</strong>, y se comprueba la paridad.
                         </p>
                         <p>
                             <strong>ONNX</strong> (Open Neural Network Exchange) es un formato abierto que permite entrenar en un <em>framework</em> y ejecutar
-                            en otro, o en C++/móvil, sin reescribir. En PyTorch, <span className="inline-code">torch.export</span> (disponible desde
-                            PyTorch 2.1) es el <strong>sucesor de TorchScript</strong> (declarado obsoleto en la documentación de PyTorch 2.9): captura
-                            el grafo en un archivo <span className="inline-code">.pt2</span>, que se carga con{' '}
-                            <span className="inline-code">torch.export.load</span>; para correr sin Python hacen falta AOTInductor o ExecuTorch.
+                            en otro, o en C++/móvil, sin reescribir. En PyTorch, <span className="inline-code">torch.export</span> reemplaza a
+                            <strong>TorchScript</strong>, que la documentación declara obsoleto (las notas de la 2.10 añadieron avisos a{' '}
+                            <span className="inline-code">torch.jit</span>): captura el grafo en un archivo <span className="inline-code">.pt2</span>, que se carga con{' '}
+                            <span className="inline-code">torch.export.load</span>, sin la clase pero con PyTorch; lo compilado por AOTInductor corre sin Python, y
+                            ExecuTorch produce otro archivo, el <span className="inline-code">.pte</span>.
                             Desde PyTorch 2.9 es, además, la base del exportador ONNX predeterminado: sin{' '}
                             <span className="inline-code">external_data=False</span>, los pesos van a un archivo aparte{' '}
-                            <span className="inline-code">.onnx.data</span>. Para el borde, <strong>LiteRT</strong> (antes TF Lite) y la{' '}
-                            <strong>cuantización tras el entrenamiento</strong> a INT8 reducen tamaño y latencia para correr en un Android de
-                            gama media sin conectividad.
+                            <span className="inline-code">.onnx.data</span>. Para el borde, <strong>LiteRT</strong> (antes TensorFlow Lite) y la{' '}
+                            <strong>cuantización tras el entrenamiento</strong> a INT8 reducen el tamaño; la latencia y la exactitud se miden en el
+                            Android de gama media, sin conexión, donde va a correr el modelo.
                         </p>
                         <CodeWindow title="exportar.py">{
 `# Exportar a ONNX en un único archivo + verificar consistencia

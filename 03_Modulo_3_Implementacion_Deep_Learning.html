@@ -340,12 +340,13 @@
                 resnet18: { nombre: 'ResNet-18', tipo: 'cnn', P: 11689512, a32: 22.18e6, a16: 12.15e6, entrada: IMG, medidaConEntrada: true },
                 mobilenetv3l: { nombre: 'MobileNetV3-L', tipo: 'cnn', P: 5483032, a32: 44.11e6, a16: 23.31e6, entrada: IMG, medidaConEntrada: true },
                 mlp: { nombre: 'MLP 784-256-128-10', tipo: 'mlp', P: 235146, a32: 1168 * 4, a16: null, entrada: 784 * 4, medidaConEntrada: true },
-                transformer125m: { nombre: 'Transformer 125M (L = 12, h = 768, a = 12, v = 50.257)', tipo: 'transformer', P: 124439808, L: 12, h: 768, a: 12, v: 50257 },
+                transformer125m: { nombre: 'Transformer 125M (L = 12, h = 768, a = 12, v = 50 257)', tipo: 'transformer', P: 124439808, L: 12, h: 768, a: 12, v: 50257 },
                 personalizado: { nombre: 'Personalizado', tipo: 'personalizado' }
             };
-            /* Capacidad nominal (GB decimales) y reserva fija para el contexto CUDA (estimación). */
+            /* Capacidad (GB decimales): la nominal, salvo la T4, que toma ≈15 GB utilizables de sus 16 GB nominales
+               (supuesto del curso, sin medición propia); reserva fija para el contexto CUDA (estimación). */
             var GPUS = {
-                t4: { nombre: 'T4 de Colab (≈15 GB visibles)', cap: 15e9 },
+                t4: { nombre: 'T4 (≈15 GB utilizables)', cap: 15e9 },
                 p100: { nombre: 'P100 de Kaggle (16 GB)', cap: 16e9 },
                 l4: { nombre: 'L4 (24 GB)', cap: 24e9 },
                 a100_40: { nombre: 'A100 (40 GB)', cap: 40e9 },
@@ -1500,12 +1501,12 @@
                 <h3>Objetivo general del módulo</h3>
                 <p>
                     Pasar del <em>qué</em> y el <em>porqué</em> del aprendizaje profundo al <strong>cómo, dónde y con qué</strong>:
-                    dominar las herramientas de software (marcos de trabajo o <em>frameworks</em>), el hardware acelerado (GPU y nube)
+                    dominar las herramientas de <em>software</em> (marcos de trabajo o <em>frameworks</em>), el <em>hardware</em> acelerado (GPU y nube)
                     y los flujos de datos (<em>pipelines</em>) y el despliegue que transforman ecuaciones matemáticas en sistemas de inteligencia artificial
                     funcionales y desplegables, con criterio técnico, económico y ético para el contexto colombiano.
                 </p>
 
-                <Box type="info" label="Analogía local — la cadena del café de exportación">
+                <Box type="info" label="Analogía (ilustrativa) · la cadena del café de exportación">
                     Un caficultor del Huila puede conocer a la perfección la agronomía de su cultivo, pero para que el grano llegue
                     a una taza en Tokio necesita tres eslabones más: un <strong>beneficiadero</strong> con procesos estandarizados (los
                     marcos de trabajo o <em>frameworks</em>), <strong>maquinaria potente</strong> —la despulpadora industrial— con la
@@ -1518,14 +1519,14 @@
                 <Pipeline steps={[
                     { num: 1, title: 'Frameworks', desc: 'Beneficiadero: TF/Keras 3 y PyTorch' },
                     { num: 2, title: 'Cómputo (HPC)', desc: 'Maquinaria y energía: GPU, Colab y Kaggle' },
-                    { num: 3, title: 'Pipelines y despliegue', desc: 'Logística: datos, aumento de datos, ONNX, LiteRT' },
+                    { num: 3, title: 'Pipelines y despliegue', desc: 'Logística: flujos de datos, aumento, exportación y servicio' },
                 ]} />
 
                 <div className="grid md:grid-cols-3 gap-3 my-4">
                     {[
                         { n: '3.1', t: 'Frameworks de Deep Learning (TensorFlow/Keras 3 y PyTorch)', icon: 'Layers' },
                         { n: '3.2', t: 'Computación de alto rendimiento (GPU, Colab y Kaggle)', icon: 'Cpu' },
-                        { n: '3.3', t: 'Pipelines de datos y despliegue (tf.data, ONNX, LiteRT)', icon: 'Share' },
+                        { n: '3.3', t: 'Pipelines de datos y despliegue (tf.data, DataLoader, ONNX, cuantización y FastAPI)', icon: 'Share' },
                     ].map((c, i) => (
                         <div key={i} className="usta-card p-4 flex flex-col gap-2">
                             <span className="inline-flex items-center gap-2 text-primary font-bold">
@@ -1572,14 +1573,14 @@
                     María, Samuel y Daniela, estudiantes de Ingeniería de Sistemas en Colombia, desarrollan una aplicación de visión
                     por computador para detectar enfermedades y plagas del café (<strong>roya, cercospora, ojo de gallo y broca</strong>)
                     usando fotos de celulares. La iniciativa —un caso hipotético— nace en Planadas (Tolima). La roya no es un riesgo menor: entre 2008 y 2011
-                    redujo la producción cafetera de Colombia en un 31 % en promedio <Cita k="angel2020roya" />. Cuentan con <strong>4.200 imágenes etiquetadas</strong>, acceso gratuito a <strong>Colab y Kaggle</strong>,
+                    redujo la producción cafetera de Colombia en un 31 % en promedio <Cita k="angel2020roya" />. Cuentan con <strong>4 200 imágenes etiquetadas</strong>, acceso gratuito a <strong>Colab y Kaggle</strong>,
                     y fundamentos de Deep Learning. En cuatro meses deben tomar decisiones técnicas interdependientes que definirán si
                     el proyecto queda en el aula o llega al campo.
                 </p>
                 <Box type="eth" label="Tensiones del caso (transversales al módulo)">
                     <ul style={{ marginBottom: 0 }}>
                         <li><strong>Marco de trabajo:</strong> Samuel prefiere PyTorch (flexibilidad en investigación); Daniela, TensorFlow/Keras (ecosistema móvil con LiteRT); María propone Keras 3 como puente. El tiempo es limitado.</li>
-                        <li><strong>Cómputo:</strong> solo GPU gratuitas (T4 en Colab, ≈30 h/semana en Kaggle). ¿Bastan? ¿Cómo aplicar precisión mixta y puntos de control (<em>checkpoints</em>) sin perder progreso por desconexiones?</li>
+                        <li><strong>Cómputo:</strong> solo GPU gratuitas: las de Colab, sin tipo de GPU ni límites publicados, y las de Kaggle, una P100 o dos T4 con una cuota de 30 horas por semana, o a veces más (Capítulo 3.2). ¿Bastan? ¿Cómo aplicar precisión mixta y puntos de control (<em>checkpoints</em>) sin perder progreso por desconexiones?</li>
                         <li><strong>Datos:</strong> el conjunto de datos proviene de una sola región y de la estación seca. ¿Cómo generalizar a otras zonas y climas sin generar artefactos con el aumento de datos (<em>data augmentation</em>)?</li>
                         <li><strong>Despliegue:</strong> las fincas carecen de internet estable. El modelo debe correr <em>offline</em> en Android de gama media (cuantización, conversión a LiteRT/ExecuTorch).</li>
                         <li><strong>Ética:</strong> si el modelo falla y un caficultor pierde su cosecha, ¿quién responde? ¿Qué umbrales de confianza o advertencias debe incluir la aplicación? Orientan la respuesta el marco ético colombiano para la IA y la documentación de los límites de uso del modelo <Cita k="guio2021marco, mitchell2019model" />.</li>
@@ -1604,11 +1605,11 @@
                         </div>
                     ))}
                 </div>
-                <Box type="info" label="Contexto local — Colombia en expansión de IA">
-                    La política <strong>CONPES de IA</strong>, aprobada en febrero de 2025 <Cita k="conpes2025ia" />, el programa <strong>ColombIA Inteligente</strong>{' '}
+                <Box type="info" label="Contexto local · Colombia en expansión de IA">
+                    La <strong>Política Nacional de Inteligencia Artificial (CONPES 4144)</strong>, aprobada en febrero de 2025 <Cita k="conpes2025ia" />, el programa <strong>ColombIA Inteligente</strong>{' '}
                     de MinCiencias, que en 2024 abrió su primera convocatoria para financiar proyectos de IA <Cita k="minciencias2024colombia" />, y el creciente ecosistema de empresas emergentes (<em>startups</em>) demandan profesionales que sepan llevar un modelo desde
                     la idea hasta un producto funcional. Las herramientas de estos capítulos desarrollan exactamente esas competencias; y, gracias
-                    a Colab y Kaggle, están al alcance de cualquier estudiante con una cuenta de Google y conexión a internet.
+                    a Colab y Kaggle, están al alcance de cualquier estudiante con conexión a internet, con los límites que describe el Capítulo 3.2.
                 </Box>
 
                 <Referencias claves={['chollet2025deep', 'geron2025hands', 'stevens2020deep', 'zhang2023dive', 'guio2021marco', 'mitchell2019model', 'conpes2025ia', 'angel2020roya', 'minciencias2024colombia']} />
@@ -1849,7 +1850,7 @@
                             <li>Elegir entre las tres API de Keras para una arquitectura dada y justificar la elección.</li>
                             <li>Explicar qué registra Autograd y calcular a mano un gradiente que luego entrega <span className="inline-code">backward()</span>.</li>
                             <li>Escribir y ordenar el bucle de entrenamiento de PyTorch y compararlo con <span className="inline-code">fit()</span> de Keras.</li>
-                            <li>Elegir <em>framework</em> y vía de despliegue para un caso, diciendo de qué condiciones depende la elección.</li>
+                            <li>Elegir marco de trabajo y vía de despliegue para un caso, diciendo de qué condiciones depende la elección.</li>
                         </ol>
                     </Box>
 
@@ -1864,7 +1865,7 @@
                     <Box type="info" label="Analogía (ilustrativa) · la cocina">
                         Quien cocina puede tener los mejores ingredientes y una buena receta, pero sin una cocina —ollas, fogón, un
                         espacio organizado— no prepara nada. Los <strong>datos</strong> son los ingredientes, la{' '}
-                        <strong>matemática</strong> es la receta y el <em>framework</em> es la cocina.
+                        <strong>matemática</strong> es la receta y el marco de trabajo es la cocina.
                     </Box>
 
                     {/* ============== 1. TensorFlow + Keras ============== */}
@@ -1915,7 +1916,7 @@
                     </p>
                     <p>
                         Keras 3 es una reescritura completa que corre sobre JAX, TensorFlow, PyTorch u OpenVINO, este último solo para
-                        inferencia <Cita k="keras3_intro" p="primer párrafo" />. Keras no es un <em>framework</em> autónomo: necesita un
+                        inferencia <Cita k="keras3_intro" p="primer párrafo" />. Keras no es un marco de trabajo autónomo: necesita un
                         motor (<em>backend</em>) que haga el cómputo <Cita k="chollet2025deep" p="cap. 3, «How these frameworks relate to each other»" />.
                         La sección 3 vuelve sobre esto.
                     </p>
@@ -1963,13 +1964,13 @@ modelo = keras.Sequential([
     keras.layers.Dense(128, activation='relu'),
     keras.layers.Dropout(0.3),
     keras.layers.Dense(64, activation='relu'),
-    keras.layers.Dense(1, activation='sigmoid')
+    keras.layers.Dense(1)                     # sin activación: logits
 ])
 
 modelo.compile(
     optimizer='adam',
-    loss='binary_crossentropy',
-    metrics=['accuracy']
+    loss=keras.losses.BinaryCrossentropy(from_logits=True),
+    metrics=[keras.metrics.BinaryAccuracy(threshold=0.0)]
 )
 modelo.summary()   # 8 961 parámetros`} />
                                 </>
@@ -1989,7 +1990,7 @@ x = keras.layers.Conv2D(32, 3, activation='relu')(entrada_imagen)
 x = keras.layers.GlobalAveragePooling2D()(x)
 
 combinado = keras.layers.concatenate([x, entrada_finca])
-salida = keras.layers.Dense(1, activation='sigmoid')(combinado)
+salida = keras.layers.Dense(1)(combinado)   # logits
 
 modelo = keras.Model(
     inputs=[entrada_imagen, entrada_finca],
@@ -2012,7 +2013,7 @@ class RedRepetida(keras.Model):
         super().__init__()
         self.entrada = keras.layers.Dense(64, activation='relu')
         self.bloque = keras.layers.Dense(64, activation='relu')
-        self.salida = keras.layers.Dense(1, activation='sigmoid')
+        self.salida = keras.layers.Dense(1)          # logits
 
     def call(self, x, pasos=3):
         h = self.entrada(x)
@@ -2029,7 +2030,9 @@ print(modelo(x, pasos=6).shape)    # (5, 1), con seis: mismos pesos, otra profun
                         },
                     ]} />
                     <Box type="code" label="Lectura del código">
-                        Los tres bloques corren tal como están (se ejecutaron con Keras 3.13.2). El primero es una pila: basta{' '}
+                        Los tres bloques corren tal como están (se ejecutaron con Keras 3.13.2). Los tres terminan en una capa sin activación, que entrega <em>logits</em>, como el{' '}
+                        <span className="inline-code">ClasificadorAgua</span> de la sección 2; la nota técnica de la sección 3 explica
+                        por qué. El primero es una pila: basta{' '}
                         <span className="inline-code">Sequential</span>. El segundo tiene dos entradas, y por eso{' '}
                         <span className="inline-code">Sequential</span> ya no alcanza. El tercero aplica una capa dentro de un bucle cuyo número de vueltas se decide en cada llamada: la profundidad deja de ser fija, el modelo ya no es un grafo fijo de capas y hace falta la subclase.
                         Criterio del curso: se empieza por la API más sencilla que exprese la arquitectura.
@@ -2206,7 +2209,7 @@ print(modelo(torch.zeros(5, 4)).shape)   # torch.Size([5, 1])`} />
                         <li><strong>Transformers, de Hugging Face.</strong> En el artículo que la presentó, de 2020, sus modelos estaban disponibles tanto en PyTorch como en TensorFlow <Cita k="wolf2020transformers" p="§5" />. En su versión 5 se retiraron las partes de TensorFlow y de JAX, para concentrarse en PyTorch <Cita k="hf_transformers_v5" p="«Removal of TensorFlow and Jax»" />.</li>
                         <li><strong><span className="inline-code">torch.export</span>.</strong> Produce, a partir de un módulo, un grafo trazado de antemano (AOT, <em>ahead-of-time</em>) que representa solo el cómputo con tensores y que puede ejecutarse con otras entradas o guardarse <Cita k="pytorch_export" p="«Overview»" />. Reemplaza a TorchScript, que la documentación declara obsoleto <Cita k="pytorch_jit" p="aviso inicial" />. Desde PyTorch 2.9, el exportador a ONNX usa por defecto esta vía <Cita k="pytorch_v29" p="«Backwards Incompatible Changes»" />.</li>
                         <li><strong>ONNX y ONNX Runtime.</strong> ONNX es un formato abierto para representar modelos, con un conjunto común de operadores y un formato de archivo común <Cita k="onnx_docs" p="página de inicio" />. ONNX Runtime es un acelerador multiplataforma que ejecuta modelos de PyTorch, TensorFlow o Keras, entre otros <Cita k="onnxruntime_docs" p="«Welcome to ONNX Runtime»" />.</li>
-                        <li><strong>Servir modelos.</strong> TorchServe está en mantenimiento limitado: su aviso dice que ya no se mantiene activamente y que no hay planes de actualizaciones, correcciones ni parches de seguridad <Cita k="torchserve_repo" p="README, «Limited Maintenance»" />. Triton Inference Server es un software de código abierto para servir inferencia, que despliega modelos de varios <em>frameworks</em>, entre ellos TensorRT, PyTorch y ONNX <Cita k="triton_server" p="README" />. El Capítulo 3.3 muestra la vía más sencilla, que es la que usa el curso: una API propia sobre ONNX Runtime.</li>
+                        <li><strong>Servir modelos.</strong> TorchServe está en mantenimiento limitado: su aviso dice que ya no se mantiene activamente y que no hay planes de actualizaciones, correcciones ni parches de seguridad <Cita k="torchserve_repo" p="README, «Limited Maintenance»" />. Triton Inference Server es un <em>software</em> de código abierto para servir inferencia, que despliega modelos de varios marcos de trabajo, entre ellos TensorRT, PyTorch y ONNX <Cita k="triton_server" p="README" />. El Capítulo 3.3 muestra la vía más sencilla, que es la que usa el curso: una API propia sobre ONNX Runtime.</li>
                         <li><strong><span className="inline-code">torch.compile</span>.</strong> Se apoya en dos piezas: TorchDynamo, un compilador en tiempo de ejecución que modifica el <em>bytecode</em> de Python antes de ejecutarlo, y TorchInductor, que genera el código para GPU y para CPU. Para TorchInductor, sus autores reportan, como media geométrica sobre más de 180 modelos en una GPU NVIDIA A100, una aceleración de 2,27 veces en inferencia y de 1,41 veces en entrenamiento <Cita k="ansel2024pytorch" p="resumen, p. 1" />. La primera ejecución tarda más, porque es cuando se compila <Cita k="pytorch2x" p="«User Experience»" />, y en una GPU de escritorio las aceleraciones medidas fueron menores que en una de servidor <Cita k="pytorch2x" p="«Caveats»" />.</li>
                         <li><strong>ExecuTorch.</strong> Es la solución de PyTorch para inferencia en dispositivos de borde, de teléfonos a sistemas embebidos <Cita k="executorch_docs" p="página principal" />. PyTorch Mobile ya no tiene soporte activo y su documentación remite a ExecuTorch <Cita k="pytorch_mobile_docs" p="nota inicial" />.</li>
                         <li><strong>TPU.</strong> PyTorch/XLA, el paquete que conectaba PyTorch con las Cloud TPU, está declarado obsoleto y lo reemplaza TorchTPU <Cita k="pytorch_xla_repo" p="README, aviso" />.</li>
@@ -2217,7 +2220,7 @@ print(modelo(torch.zeros(5, 4)).shape)   # torch.Size([5, 1])`} />
                         Depende de a quién se pregunte y cuándo. En la encuesta de 2024 de la Python Software Foundation y JetBrains,
                         con más de 30 000 participantes, el 38 % dijo entrenar modelos o generar predicciones con ellos{' '}
                         <Cita k="psfjetbrains2024survey" p="«Data Science»" />. En la figura de esa sección, sobre los{' '}
-                        <em>frameworks</em> usados para esas tareas, PyTorch aparece con 66 %, TensorFlow con 49 % y Keras con 30 %{' '}
+                        marcos de trabajo usados para esas tareas, PyTorch aparece con 66 %, TensorFlow con 49 % y Keras con 30 %{' '}
                         <Cita k="psfjetbrains2024survey" p="«Frameworks for ML model training and prediction»" />. Para la
                         investigación, el dato que suele citarse es más viejo y más frágil: viene de una revista en línea, no de una
                         publicación arbitrada. Un recuento publicado en 2019 en <em>The Gradient</em> clasificó los artículos de varias conferencias según mencionaran
@@ -2242,7 +2245,7 @@ print(modelo(torch.zeros(5, 4)).shape)   # torch.Size([5, 1])`} />
                         <table>
                             <thead><tr><th>Aspecto</th><th>TensorFlow con Keras</th><th>PyTorch</th></tr></thead>
                             <tbody>
-                                <tr><td>Origen</td><td>Google; primera versión en noviembre de 2015</td><td>Meta; primera versión en enero de 2017; desde 2022 en la Linux Foundation</td></tr>
+                                <tr><td>Origen</td><td>Google; primera versión en noviembre de 2015</td><td>Primera versión en enero de 2017; en 2022 pasó de Meta a la Linux Foundation</td></tr>
                                 <tr><td>Ejecución por defecto</td><td>Inmediata desde la versión 2</td><td>Inmediata</td></tr>
                                 <tr><td>Captura de un grafo</td><td><span className="inline-code">tf.function</span></td><td><span className="inline-code">torch.compile</span> (al ejecutar) y <span className="inline-code">torch.export</span> (de antemano)</td></tr>
                                 <tr><td>Construcción del modelo</td><td>Tres API de Keras: Sequential, funcional y subclases</td><td>Clases que heredan de <span className="inline-code">nn.Module</span></td></tr>
@@ -2277,17 +2280,17 @@ modelo = keras.Sequential([
     keras.layers.Dense(64, activation='relu'),
     keras.layers.Dropout(0.3),
     keras.layers.Dense(32, activation='relu'),
-    keras.layers.Dense(1, activation='sigmoid')
+    keras.layers.Dense(1)                     # sin activación: logits
 ])
 modelo.compile(optimizer='adam',
-               loss='binary_crossentropy',
-               metrics=['accuracy'])
+               loss=keras.losses.BinaryCrossentropy(from_logits=True),
+               metrics=[keras.metrics.BinaryAccuracy(threshold=0.0)])
 
 # Entrenar: fit() hace el bucle y aparta el 20 % final para validar
 historia = modelo.fit(X_train, y_train,
                       validation_split=0.2,
                       epochs=20, batch_size=32, verbose=0)
-print(historia.history['val_accuracy'][-1])
+print(historia.history['val_binary_accuracy'][-1])
 
 # Evaluar en datos que el modelo no vio
 perdida, exactitud = modelo.evaluate(X_test, y_test, verbose=0)
@@ -2343,23 +2346,38 @@ with torch.no_grad():
     probabilidades = torch.sigmoid(logits)
     print(exactitud(logits, torch.from_numpy(y_test).to(device)))`} />
                     <Box type="code" label="Lectura del código">
-                        Los dos flujos hacen lo mismo: la misma red (2 433 parámetros en ambos), la misma partición, veinte épocas y
-                        exactitud en validación y en prueba. En una ejecución con Keras 3.13.2 y PyTorch 2.14.1, la exactitud en prueba
-                        fue 0,995 con Keras y 0,990 con PyTorch; los pesos iniciales son aleatorios, así que otra ejecución da cifras
-                        cercanas, no idénticas. La partición es la misma en los dos
+                        Los dos flujos hacen lo mismo: la misma red (2 433 parámetros en ambos), terminada en <em>logits</em>, la misma
+                        partición, veinte épocas y exactitud en validación y en prueba. Se ejecutaron diez veces cada uno, cada vez en un
+                        proceso nuevo, con Keras 3.13.2 (motor de TensorFlow 2.21.0) y con PyTorch 2.14.1: la exactitud en prueba quedó
+                        entre 0,98 y 1,00 en los dos; los pesos iniciales son aleatorios, así que cada ejecución da cifras cercanas, no
+                        idénticas. La partición es la misma en los dos
                         flujos. En Keras, <span className="inline-code">validation_split</span> toma las últimas muestras, antes de
                         barajar <Cita k="keras_api_training" p="fit(), validation_split" />. Lo que en Keras es una llamada, en PyTorch son los cinco pasos numerados en los comentarios.
                     </Box>
-                    <Box type="tip" label="Nota técnica · logits y BCEWithLogitsLoss">
-                        El modelo de Keras termina en una sigmoide y entrega probabilidades; el de PyTorch entrega{' '}
-                        <em>logits</em> y deja la sigmoide a la pérdida. <span className="inline-code">BCEWithLogitsLoss</span> combina
+                    <Box type="tip" label={<>Nota técnica · <em>logits</em> y BCEWithLogitsLoss</>}>
+                        <p>
+                        Los dos flujos terminan en una capa sin activación y entregan <em>logits</em>: la sigmoide queda dentro de la
+                        pérdida. En PyTorch, la razón es numérica. <span className="inline-code">BCEWithLogitsLoss</span> combina
                         la sigmoide y la entropía cruzada binaria en una sola clase, y es numéricamente más estable que usar una
                         sigmoide seguida de <span className="inline-code">BCELoss</span> <Cita k="pytorch_nn" p="BCEWithLogitsLoss" />.
                         Para que la pérdida no sea infinita, <span className="inline-code">BCELoss</span> recorta la salida de su
-                        logaritmo en −100 <Cita k="pytorch_nn" p="BCELoss" />. Ejecutado con PyTorch 2.14.1, con un logit de −200 y
+                        logaritmo en −100 <Cita k="pytorch_nn" p="BCELoss" />. Ejecutado con PyTorch 2.14.1, con un <em>logit</em> de −200 y
                         etiqueta 1: <span className="inline-code">BCELoss</span> da pérdida 100 y gradiente 0, de modo que el modelo
                         deja de aprender justo donde más se equivoca; <span className="inline-code">BCEWithLogitsLoss</span> da pérdida
-                        200 y gradiente −1. Keras ofrece lo mismo con <span className="inline-code">from_logits=True</span>.
+                        200 y gradiente −1.
+                        </p>
+                        <p>
+                        El flujo de Keras se escribe igual para que los dos entrenen la misma red, la que usan también los Capítulos 3.2
+                        y 3.3 (criterio del curso). Con <span className="inline-code">from_logits=True</span>,{' '}
+                        <span className="inline-code">BinaryCrossentropy</span> interpreta la predicción como un <em>logit</em> y no
+                        como una probabilidad entre 0 y 1 <Cita k="keras_api_losses" p="«Probabilistic losses», BinaryCrossentropy" />.
+                        La exactitud también debe leer <em>logits</em>: un <em>logit</em> mayor que 0 equivale a una probabilidad
+                        mayor que 0,5, y por eso el bloque usa <span className="inline-code">BinaryAccuracy(threshold=0.0)</span>.
+                        Con <span className="inline-code">metrics=['accuracy']</span>, la exactitud que reportó Keras 3.13.2 fue, en
+                        seis ejecuciones (tres con cada motor), la que resulta de comparar los <em>logits</em> con 0,5, y no coincidió
+                        con la real, contada a mano. Con <span className="inline-code">threshold=0.0</span>, coincidió en las veinte
+                        ejecuciones del flujo.
+                        </p>
                     </Box>
                     <Box type="warn" label="Alerta · forma y tipo de las etiquetas">
                         <span className="inline-code">BCEWithLogitsLoss</span> exige que las etiquetas tengan la misma forma que la
@@ -2370,7 +2388,7 @@ with torch.no_grad():
                         <span className="inline-code">float32</span> de forma <span className="inline-code">(N, 1)</span>.
                     </Box>
                     <Box type="info" label="El orden del bucle">
-                        Este módulo empieza el bucle por <span className="inline-code">zero_grad()</span>; el Módulo 1 calculaba primero
+                        Este módulo empieza el bucle por <span className="inline-code">zero_grad()</span>; el Capítulo 5 del Módulo 1 calculaba primero
                         la salida y la pérdida y limpiaba después, justo antes de <span className="inline-code">backward()</span>. Los
                         dos órdenes son equivalentes, porque lo que importa es que los gradientes estén en cero antes de cada{' '}
                         <span className="inline-code">backward()</span>. El tutorial oficial enumera los pasos como{' '}
@@ -2394,8 +2412,9 @@ os.environ['KERAS_BACKEND'] = 'torch'   # o 'tensorflow', 'jax'
 import keras                            # siempre después de fijar la variable
 print(keras.backend.backend())          # torch`} />
                     <Box type="code" label="Lectura del código">
-                        El flujo de Keras de este capítulo se ejecutó dos veces sin cambiar una línea del modelo: con el motor de
-                        TensorFlow y con el de PyTorch (Keras 3.13.2). En ambos casos entrenó y dio 0,995 de exactitud en prueba. La
+                        El flujo de Keras de este capítulo se ejecutó sin cambiar una línea del modelo con el motor de TensorFlow y con
+                        el de PyTorch (Keras 3.13.2), diez veces con cada uno, cada vez en un proceso nuevo. Con los dos entrenó, y la
+                        exactitud en prueba quedó entre 0,98 y 1,00. La
                         variable debe fijarse antes del <span className="inline-code">import</span>; en un cuaderno, eso significa en
                         la primera celda y con el entorno recién iniciado.
                     </Box>
@@ -2427,8 +2446,7 @@ print(keras.backend.backend())          # torch`} />
                     ]} />
                     <CalloutPro tema="warn" titulo="La regla de oro del curso" subtitulo="Si no corre en Google Colab, no existe" icon="fa-cloud">
                         Colab da acceso gratuito a recursos de cómputo, incluidas GPU <Cita k="google_colabfaq" p="«What is Colaboratory?»" />,
-                        pero esos recursos no están garantizados ni son ilimitados, y los límites de uso a veces fluctúan{' '}
-                        <Cita k="google_colabfaq" p="«Is it really free of charge to use?»" />. Sus entornos traen muchas bibliotecas
+                        con límites que el Capítulo 3.2 detalla. Sus entornos traen muchas bibliotecas
                         ya instaladas, que se actualizan con frecuencia <Cita k="google_colab_versiones" p="«What is a Runtime Version?»" />:
                         conviene imprimir la versión al comienzo del cuaderno
                         (<span className="inline-code">print(keras.__version__, torch.__version__)</span>) y anotarla en la bitácora.
@@ -2481,15 +2499,16 @@ print(keras.backend.backend())          # torch`} />
                     </Reto>
                     <Reto titulo="Reto 5 · De vuelta al caso de Planadas" solucion={<>
                         No hay una única respuesta; una buena respuesta nombra sus condiciones. Por ejemplo: prototipar en Keras 3
-                        sirve si el modelo usa solo capas integradas, porque entonces corre en cualquier motor; el destino es un teléfono, y hay dos caminos: LiteRT, que convierte modelos de PyTorch, TensorFlow y JAX, o
-                        ExecuTorch, si el modelo se queda en PyTorch; hay que comprobar qué versiones trae el entorno antes de prometer
+                        sirve si el modelo usa solo capas integradas, porque entonces corre en cualquier motor; el destino es un teléfono, y hay dos caminos principales: LiteRT, que convierte modelos de PyTorch, TensorFlow y JAX, o
+                        ExecuTorch, si el modelo se queda en PyTorch (el Capítulo 3.3 añade un tercero: ONNX Runtime, que también corre
+                        en Android); hay que comprobar qué versiones trae el entorno antes de prometer
                         la exportación (el Capítulo 3.3 describe sus pasos y sus condiciones); y si se parte de un modelo preentrenado publicado en
                         PyTorch, la opción de Samuel ahorra una conversión. Una condición vale si, al dejar de cumplirse, cambia la
                         recomendación. Lo que no sirve es responder «el mejor es…» sin decir para qué.
                     </>}>
                         En el caso que abre el módulo, Samuel prefiere PyTorch, Daniela prefiere TensorFlow con Keras por LiteRT y
                         María propone Keras 3. La aplicación debe correr en un teléfono Android de gama media, sin conexión. Escríbase
-                        una recomendación de cinco líneas que diga qué <em>framework</em> usar para prototipar, por qué vía llegaría el
+                        una recomendación de cinco líneas que diga qué marco de trabajo usar para prototipar, por qué vía llegaría el
                         modelo al teléfono y de qué dos condiciones depende que la recomendación se sostenga.
                     </Reto>
 
@@ -2502,8 +2521,10 @@ print(keras.backend.backend())          # torch`} />
                             <li>El bucle de PyTorch hace explícito lo que <span className="inline-code">fit()</span> hace por dentro: limpiar, calcular la salida y la pérdida, retropropagar y actualizar.</li>
                             <li>Keras 3 corre sobre varios motores; el motor se fija antes de importar Keras, y la portabilidad depende de usar componentes independientes del motor.</li>
                             <li>El estado de las herramientas cambia: TorchServe y TorchText ya no se desarrollan, TorchScript está obsoleto y <span className="inline-code">tf.lite</span> da paso a LiteRT.</li>
+                            <li>Para salir del cuaderno, cada ecosistema tiene sus vías: TensorFlow Serving y LiteRT en TensorFlow; ONNX Runtime, Triton y ExecuTorch en PyTorch, y LiteRT también convierte modelos de PyTorch (Tabla 3.1.1).</li>
+                            <li><strong>De vuelta al caso de Planadas:</strong> la elección de marco de trabajo depende de a dónde debe llegar el modelo —un Android sin conexión— y de si se parte de un modelo publicado en PyTorch (Reto 5).</li>
                         </ul>
-                        El Capítulo 3.2 responde a la pregunta siguiente: dónde y con qué hardware se entrena.
+                        El Capítulo 3.2 responde a la pregunta siguiente: dónde y con qué <em>hardware</em> se entrena.
                     </Box>
 
                     <h3>Comprobación de la comprensión</h3>
@@ -2560,7 +2581,7 @@ print(keras.backend.backend())          # torch`} />
                                 { texto: 'salida y pérdida → backward → zero_grad → step', correcta: false, nota: 'limpia los gradientes justo antes de usarlos: el paso no cambia nada.' },
                                 { texto: 'salida y pérdida → step → backward → zero_grad', correcta: false, nota: 'actualiza antes de tener los gradientes de este lote.' },
                             ],
-                            justificacion: 'Los gradientes deben estar en cero antes de backward() y deben existir antes de step(). También sirve limpiar después de calcular la pérdida y antes de backward(), como en el Módulo 1.'
+                            justificacion: 'Los gradientes deben estar en cero antes de backward() y deben existir antes de step(). También sirve limpiar después de calcular la pérdida y antes de backward(), como en el Capítulo 5 del Módulo 1.'
                         },
                         {
                             pregunta: 'Un modelo debe recibir una imagen y una tabla de datos, procesarlas por ramas distintas y unirlas. ¿Qué API de Keras es la más sencilla que sirve?',
@@ -2627,7 +2648,7 @@ print(keras.backend.backend())          # torch`} />
                         'torchaudio_repo', 'torchtext_repo', 'wolf2020transformers', 'hf_transformers_v5', 'pytorch_export', 'pytorch_jit',
                         'pytorch_v29', 'onnx_docs', 'onnxruntime_docs', 'torchserve_repo', 'triton_server', 'ansel2024pytorch', 'pytorch2x',
                         'executorch_docs', 'pytorch_mobile_docs', 'pytorch_xla_repo', 'psfjetbrains2024survey', 'he2019state',
-                        'keras_api_training', 'pytorch_tutorial_optim', 'keras_inicio', 'bradbury2018jax', 'google_colabfaq',
+                        'keras_api_training', 'keras_api_losses', 'pytorch_tutorial_optim', 'keras_inicio', 'bradbury2018jax', 'google_colabfaq',
                         'google_colab_versiones',
                     ]} />
                 </div>
@@ -3477,7 +3498,8 @@ else:
                         los marcos de trabajo que los convierten en código. Falta con qué ejecutarlo. Este capítulo trata dos asuntos:
                         el <em>hardware</em> que acelera el entrenamiento, la <strong>GPU</strong>, con su memoria y la precisión mixta,
                         y los <strong>entornos en la nube</strong> que ponen ese <em>hardware</em> al alcance de quien no tiene uno
-                        propio, con sus límites y sus condiciones.
+                        propio, con sus límites y sus condiciones. Pasa por el entrenamiento con varias GPU y cierra con lo que más
+                        cómputo ahorra: partir de un modelo preentrenado.
                     </p>
 
                     <Box type="info" label="Resultados de aprendizaje del capítulo">
@@ -3497,11 +3519,12 @@ else:
                         envejecen pronto. Lo que el capítulo dice de ellas se leyó en las páginas oficiales y en la documentación el 1
                         de diciembre de 2026; cada cita indica la sección o el apartado y, cuando la página la muestra, la versión. El
                         código se ejecutó en CPU (y, donde se indica, en el acelerador MPS de un Mac) con PyTorch 2.14.1, Keras 3.13.2 y TensorFlow 2.21.0, en un equipo sin GPU de NVIDIA:
-                        lo que solo corre con CUDA se revisó contra la documentación y el texto lo marca como no ejecutado. Antes de
-                        planificar un entrenamiento conviene volver a la fuente.
+                        lo que solo corre con CUDA se revisó contra la documentación y el texto lo marca como no ejecutado. Las
+                        activaciones por muestra de la calculadora se midieron antes, con PyTorch 2.12, y el código de GradScaler que se
+                        cita es el de la 2.12.0. Antes de planificar un entrenamiento conviene volver a la fuente.
                     </Box>
                     <Box type="info" label="Analogía (ilustrativa) · la despulpadora">
-                        Un caficultor del Huila debe despulpar 500 kilos de café antes del amanecer. A mano, grano por grano, no
+                        Un caficultor de Planadas debe despulpar 500 kilos de café antes del amanecer. A mano, grano por grano, no
                         termina a tiempo; una <strong>despulpadora</strong> trata muchos granos a la vez con un mismo movimiento. La{' '}
                         <strong>CPU</strong> se parece al trabajador hábil, que resuelve rápido cada tarea aunque sea distinta de la
                         anterior; la <strong>GPU</strong>, a la despulpadora, que repite la misma operación sobre muchos granos al
@@ -3692,8 +3715,8 @@ if torch.cuda.is_available():
                     <p>
                         La <strong>VRAM</strong> es la memoria de la GPU, y al entrenar se llena de varias cosas a la vez. Una red
                         suele manejar búferes grandes y numerosos de parámetros, activaciones y gradientes, que se actualizan por
-                        completo en cada paso del entrenamiento <Cita k="goodfellow2016deep" p="§12.1.2, p. 440" />. Los valores intermedios de
-                        la pasada hacia adelante deben conservarse hasta que termina la retropropagación; es una de las razones por las que entrenar exige bastante más memoria que predecir, y el tamaño de esos valores es aproximadamente proporcional al número de
+                        completo en cada paso del entrenamiento <Cita k="goodfellow2016deep" p="§12.1.2, p. 440" />. Los valores intermedios del
+                        paso hacia adelante deben conservarse hasta que termina la retropropagación; es una de las razones por las que entrenar exige bastante más memoria que predecir, y el tamaño de esos valores es aproximadamente proporcional al número de
                         capas y al tamaño del lote <Cita k="zhang2023dive" p="§5.3.4" />. A eso se suman los estados del optimizador
                         y el lote de datos que se está procesando, que la calculadora de la Figura 3.2.3 cuenta por separado.
                     </p>
@@ -3711,7 +3734,7 @@ if torch.cuda.is_available():
                     <Eq>{String.raw`$$ \text{VRAM}_{\text{pesos}} \approx 2N\ \text{GB} \quad(\text{para } N\text{ mil millones de parámetros en 16 bits})$$`}</Eq>
                     <p>
                         La cuenta de ZeRO es 8 veces eso (16 / 2 = 8). Un modelo de 1 500 millones de parámetros, por ejemplo, pide
-                        16 × 1,5·10⁹ = 24·10⁹ bytes, unos 24 GB, solo en estados del modelo y antes de contar las activaciones.
+                        16 × 1,5 × 10⁹ = 24 × 10⁹ bytes, unos 24 GB, solo en estados del modelo y antes de contar las activaciones.
                     </p>
                     <p>
                         La precisión mixta de PyTorch, <span className="inline-code">autocast</span>, no reparte la memoria así. Su
@@ -3917,7 +3940,7 @@ print('estados del modelo:', nbytes(pesos + grads + adam), 'bytes')`} />
                         </li>
                         <li>
                             <strong>FP16:</strong> 16 bits, con 1 de signo, 5 de exponente y 10 de mantisa; su mayor valor normal es
-                            65 504, el menor normal es 2⁻¹⁴ ≈ 6,10·10⁻⁵ y el menor subnormal, 2⁻²⁴ ≈ 5,96·10⁻⁸{' '}
+                            65 504, el menor normal es 2⁻¹⁴ ≈ 6,10 × 10⁻⁵ y el menor subnormal, 2⁻²⁴ ≈ 5,96 × 10⁻⁸{' '}
                             <Cita k="nvidia_mixedprecision" p="§2.1" />. Un valor de magnitud menor que 2⁻²⁴ se vuelve cero en
                             FP16 <Cita k="micikevicius2018mixed" p="§3.1" />.
                         </li>
@@ -3938,7 +3961,7 @@ print('estados del modelo:', nbytes(pesos + grads + adam), 'bytes')`} />
                         <Cita k="micikevicius2022fp8" p="resumen" n /> y <Cita k="micikevicius2022fp8" p="§3" n />.</>} />
                     <p>
                         Que la precisión mixta acelere depende de la GPU. Según la documentación de Keras, entre las GPU de NVIDIA ganan
-                        más las de capacidad de cómputo 7.0 o superior, porque tienen <strong>Tensor Cores</strong>, unidades que
+                        más las de capacidad de cómputo 7.0 o superior, porque tienen <strong>Tensor Cores</strong> (véase «Núcleos CUDA frente a Tensor Cores»), unidades que
                         aceleran las multiplicaciones de matrices y las convoluciones en float16; en las anteriores, la precisión mixta
                         no acelera el cálculo, aunque el ahorro de memoria y de ancho de banda puede dar algo de velocidad{' '}
                         <Cita k="keras_mixedprecision" p="«Supported hardware»" />.
@@ -3964,7 +3987,7 @@ print('estados del modelo:', nbytes(pesos + grads + adam), 'bytes')`} />
                         <Cita k="micikevicius2018mixed" p="§3.1" />. Con el <span className="inline-code">autocast</span> de PyTorch
                         las cuentas cambian: los pesos y sus gradientes siguen en float32 (lo mostró el bloque «Bytes por parámetro con
                         autocast», en el apartado de la VRAM). Por eso la calculadora de la Figura 3.2.3 estima un ahorro menor que la mitad. Para
-                        ResNet-50 con Adam, lote 32 e imágenes de 224 × 224, estima 3,16 GB en FP32 y 1,91 GB con autocast, un 39 %
+                        ResNet-50 con Adam, lote 32 e imágenes de 224 × 224, estima 3,16 GB en FP32 y 1,91 GB con <span className="inline-code">autocast</span>, un 39 %
                         menos: las activaciones bajan de 2,73 GB a 1,43 GB, pero los pesos, los gradientes y los estados de Adam no
                         bajan. Para ResNet-18 con el mismo lote de 32, el ahorro estimado es del 31 %. Son estimaciones de la calculadora, no mediciones de un
                         entrenamiento: lo que se midió, con PyTorch 2.12, son las activaciones por muestra con que trabaja.
@@ -4127,10 +4150,10 @@ print(type(modelo.optimizer).__name__)`} />
                         </p>
                         <p>
                             Ejecutado veinte veces con PyTorch 2.14.1 en CPU, cada vez en un proceso nuevo: sin GPU con CUDA,{' '}
-                            <span className="inline-code">usa_amp</span> vale <span className="inline-code">False</span>, autocast y
-                            GradScaler quedan apagados, el bloque entrena en FP32 y la exactitud en prueba quedó entre 0,98 y 1,00. Se
-                            ejecutó también una variante con autocast de CPU, <span className="inline-code">dtype=torch.bfloat16</span>{' '}
-                            y el GradScaler encendido: los <em>logits</em> salieron en bfloat16, y la pérdida, los pesos y sus
+                            <span className="inline-code">usa_amp</span> vale <span className="inline-code">False</span>, <span className="inline-code">autocast</span> y
+                            <span className="inline-code">GradScaler</span> quedan apagados, el bloque entrena en FP32 y la exactitud en prueba quedó entre 0,98 y 1,00. Se
+                            ejecutó también una variante con <span className="inline-code">autocast</span> de CPU, <span className="inline-code">dtype=torch.bfloat16</span>{' '}
+                            y el <span className="inline-code">GradScaler</span> encendido: los <em>logits</em> salieron en bfloat16, y la pérdida, los pesos y sus
                             gradientes, en float32; la escala siguió en 65 536 al cabo de los 500 pasos (20 épocas de 25 lotes). La
                             rama con CUDA y float16 no se ejecutó, porque requiere una GPU con CUDA; se revisó por lectura contra el
                             ejemplo oficial. Con un modelo de 2 433 parámetros, la precisión mixta no ahorra nada que importe: el bloque
@@ -4146,14 +4169,13 @@ print(type(modelo.optimizer).__name__)`} />
                             <em>logits</em>. Con <span className="inline-code">from_logits=True</span>,{' '}
                             <span className="inline-code">BinaryCrossentropy</span> interpreta la predicción como un <em>logit</em> y no
                             como una probabilidad entre 0 y 1 <Cita k="keras_api_losses" p="«Probabilistic losses», BinaryCrossentropy" />.
-                            Al ejecutar el bloque, Keras 3.13.2 envolvió el optimizador en un{' '}
-                            <span className="inline-code">LossScaleOptimizer</span>, que es lo que imprime la última línea. Ese optimizador funciona así: si un gradiente no es finito, divide la escala
+                            Con la política <span className="inline-code">'mixed_float16'</span>,{' '}
+                            <span className="inline-code">compile</span> puede envolver el optimizador en un{' '}
+                            <span className="inline-code">LossScaleOptimizer</span>. Ese optimizador funciona así: si un gradiente no es finito, divide la escala
                             entre 2 y salta el paso, y la duplica cuando pasan <span className="inline-code">dynamic_growth_steps</span>{' '}
-                            pasos sin gradientes no finitos <Cita k="keras_lossscaleoptimizer" p="LossScaleOptimizer" />. Ejecutado
-                            con Keras 3.13.2 y TensorFlow 2.21.0, en CPU: el bloque imprime <span className="inline-code">float16
-                            float32</span>, luego <span className="inline-code">float32</span> y{' '}
-                            <span className="inline-code">LossScaleOptimizer</span>, porque <span className="inline-code">compile</span>{' '}
-                            envolvió el optimizador; con <span className="inline-code">fit()</span>, el escalado no aparece en el
+                            pasos sin gradientes no finitos <Cita k="keras_lossscaleoptimizer" p="LossScaleOptimizer" />. Lo que
+                            imprimen las tres últimas líneas del bloque, ejecutado con Keras 3.13.2 y TensorFlow 2.21.0 en CPU, es lo
+                            que pide predecir el Reto 6; con <span className="inline-code">fit()</span>, el escalado no aparece en el
                             código. En la misma ejecución, <span className="inline-code">keras.mixed_precision.set_global_policy</span>{' '}
                             resultó ser el mismo objeto que <span className="inline-code">keras.config.set_dtype_policy</span>. La
                             instrucción <span className="inline-code">set_memory_growth</span> es un asunto aparte: con el crecimiento
@@ -4177,12 +4199,7 @@ print(type(modelo.optimizer).__name__)`} />
                     </Box>
                     <p>
                         El bloque siguiente cuenta, tensor por tensor, lo que ocupa un paso de entrenamiento. En una GPU con CUDA
-                        añade las dos cifras del asignador con caché que se distinguieron después de la calculadora. Según la documentación,{' '}
-                        <span className="inline-code">memory_allocated()</span> y{' '}
-                        <span className="inline-code">max_memory_allocated()</span> miden la memoria que ocupan los tensores, y{' '}
-                        <span className="inline-code">memory_reserved()</span> y{' '}
-                        <span className="inline-code">max_memory_reserved()</span>, toda la que administra el asignador{' '}
-                        <Cita k="pytorch_cuda_semantics" p="«Memory management»" />.
+                        añade las dos cifras del asignador con caché que se distinguieron después de la calculadora, con sus picos.
                     </p>
                     <CodeBlock lang="pytorch" title="Cuánta memoria ocupa un paso de entrenamiento" code={`import torch
 import torch.nn as nn
@@ -4215,7 +4232,8 @@ if device.type == 'cuda':          # lo que lleva el asignador de la GPU
     print('reservada (MiB):', torch.cuda.memory_reserved() / 2**20)`} />
                     <Box type="code" label="Lectura del código">
                         Ejecutado con PyTorch 2.14.1 en CPU: 16 777 216 parámetros (4 096 × 4 096), 64 MiB de pesos, 64 de
-                        gradientes y 128 de estados de Adam. Son 256 MiB, 16 bytes por parámetro —4 del peso, 4 de su gradiente y 8 de los dos
+                        gradientes y 128 de estados de Adam. Son 256 MiB (unos 268 MB con 1 MB = 10⁶ bytes, la unidad de la
+                        calculadora), 16 bytes por parámetro —4 del peso, 4 de su gradiente y 8 de los dos
                         estados de Adam—, la misma cuenta que hace en FP32 la calculadora de la Figura 3.2.3. En una GPU con CUDA, las
                         tres últimas líneas añaden la memoria asignada, su pico y la reservada; no se ejecutaron: requieren una GPU con
                         CUDA.
@@ -4230,7 +4248,8 @@ if device.type == 'cuda':          # lo que lleva el asignador de la GPU
                         procesos si el entrenamiento es distribuido <Cita k="pytorch_amp" p="ejemplos de AMP, «Gradient accumulation»" />.
                         Funciona porque, por defecto, los gradientes se suman en cada <span className="inline-code">backward()</span>{' '}
                         <Cita k="pytorch_tutorial_optim" p="«Optimization Loop»" />: aquí no se limpian en cada lote, sino al cerrar
-                        cada grupo. En el bloque, 8 lotes de 32 dan un lote efectivo de 256 muestras.
+                        cada grupo. Es la misma suma que en el Capítulo 3.1 producía la doble cuenta (reto «dos pasadas seguidas», sección 2);
+                        aquí se aprovecha a propósito. En el bloque, 8 lotes de 32 dan un lote efectivo de 256 muestras.
                     </p>
                     <CodeBlock lang="pytorch" title="Acumulación de gradientes" code={`import numpy as np
 import torch
@@ -4304,7 +4323,7 @@ print('exactitud en prueba:', round(exactitud, 3))`} />
                         <p>
                             La equivalencia con un lote grande no es total. Ejecutado aparte con PyTorch 2.14.1 y diez semillas, sobre
                             esta red en modo de evaluación, el gradiente acumulado de ocho microlotes de 4 coincidió con el de un lote
-                            de 32 hasta 2·10⁻⁸; con una capa <span className="inline-code">BatchNorm1d</span> en modo de entrenamiento,
+                            de 32 hasta 2 × 10⁻⁸; con una capa <span className="inline-code">BatchNorm1d</span> en modo de entrenamiento,
                             la diferencia llegó a ser de entre el 24 % y el 48 % del mayor componente del gradiente, porque esa capa
                             normaliza cada microlote con su propia media y su propia varianza. Con precisión mixta,{' '}
                             <span className="inline-code">scaler.scale(perdida).backward()</span> va en cada lote, y{' '}
@@ -4316,8 +4335,7 @@ print('exactitud en prueba:', round(exactitud, 3))`} />
                     <p>Otras técnicas reducen la memoria que de verdad ocupa el entrenamiento, con su propio costo:</p>
                     <ul>
                         <li>
-                            <strong>Recomputación de activaciones</strong> (<em>activation checkpointing</em>; no son los puntos de
-                            control de la sección 2). Intercambia cómputo por memoria: por defecto, los tensores calculados en el paso
+                            <strong>Recomputación de activaciones</strong> (<em>activation checkpointing</em>). Intercambia cómputo por memoria: por defecto, los tensores calculados en el paso
                             hacia adelante se conservan hasta que se usan en el paso hacia atrás; con la recomputación, se conservan los
                             tensores que se pasan como argumentos a la función envuelta, y los demás se recalculan llamando de nuevo a
                             la función en el paso hacia atrás <Cita k="pytorch_checkpoint" p="torch.utils.checkpoint.checkpoint" />.
@@ -4342,15 +4360,16 @@ print('exactitud en prueba:', round(exactitud, 3))`} />
                             PyTorch <Cita k="dao2023flashattention2" p="§4.1" />. En PyTorch,{' '}
                             <span className="inline-code">F.scaled_dot_product_attention</span> tiene tres implementaciones
                             —FlashAttention-2, una de memoria eficiente y una en C++ que sigue la fórmula—, trata de elegir la mejor
-                            según las entradas y solo con el motor de CUDA puede llamar a <em>kernels</em> optimizados; con los demás
-                            usa la implementación de PyTorch <Cita k="pytorch_sdpa" p="nota sobre las implementaciones" />. El
+                            según las entradas y solo con el <em>backend</em> de CUDA puede llamar a <em>kernels</em> optimizados; con
+                            los demás usa la implementación de PyTorch <Cita k="pytorch_sdpa" p="nota sobre las implementaciones" />. El
                             repositorio de FlashAttention indica (consulta: 2026-12-01) que FlashAttention-2 con CUDA admite GPU
                             Ampere, Ada o Hopper (por ejemplo, A100, RTX 3090, RTX 4090 y H100); para las Turing, como la T4, remite a
                             un repositorio aparte que admite un subconjunto de sus funciones, y bf16 requiere Ampere, Ada o Hopper{' '}
                             <Cita k="flashattention_readme" p="«Installation and features»" />.
                         </li>
                         <li>
-                            <strong><span className="inline-code">torch.no_grad()</span> en la validación.</strong> Las operaciones en
+                            <strong><span className="inline-code">torch.no_grad()</span> en la validación</strong> (el Capítulo 3.1
+                            lo distinguió de <span className="inline-code">eval()</span>). Las operaciones en
                             ese modo no se registran en el grafo del paso hacia atrás{' '}
                             <Cita k="pytorch_autograd" p="«No-grad Mode»" />, y el tutorial oficial señala que así se evitan cálculos de
                             gradientes innecesarios y se reduce el uso de memoria de los tensores con{' '}
@@ -4358,11 +4377,9 @@ print('exactitud en prueba:', round(exactitud, 3))`} />
                             <Cita k="pytorch_tutorial_optim" p="«Full Implementation»" />.
                         </li>
                         <li>
-                            <strong>No acumular historial.</strong> Entre lo que la FAQ de PyTorch manda revisar ante el error de
-                            memoria agotada está no acumular historial a lo largo del bucle, porque las operaciones con variables que
-                            requieren gradiente lo guardan; para sumar la pérdida de la época sirve{' '}
-                            <span className="inline-code">total_loss += float(loss)</span>{' '}
-                            <Cita k="pytorch_faq" p="«My model reports cuda runtime error(2): out of memory»" />.
+                            <strong>No acumular historial.</strong> Es el primer consejo de la FAQ de PyTorch citado al comienzo del
+                            apartado de la VRAM: para sumar la pérdida de la época sirve{' '}
+                            <span className="inline-code">total_loss += float(loss)</span>.
                         </li>
                     </ul>
 
@@ -4393,7 +4410,7 @@ print('exactitud en prueba:', round(exactitud, 3))`} />
                         mismos gradientes después de cada paso hacia atrás <Cita k="li2020pytorch" p="§3" />; para sumarlos entre
                         procesos usa la operación <em>AllReduce</em>, que ofrecen varias bibliotecas de comunicación, entre ellas
                         NCCL, Gloo y MPI <Cita k="li2020pytorch" p="§2.3" />. La documentación de DDP dice que, con GPU, NCCL es hoy
-                        el motor más rápido y muy recomendado, tanto en un nodo como en varios{' '}
+                        el <em>backend</em> de comunicación más rápido y muy recomendado, tanto en un nodo como en varios{' '}
                         <Cita k="pytorch_ddp" p="nota sobre NCCL" />.
                     </p>
                     <p>
@@ -4650,7 +4667,7 @@ usa_amp = device.type == 'cuda'            # precisión mixta solo con GPU
 modelo = ClasificadorAgua().to(device)
 criterio = nn.BCEWithLogitsLoss()
 optimizador = torch.optim.Adam(modelo.parameters())
-escalador = torch.amp.GradScaler(device.type, enabled=usa_amp)
+scaler = torch.amp.GradScaler(device.type, enabled=usa_amp)
 
 # 3. Si ya hay un punto de control, reanudar desde él
 epoca_inicial = 0
@@ -4659,7 +4676,7 @@ if os.path.exists(ruta):
     modelo.load_state_dict(punto['modelo'])
     optimizador.load_state_dict(punto['optimizador'])
     if usa_amp and punto['escalador']:     # vacío si se guardó sin GPU
-        escalador.load_state_dict(punto['escalador'])
+        scaler.load_state_dict(punto['escalador'])
     torch.set_rng_state(punto['azar'].cpu())   # orden de lotes y dropout
     epoca_inicial = punto['epoca'] + 1
     print('Se reanuda en la época', epoca_inicial)
@@ -4677,15 +4694,15 @@ for epoca in range(epoca_inicial, fin):
         with torch.autocast(device_type=device.type, dtype=torch.float16,
                             enabled=usa_amp):
             perdida = criterio(modelo(lote_x), lote_y)
-        escalador.scale(perdida).backward()
-        escalador.step(optimizador)
-        escalador.update()
+        scaler.scale(perdida).backward()
+        scaler.step(optimizador)
+        scaler.update()
         suma += perdida.item()
     perdida_media = suma / len(entrenamiento)
     torch.save({'epoca': epoca,
                 'modelo': modelo.state_dict(),
                 'optimizador': optimizador.state_dict(),
-                'escalador': escalador.state_dict(),
+                'escalador': scaler.state_dict(),
                 'azar': torch.get_rng_state(),
                 'perdida': perdida_media}, ruta)
     print('Época', epoca, 'guardada; pérdida media', round(perdida_media, 4))
@@ -4707,7 +4724,9 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         cargado con <span className="inline-code">map_location</span> en un acelerador, sin esa llamada{' '}
                         <span className="inline-code">set_rng_state</span> se detuvo con un <span className="inline-code">TypeError</span>{' '}
                         (ejecutado en el acelerador MPS de Apple, cambiando solo la línea del dispositivo; con ese cambio, el bloque
-                        también corrió y reanudó).
+                        también corrió y reanudó). El argumento <span className="inline-code">weights_only=True</span> restringe lo que{' '}
+                        <span className="inline-code">torch.load</span> puede deserializar; el Capítulo 3.3 explica por qué (nota de
+                        seguridad de la sección 3).
                     </Box>
                     <Box type="tip" label="Nota técnica · el escalador en el punto de control">
                         Sin GPU, <span className="inline-code">autocast</span> y el escalador quedan desactivados, y el estado que se
@@ -4825,7 +4844,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                     </p>
                     <Reto titulo="Reto 1 · ¿Cabe en la T4?" solucion={<>
                         a) Con la regla rápida, 2N GB para N = 1: unos 2 GB. b) En FP32, 4 + 4 + 8 = 16 bytes por parámetro:
-                        16·10⁹ bytes, 16 GB. En la cuenta de ZeRO, 2 + 2 + 12 = 16: también 16 GB. Con{' '}
+                        16 × 10⁹ bytes, 16 GB. En la cuenta de ZeRO, 2 + 2 + 12 = 16: también 16 GB. Con{' '}
                         <span className="inline-code">autocast</span>, 4 + 4 + 8 + 2 = 18: 18 GB. Ninguna cabe en 14,5 GB, y{' '}
                         <span className="inline-code">autocast</span> empeora la cuenta. c) No: esos estados se cuentan por parámetro y no dependen del lote. La
                         calculadora lo confirma: con el lote de 32 que trae, suma 19,3 MB del lote de entrada, estima 16,02 GB en
@@ -4835,7 +4854,8 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         GPU o un modelo más pequeño, como los de la sección «Partir de un modelo preentrenado».
                     </>}>
                         Un modelo de 1 000 millones de parámetros se quiere entrenar con Adam en la T4 de la calculadora, que
-                        supone 15 GB y descuenta 0,5 GB de reserva: 14,5 GB útiles. Antes de contar las activaciones, estímense: a)
+                        supone 15 GB y descuenta 0,5 GB de reserva: 14,5 GB útiles. Esos 15 GB son un supuesto de la calculadora: la
+                        memoria utilizable que el curso toma para la T4, menos que los 16 GB nominales de la Tabla 3.2.1. Antes de contar las activaciones, estímense: a)
                         la memoria de los pesos en 16 bits, con la regla rápida; b) la de los estados del modelo con tres cuentas: en
                         FP32, con la de ZeRO y con la de <span className="inline-code">autocast</span> (que suma la copia de 16 bits
                         de los pesos); c) si reducir el lote
@@ -4944,7 +4964,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         Si el bloque no escribe ningún escalado de la pérdida, ¿quién lo hace al entrenar con{' '}
                         <span className="inline-code">fit()</span>, y qué lo delata en la salida?
                     </Reto>
-                    <Reto titulo="Reto 7 · La pila de software, capa por capa" solucion={<>
+                    <Reto titulo={<>Reto 7 · La pila de <em>software</em>, capa por capa</>} solucion={<>
                         a) El marco de trabajo: el PyTorch instalado es un binario «solo para CPU», uno de los que ofrece su página
                         de instalación junto a los de CUDA y ROCm. Hay GPU y controlador, pero el binario no se compiló con CUDA y
                         nada en él puede usarla; hace falta uno de los binarios para CUDA. b) El controlador, en primer lugar:
@@ -4971,13 +4991,13 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                     <Box type="tip" label="Puntos clave del Capítulo 3.2">
                         <ul>
                             <li>La GPU acelera el entrenamiento porque ejecuta miles de hilos con el mismo código (SIMT) y tiene un ancho de banda de memoria alto; sus Tensor Cores rinden más en 16 bits. El marco de trabajo llega a ella a través de bibliotecas como cuDNN, que corren sobre CUDA y el controlador de NVIDIA.</li>
-                            <li>En los entornos gratuitos del curso, la memoria de la GPU es el límite que suele notarse primero (criterio del curso). Con Adam, pesos, gradientes y estados del optimizador piden 16 bytes por parámetro (18 con <span className="inline-code">autocast</span>, por la copia de los pesos en 16 bits), y en una CNN con lotes moderados las activaciones, que crecen con el lote, suelen pesar más.</li>
+                            <li>En los entornos gratuitos del curso, la memoria de la GPU es el límite que suele notarse primero (criterio del curso); en el caso de Planadas no lo es (última viñeta). Con Adam, pesos, gradientes y estados del optimizador piden 16 bytes por parámetro (18 con <span className="inline-code">autocast</span>, por la copia de los pesos en 16 bits), y en una CNN con lotes moderados las activaciones, que crecen con el lote, suelen pesar más.</li>
                             <li>Ante un error de memoria, el curso prueba primero a reducir el lote; la precisión mixta y la recomputación de activaciones son las otras palancas. La acumulación de gradientes no libera memoria: da un lote efectivo grande con un lote pequeño en memoria.</li>
                             <li>Con <span className="inline-code">autocast</span>, la precisión mixta ahorra sobre todo la memoria de las activaciones; como los pesos, sus gradientes y los estados de Adam siguen en FP32, el ahorro total es menor que la mitad, y en modelos con pocas activaciones puede ser negativo. En la T4 se usa FP16 con <span className="inline-code">GradScaler</span>, porque sus Tensor Cores no aceptan BF16; en las regiones de <span className="inline-code">autocast</span> de CUDA, <span className="inline-code">BCELoss</span> lanza un error y se usa <span className="inline-code">BCEWithLogitsLoss</span>.</li>
                             <li>Con varias GPU, la documentación de PyTorch recomienda DistributedDataParallel en lugar de DataParallel; FSDP mantiene fragmentados entre las GPU los parámetros, los gradientes y los estados del optimizador, lo que permite entrenar modelos que con DDP no caben en una sola.</li>
                             <li>Colab y Kaggle prestan GPU sin garantía: Colab no publica sus límites y declara topes (hasta 12 h en su versión gratuita); Kaggle publica una cuota semanal de GPU (30 h o a veces más) y sesiones de hasta 12 h con GPU. Las dos cierran la sesión interactiva por inactividad.</li>
                             <li>Un punto de control que permite reanudar guarda el modelo, el optimizador, el escalador si hay precisión mixta, la época y el estado del generador aleatorio, en un lugar que sobreviva a la sesión; el entrenamiento sigue en la época siguiente.</li>
-                            <li><strong>De vuelta al caso de Planadas:</strong> según la calculadora de la Figura 3.2.3, que da una estimación, MobileNetV3-L con Adam y lote 32 ocupa ≈1,50 GB en FP32 y ≈0,86 GB con <span className="inline-code">autocast</span>, y su lote máximo en la T4 sería de 326 y de 602. La memoria no es la restricción y la acumulación de gradientes no hace falta; lo son el tiempo de sesión y la cuota. La respuesta del curso a «¿bastan las GPU gratuitas?» es sí, con un plan: transferencia de aprendizaje sobre MobileNetV3, FP16 con escalado de pérdida en la T4, un punto de control por época en Drive o en <span className="inline-code">/kaggle/working</span>, segmentos que terminen con margen antes de las 12 h y la cuota semanal de Kaggle como presupuesto de horas.</li>
+                            <li><strong>De vuelta al caso de Planadas:</strong> según la calculadora de la Figura 3.2.3, que da una estimación, MobileNetV3-L con Adam y lote 32 ocupa ≈1,50 GB en FP32 y ≈0,86 GB con <span className="inline-code">autocast</span>, y su lote máximo en la T4 sería de 326 y de 602. La memoria no es la restricción y la acumulación de gradientes no hace falta; lo son el tiempo de sesión y la cuota. La respuesta del curso a «¿bastan las GPU gratuitas?» es sí, con un plan: transferencia de aprendizaje sobre MobileNetV3, FP16 con escalado de pérdida en una T4 (en Kaggle, la configuración de dos T4), un punto de control por época en Drive o en <span className="inline-code">/kaggle/working</span>, segmentos que terminen con margen antes de las 12 h y la cuota semanal de Kaggle como presupuesto de horas.</li>
                         </ul>
                         El Capítulo 3.3 aborda el último eslabón: alimentar la GPU y llevar el modelo al teléfono del caficultor.
                     </Box>
@@ -5018,7 +5038,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                                 { texto: '6,3 GB: 18 bytes por parámetro (4 + 4 + 8 + 2).', correcta: true },
                                 { texto: '0,7 GB: 2 bytes por parámetro (la regla 2N).', correcta: false, nota: 'la regla 2N cuenta solo los pesos en 16 bits; faltan los pesos en FP32, los gradientes y los estados de Adam.' },
                             ],
-                            justificacion: 'Con autocast, los pesos (4 bytes), sus gradientes (4) y los dos estados de Adam (8) siguen en FP32, y la calculadora suma la copia de 16 bits de los pesos (2): 18 bytes por parámetro, 350·10⁶ × 18 = 6,3·10⁹ bytes. Es antes de contar las activaciones y el lote de entrada.'
+                            justificacion: 'Con autocast, los pesos (4 bytes), sus gradientes (4) y los dos estados de Adam (8) siguen en FP32, y la calculadora suma la copia de 16 bits de los pesos (2): 18 bytes por parámetro, 350 × 10⁶ × 18 = 6,3 × 10⁹ bytes. Es antes de contar las activaciones y el lote de entrada.'
                         },
                         {
                             pregunta: 'Tras un paso de entrenamiento en una GPU, torch.cuda.memory_allocated() da, por ejemplo, 3,1 GB y torch.cuda.memory_reserved(), 4,0 GB. ¿Qué son los 0,9 GB de diferencia?',
@@ -5068,11 +5088,11 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         {
                             pregunta: 'Un modelo de 7 000 millones de parámetros se entrenaría con Adam en precisión mixta (16 bytes por parámetro, cuenta de ZeRO) en ocho A100 de 80 GB. ¿Qué estrategia de PyTorch lo permite?',
                             opciones: [
-                                { texto: 'DDP, que es la que recomienda la documentación de PyTorch en lugar de DataParallel.', correcta: false, nota: 'DDP exige que parámetros, gradientes y estados quepan en una GPU: 7·10⁹ × 16 = 112 GB no caben en 80.' },
+                                { texto: 'DDP, que es la que recomienda la documentación de PyTorch en lugar de DataParallel.', correcta: false, nota: 'DDP exige que parámetros, gradientes y estados quepan en una GPU: 7 × 10⁹ × 16 = 112 GB no caben en 80.' },
                                 { texto: 'FSDP, porque los 112 GB de estados no caben en una GPU y FSDP los mantiene fragmentados.', correcta: true },
                                 { texto: 'DataParallel, porque divide cada lote entre las ocho GPU y así se reparte toda la memoria.', correcta: false, nota: 'divide el lote, pero replica el módulo entero en cada GPU: los 112 GB tampoco caben.' },
                             ],
-                            justificacion: '7·10⁹ × 16 bytes = 112·10⁹ bytes, más que los 80 GB de una A100, antes de contar las activaciones. DataParallel y DDP ponen una réplica completa en cada GPU; FSDP mantiene fragmentados los parámetros, los gradientes y los estados del optimizador y reconstruye solo una unidad a la vez.'
+                            justificacion: '7 × 10⁹ × 16 bytes = 112 × 10⁹ bytes, más que los 80 GB de una A100, antes de contar las activaciones. DataParallel y DDP ponen una réplica completa en cada GPU; FSDP mantiene fragmentados los parámetros, los gradientes y los estados del optimizador y reconstruye solo una unidad a la vez.'
                         },
                         {
                             pregunta: 'Un entrenamiento necesita unas 20 horas de GPU y se puede reanudar desde puntos de control. ¿Qué plan encaja con lo que publican las plataformas?',
@@ -5291,7 +5311,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                 {angosto ? (
                 <svg viewBox="0 0 320 436" className="w-full block mx-auto" style={SVG_MOVIL} role="img"
                     aria-label="Flujo de despliegue: el modelo entrenado se exporta a un formato, y cada formato llega a sus destinos: .onnx a ONNX Runtime o Triton en un servidor, y a ONNX Runtime en el teléfono y en el navegador; SavedModel a TensorFlow Serving y, para el navegador, a TensorFlow.js; .tflite a LiteRT y .pte a ExecuTorch en el teléfono; la nube gestionada, con SageMaker AI o Azure Machine Learning.">
-                    <title>Cada formato de despliegue llega a sus destinos: servidor, teléfono sin conexión, navegador y nube gestionada. El .pth y el .keras sirven para guardar y reanudar; no se despliegan tal cual.</title>
+                    <title>Cada formato de despliegue llega a sus destinos: servidor, teléfono sin conexión, navegador y nube gestionada. El .pt o .pth y el .keras sirven para guardar y reanudar; no se despliegan tal cual.</title>
                     <defs><marker id="arrD" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#001A4D" /></marker></defs>
                     {/* entrenamiento */}
                     <rect x={80} y={10} width={160} height={48} rx="9" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
@@ -5322,7 +5342,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                 ) : (
                 <svg viewBox="0 0 740 258" className="w-full" style={{ minWidth: 680 }} role="img"
                     aria-label="Flujo de despliegue: el modelo entrenado se exporta a un formato, y cada formato llega a sus destinos: .onnx a ONNX Runtime o Triton en un servidor, y a ONNX Runtime en el teléfono y en el navegador; SavedModel a TensorFlow Serving y, para el navegador, a TensorFlow.js; .tflite a LiteRT y .pte a ExecuTorch en el teléfono; la nube gestionada, con SageMaker AI o Azure Machine Learning.">
-                    <title>Cada formato de despliegue llega a sus destinos: servidor, teléfono sin conexión, navegador y nube gestionada. El .pth y el .keras sirven para guardar y reanudar; no se despliegan tal cual.</title>
+                    <title>Cada formato de despliegue llega a sus destinos: servidor, teléfono sin conexión, navegador y nube gestionada. El .pt o .pth y el .keras sirven para guardar y reanudar; no se despliegan tal cual.</title>
                     <defs><marker id="arrD" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#001A4D" /></marker></defs>
                     {/* entrenamiento */}
                     <rect x={30} y={100} width={120} height={48} rx="9" fill="#F5F0FA" stroke="#3D008D" strokeWidth="2" />
@@ -5347,7 +5367,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                 )}
                 </div>
                 {!angosto && <AvisoDesplazar />}
-                <PieFigura n="3.3.4" fuente="elaboración propia a partir de las fuentes de la Tabla 3.3.2." className="mt-1">Destinos de despliegue y, en los tres primeros, los formatos que llegan a cada uno. El .pth y el .keras sirven para guardar y reanudar, y no se despliegan tal cual; el .pt2 es, en el curso, un paso intermedio (Tabla 3.3.2). Nombres de la nube consultados el 2026-12-02.</PieFigura>
+                <PieFigura n="3.3.4" fuente="elaboración propia a partir de las fuentes de la Tabla 3.3.2." className="mt-1">Destinos de despliegue y, en los tres primeros, los formatos que llegan a cada uno. El .pt o .pth y el .keras sirven para guardar y reanudar, y no se despliegan tal cual; el .pt2 es, en el curso, un paso intermedio (Tabla 3.3.2). Nombres de la nube consultados el 2026-12-02.</PieFigura>
             </div>
             );
         };
@@ -5589,10 +5609,10 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                     <p>
                         Los Capítulos 3.1 y 3.2 dejaron listos el marco de trabajo y el <em>hardware</em>. Este capítulo trata la
                         logística de los dos extremos del entrenamiento. A la entrada están los <strong>flujos de datos</strong>{' '}
-                        (<em>pipelines</em>), que preparan los lotes y deben entregarlos a tiempo para que la GPU no espere, y el{' '}
+                        (<em>pipelines</em>; no confundir con los grafos de flujo de datos de TensorFlow del Capítulo 3.1), que preparan los lotes y deben entregarlos a tiempo para que la GPU no espere, y el{' '}
                         <strong>aumento de datos</strong> (<em>data augmentation</em>). A la salida están el <strong>guardado y el
-                        despliegue</strong>: guardar el modelo y reanudar un entrenamiento, exportar el modelo a un formato que otro
-                        programa pueda ejecutar, comprobar que da las mismas respuestas, reducir su tamaño y servirlo. La sección 1
+                        despliegue</strong>: guardar el modelo para volver a cargarlo (reanudar un entrenamiento es asunto del
+                        Capítulo 3.2), exportarlo a un formato que otro programa pueda ejecutar, comprobar que da las mismas respuestas, reducir su tamaño y servirlo. La sección 1
                         trata los flujos de datos; la 2, el aumento de datos; la 3, el guardado y los formatos de despliegue, y la 4
                         recorre la cadena de despliegue con un modelo pequeño, del entrenamiento a un servicio. El caso de Planadas
                         fija la meta de la salida: la aplicación debe correr en un teléfono Android de gama media, sin conexión.
@@ -5601,7 +5621,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                     <Box type="info" label="Resultados de aprendizaje del capítulo">
                         <p>Al terminar el capítulo, quien lo estudia podrá:</p>
                         <ol>
-                            <li>Diagnosticar si un entrenamiento espera a la preparación de los datos o al cálculo, explicar por qué la precarga oculta el menor de los dos tiempos y no el mayor, y decidir cuándo hacen falta más trabajadores de carga (<span className="inline-code">num_workers</span>, <span className="inline-code">num_parallel_calls</span>), <span className="inline-code">cache</span> o <span className="inline-code">pin_memory</span>.</li>
+                            <li>Diagnosticar si un entrenamiento espera a la preparación de los datos o al cálculo, explicar por qué la precarga oculta el menor de los dos tiempos y no el mayor, y decidir cuándo hacen falta más procesos o hilos de carga (<span className="inline-code">num_workers</span>, <span className="inline-code">num_parallel_calls</span>), <span className="inline-code">cache</span> o <span className="inline-code">pin_memory</span>.</li>
                             <li>Construir un flujo de entrada con <span className="inline-code">tf.data</span> y con <span className="inline-code">DataLoader</span>, ordenar sus operaciones justificando cada posición y calcular cuántos lotes entrega por época, con el último lote incompleto o sin él.</li>
                             <li>Elegir transformaciones de aumento de datos para una tarea dada, distinguir las que conservan la etiqueta de las que la borran o la cambian por la de otra clase, aplicarlas solo al entrenamiento y explicar cómo mezclan las etiquetas Mixup y CutMix.</li>
                             <li>Guardar y volver a cargar un modelo en PyTorch (<span className="inline-code">state_dict</span>, <span className="inline-code">weights_only=True</span>) y en Keras (<span className="inline-code">.keras</span>, <span className="inline-code">model.export()</span>), distinguir guardar de reanudar y de desplegar, y encontrar el error en un fragmento de guardado y carga.</li>
@@ -5617,7 +5637,8 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         versión 2.15, salvo las páginas de <span className="inline-code">torch.load</span> y de{' '}
                         <span className="inline-code">torch.export</span>, leídas en la 2.12; de las de{' '}
                         <span className="inline-code">torch.onnx</span> y de AOTInductor se citan pasajes de las dos versiones, y el
-                        código fuente de <span className="inline-code">torch.onnx</span> que se cita es el de la 2.12.0. El código se
+                        código fuente de <span className="inline-code">torch.onnx</span> que se cita es el de la 2.12.0, y el de Keras,
+                        el de la 3.12.0. El código se
                         ejecutó en CPU, en un Mac con Apple silicon (Apple M4 Pro, 12 núcleos según <span className="inline-code">os.cpu_count()</span>) y sin GPU de NVIDIA, con Python 3.11, PyTorch
                         2.14.1, torchvision 0.29.2, TensorFlow 2.21.0, Keras 3.13.2, ONNX 1.23.2, ONNX Runtime 1.32.0, FastAPI
                         0.141.1 y uvicorn 0.52.4. Lo que solo corre con CUDA se revisó contra la documentación y el texto lo marca
@@ -5664,7 +5685,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         la entrada es una de las cosas que deciden a qué ritmo avanza.
                     </p>
                     <Box type="info" label="Analogía (ilustrativa) · el restaurante de La Candelaria">
-                        El <strong>chef</strong> (la GPU) cocina rápido, pero depende de un solo <strong>mesero</strong> (el flujo de
+                        Otra cocina, distinta de la del Capítulo 3.1: aquí importa el ritmo, no las instalaciones. El <strong>chef</strong> (la GPU) cocina rápido, pero depende de un solo <strong>mesero</strong> (el flujo de
                         datos), que toma el pedido, va a la despensa, lava y pica los ingredientes y se los lleva. Mientras el mesero
                         va y viene, el chef espera con los brazos cruzados, y un chef más rápido solo esperaría más. Lo que ayuda
                         es la logística: que alguien prepare el plato siguiente mientras el chef cocina el actual (la precarga,{' '}
@@ -5683,7 +5704,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         <span className="inline-code">Dataset.batch</span> <Cita k="tf_dataguide" p="«Basic mechanics»" />. Murray
                         et al. describen así la API: se compone de conjuntos de datos sin estado, con los que se define el flujo, y
                         de iteradores con estado, que producen la secuencia de elementos; esas abstracciones dejan a quien escribe
-                        el flujo la lógica de su aplicación, y al motor de <span className="inline-code">tf.data</span>, la tarea de
+                        el flujo la lógica de su aplicación, y al entorno de ejecución de <span className="inline-code">tf.data</span>, la tarea de
                         ejecutarlo de forma eficiente <Cita k="murray2021tfdata" p="§1 y §3.1" />.
                     </p>
                     <p>
@@ -5744,7 +5765,7 @@ for epoca in range(2):
                             valor depende del <em>hardware</em>, de las características de los datos, del costo de la función de{' '}
                             <span className="inline-code">map</span> y de lo que la CPU esté haciendo al mismo tiempo; como heurística
                             simple propone usar el número de núcleos disponibles, y <span className="inline-code">tf.data.AUTOTUNE</span>{' '}
-                            delega la decisión al motor de <span className="inline-code">tf.data</span>{' '}
+                            delega la decisión al entorno de ejecución de <span className="inline-code">tf.data</span>{' '}
                             <Cita k="tensorflow_tfdata" p="«Parallelizing data transformation»" />. Ese ajuste automático trabaja con
                             un presupuesto: si no se fija, el de CPU es el número de núcleos que se pueden programar, y el de RAM, la
                             mitad de la memoria disponible <Cita k="tf_data_autotune_options" p="cpu_budget y ram_budget" />. Murray
@@ -6154,7 +6175,7 @@ if __name__ == '__main__':      # necesario con num_workers > 0 en macOS y Windo
                             <thead><tr><th>Aspecto</th><th>tf.data (TensorFlow)</th><th>DataLoader (PyTorch)</th></tr></thead>
                             <tbody>
                                 <tr><td>Cómo se arma</td><td>Un <span className="inline-code">Dataset</span> que se transforma encadenando métodos (<span className="inline-code">map</span>, <span className="inline-code">batch</span>…)</td><td>Un <span className="inline-code">Dataset</span> con las muestras y sus etiquetas, y un <span className="inline-code">DataLoader</span> que lo recorre; las opciones van en los argumentos del constructor</td></tr>
-                                <tr><td>Preparar en paralelo</td><td><span className="inline-code">num_parallel_calls</span> en <span className="inline-code">map</span>: varios hilos; con <span className="inline-code">AUTOTUNE</span> decide el motor</td><td><span className="inline-code">num_workers</span>: subprocesos; con 0 (por omisión), la carga ocurre en el proceso principal</td></tr>
+                                <tr><td>Preparar en paralelo</td><td><span className="inline-code">num_parallel_calls</span> en <span className="inline-code">map</span>: varios hilos; con <span className="inline-code">AUTOTUNE</span> decide el entorno de ejecución de <span className="inline-code">tf.data</span></td><td><span className="inline-code">num_workers</span>: subprocesos; con 0 (por omisión), la carga ocurre en el proceso principal</td></tr>
                                 <tr><td>Barajar</td><td><span className="inline-code">shuffle(buffer_size)</span>: mezcla perfecta si el búfer abarca todo el conjunto</td><td><span className="inline-code">shuffle=True</span>: rebaraja en cada época</td></tr>
                                 <tr><td>Precarga</td><td><span className="inline-code">prefetch</span> al final; TensorFlow 2.21 añade uno si falta y la última transformación es síncrona</td><td>Solo con <span className="inline-code">num_workers</span> mayor que 0: <span className="inline-code">prefetch_factor</span> lotes por proceso (2 por omisión)</td></tr>
                                 <tr><td>Caché</td><td><span className="inline-code">cache()</span>, en memoria o en el almacenamiento local; lo anterior a ella solo corre en la primera época</td><td>No figura entre las funciones del <span className="inline-code">DataLoader</span>; en el bloque, el <span className="inline-code">Dataset</span> ya tiene los tensores en memoria</td></tr>
@@ -6175,8 +6196,7 @@ if __name__ == '__main__':      # necesario con num_workers > 0 en macOS y Windo
                         <Cita k="pytorch_cuda_semantics" p="«Use pinned memory buffers»" n />; la precarga que añade TensorFlow
                         2.21 es la medición de esta sección.</>}>
                         Los flujos <span className="not-italic">tf.data</span> y <span className="not-italic">DataLoader</span>,
-                        aspecto por aspecto, según la documentación consultada el 2 de diciembre de 2026 y los bloques de esta
-                        sección.
+                        aspecto por aspecto, según la documentación y los bloques de esta sección (consulta: 2026-12-02).
                     </PieTabla>
 
                     {/* ============== 2. Aumento de datos ============== */}
@@ -6409,7 +6429,7 @@ print(np.array_equal(p1, p2))                 # True: predict() no aumenta`} />
                         dos pares se toman al azar del conjunto de entrenamiento, λ está entre 0 y 1 y se sortea de una distribución
                         Beta(α, α), con α positivo; el hiperparámetro α controla la fuerza de la interpolación, y cuando α tiende a 0 se
                         recupera el principio ERM <Cita k="zhang2018mixup" p="§2" />, es decir, el entrenamiento sin mezcla. Con una
-                        sola salida, como la del ClasificadorAgua, la etiqueta es 0 o 1, y la mezclada queda entre 0 y 1.
+                        sola salida, como la del <span className="inline-code">ClasificadorAgua</span>, la etiqueta es 0 o 1, y la mezclada queda entre 0 y 1.
                     </p>
                     <p>
                         Sus autores reportan que Mixup mejora la generalización de arquitecturas de punta en ImageNet-2012, CIFAR-10,
@@ -6635,7 +6655,7 @@ print('exactitud en prueba:', round(float(exactitud), 3))`} />
                         Esta sección va de lo más cercano al cuaderno a lo más lejano. Primero, <strong>guardar</strong> el modelo para
                         volver a cargarlo en el mismo marco de trabajo: en PyTorch, su <span className="inline-code">state_dict</span>;
                         en Keras, un archivo <span className="inline-code">.keras</span>. Después, <strong>exportarlo</strong> a
-                        formatos que ejecutan otros motores y llevarlo a un servicio o a un teléfono. Para reanudar un entrenamiento
+                        formatos que ejecutan otros entornos de ejecución, como ONNX Runtime, y llevarlo a un servicio o a un teléfono. Para reanudar un entrenamiento
                         interrumpido no basta con guardar el modelo: el punto de control del módulo, que guarda además el optimizador, el
                         escalador de la precisión mixta, la época y el estado del generador aleatorio, está en el Capítulo 3.2 (sección 2,
                         «Buenas prácticas en la nube: guardar y reanudar»), y este capítulo no lo repite.
@@ -6665,14 +6685,14 @@ print('exactitud en prueba:', round(float(exactitud), 3))`} />
                         de <span className="inline-code">torch.save</span> y, para cargarlo, pasa{' '}
                         <span className="inline-code">weights_only=False</span>{' '}
                         <Cita k="pytorch_tutorial_saveload_basics" p="«Saving and Loading Models with Shapes»" />. Ejecutado con PyTorch
-                        2.14.1: un ClasificadorAgua guardado entero no se cargó con el valor por defecto de{' '}
+                        2.14.1: un <span className="inline-code">ClasificadorAgua</span> guardado entero no se cargó con el valor por defecto de{' '}
                         <span className="inline-code">torch.load</span> (<span className="inline-code">UnpicklingError</span>); con{' '}
                         <span className="inline-code">weights_only=False</span> sí, pero en una sesión nueva sin la clase declarada se
                         detuvo con <span className="inline-code">AttributeError: Can't get attribute 'ClasificadorAgua'</span>.
                     </p>
                     <p>
                         Los dos bloques siguientes guardan y cargan el <span className="inline-code">state_dict</span> del
-                        ClasificadorAgua. El segundo está pensado para una sesión nueva, como la de otro día: no depende de nada que haya
+                        <span className="inline-code">ClasificadorAgua</span>. El segundo está pensado para una sesión nueva, como la de otro día: no depende de nada que haya
                         quedado en memoria.
                     </p>
                     <CodeBlock lang="pytorch" title="1 · Entrenar y guardar el state_dict" code={`import numpy as np
@@ -6754,7 +6774,7 @@ print(logits[:3].flatten().tolist())
 exactitud = ((logits > 0).float().cpu().numpy() == y[800:]).mean()
 print('exactitud en prueba:', round(float(exactitud), 3))`} />
                     <Box type="code" label="Lectura del código">
-                        El primer bloque entrena el ClasificadorAgua como en el Capítulo 3.1 y guarda solo su{' '}
+                        El primer bloque entrena el <span className="inline-code">ClasificadorAgua</span> como en el Capítulo 3.1 y guarda solo su{' '}
                         <span className="inline-code">state_dict</span>; el segundo vuelve a declarar la clase, carga los parámetros y
                         apaga el abandono con <span className="inline-code">eval()</span>. Se ejecutaron tal cual con PyTorch 2.14.1 en
                         CPU, cada uno en un proceso nuevo. <span className="inline-code">load_state_dict()</span> carga los
@@ -6853,7 +6873,8 @@ print('exactitud en prueba:', round(float(exactitud), 3))`} />
                         <strong>SavedModel</strong> de TensorFlow <Cita k="keras_export_api" p="Model.export(), argumento format" />.
                         Un SavedModel contiene un programa completo de TensorFlow, con los parámetros entrenados y el cómputo, y no
                         necesita el código con que se construyó el modelo; por eso sirve para compartir o desplegar con TFLite,
-                        TensorFlow.js, TensorFlow Serving o TensorFlow Hub <Cita k="tf_savedmodel_guide" p="párrafo inicial" />. Para objetos de Keras, la misma guía marca como obsoleto el
+                        TensorFlow.js, TensorFlow Serving o TensorFlow Hub <Cita k="tf_savedmodel_guide" p="párrafo inicial" />. TFLite es
+                        TensorFlow Lite, sobre el que está construido LiteRT (Capítulo 3.1). Para objetos de Keras, la misma guía marca como obsoleto el
                         camino de bajo nivel y recomienda el formato <span className="inline-code">.keras</span> y{' '}
                         <span className="inline-code">Model.export</span>, aunque el SavedModel de bajo nivel sigue admitido para el
                         código existente <Cita k="tf_savedmodel_guide" p="«Creating a SavedModel from Keras»" />. Advierte, además, que los modelos de TensorFlow son código, así que hay que tener cuidado con el código no confiable{' '}
@@ -6913,7 +6934,7 @@ logits_sm = keras.ops.convert_to_numpy(capa(X[800:]))
 print(np.abs(logits - logits_sm).max())`} />
                     <Box type="code" label="Lectura del código">
                         <p>
-                            El primer bloque entrena el equivalente del ClasificadorAgua en Keras: la misma red, terminada en{' '}
+                            El primer bloque entrena el equivalente del <span className="inline-code">ClasificadorAgua</span> en Keras: la misma red, terminada en{' '}
                             <em>logits</em>, con <span className="inline-code">from_logits=True</span> en la pérdida. Según la
                             documentación, ese argumento indica si <span className="inline-code">BinaryCrossentropy</span> interpreta
                             la predicción como <em>logits</em>; por defecto, la supone una probabilidad, con valores entre 0 y 1{' '}
@@ -6945,7 +6966,7 @@ print(np.abs(logits - logits_sm).max())`} />
                     <h4>ONNX: el pasaporte del modelo</h4>
                     <Box type="info" label="Analogía (ilustrativa) · el pasaporte">
                         Un modelo entrenado en PyTorch es como un viajero cuyos documentos solo se reconocen en su país. ONNX le da
-                        un <strong>pasaporte</strong>: un formato común que otros motores saben leer. Y como en cualquier frontera,
+                        un <strong>pasaporte</strong>: un formato común que otros entornos de ejecución saben leer. Y como en cualquier frontera,
                         el pasaporte no basta: hay que comprobar que quien llega es el mismo que salió. La sección 4 hace esa
                         comprobación.
                     </Box>
@@ -7052,7 +7073,7 @@ print(modulo(torch.randn(7, 4)).shape)    # torch.Size([7, 1])`} />
                     <DespliegueSVG />
                     <ul>
                         <li><strong>Un servidor.</strong> El modelo queda detrás de un servicio web que recibe los datos y devuelve la predicción. Es la vía que usa el curso, con FastAPI y ONNX Runtime (sección 4). FastAPI es un <em>framework</em> web moderno para construir API con Python a partir de las anotaciones de tipo estándar del lenguaje <Cita k="fastapi_docs" p="encabezado" />. El Capítulo 3.1 presentó otras dos opciones, Triton Inference Server y TensorFlow Serving.</li>
-                        <li><strong>Un teléfono o un dispositivo de borde.</strong> El modelo corre en el dispositivo, sin conexión. El curso describe dos vías, LiteRT y ExecuTorch (Capítulo 3.1 y paso 6 de la sección 4); ONNX Runtime también corre en Android e iOS. Ahí el tamaño cuenta: un modelo más pequeño ocupa menos espacio en el dispositivo, tarda menos en descargarse y usa menos memoria RAM al ejecutarse <Cita k="litert_model_optimization" p="«Size reduction»" />. Para reducirlo están la cuantización (paso 3 de la sección 4) y la poda (Capítulo 2.1, §7).</li>
+                        <li><strong>Un teléfono o un dispositivo de borde.</strong> El modelo corre en el dispositivo, sin conexión. El curso describe dos vías, LiteRT y ExecuTorch (Capítulo 3.1 y paso 6 de la sección 4); ONNX Runtime también corre en Android e iOS. Ahí el tamaño cuenta: un modelo más pequeño ocupa menos espacio en el dispositivo, tarda menos en descargarse y usa menos memoria RAM al ejecutarse <Cita k="litert_model_optimization" p="«Size reduction»" />. Para reducirlo están la cuantización (paso 3 de la sección 4) y la poda (Capítulo 2.1, sección 7).</li>
                         <li><strong>Un navegador.</strong> TensorFlow.js permite usar modelos en el navegador o en Node.js (Capítulo 3.1), y ONNX Runtime también corre en navegadores web.</li>
                         <li><strong>Un servicio en la nube.</strong> Dos ejemplos, con lo que decían sus páginas el 2 de diciembre de 2026; nombres y condiciones cambian. Amazon SageMaker se llama Amazon SageMaker AI desde el 3 de diciembre de 2024 <Cita k="sagemaker_docs" p="«Amazon SageMaker AI rename»" />, y admite el escalado automático de los modelos alojados, que ajusta de forma dinámica el número de instancias <Cita k="sagemaker_autoscaling" p="párrafo inicial" />. En Azure Machine Learning, el escalado automático de un despliegue se configura según métricas y horarios <Cita k="azureml_docs" p="«Autoscale online endpoints in Azure Machine Learning»" />.</li>
                     </ul>
@@ -7290,7 +7311,7 @@ print('Paridad con atol=1e-4:',
                         hasta 25 en valor absoluto, y la comprobación dio <span className="inline-code">True</span> siempre. Las
                         salidas no son idénticas, pero difieren en millonésimas. La documentación de Keras 3 advierte, en sus
                         preguntas frecuentes, que por la naturaleza de las implementaciones de coma flotante los resultados solo
-                        son idénticos hasta una precisión de 1e-7 en float32 en cada ejecución de una función, y que al entrenar
+                        son idénticos hasta una precisión de 10<sup>−7</sup> en float32 en cada ejecución de una función, y que al entrenar
                         un modelo durante mucho tiempo las pequeñas diferencias numéricas se acumulan{' '}
                         <Cita k="keras3_intro" p="«FAQ»" />. La tolerancia del
                         bloque, <span className="inline-code">atol=1e-4</span>, es la que pide la Fase 3 del proyecto para los
@@ -7435,7 +7456,10 @@ for r in ('despliegue/cnn.onnx', 'despliegue/cnn_int8.onnx'):
                     <Box type="code" label="Lectura del código">
                         Ejecutado dos veces, con el mismo resultado: 4 208 437 parámetros, 16 772 078 bytes en FP32 (algo menos
                         que la cuenta, 4 208 437 × 4 = 16 833 748) y 4 252 912 bytes en INT8, 3,9 veces menos; las 62
-                        convoluciones pasaron a <span className="inline-code">ConvInteger</span>. Los dos archivos se cargaron y
+                        convoluciones pasaron a <span className="inline-code">ConvInteger</span>. Los 5,4 millones del Capítulo 3.2
+                        son los de la misma red con la salida de las 1 000 clases de ImageNet: la última capa tiene 1 280 entradas, y
+                        pasa de 1 280 × 1 000 + 1 000 = 1 281 000 parámetros a 1 280 × 5 + 5 = 6 405; 4 208 437 − 6 405 + 1 281 000 =
+                        5 483 032 (comprobado con torchvision 0.29.2). Los dos archivos se cargaron y
                         corrieron en ONNX Runtime. Con la cuantización estática y datos de calibración al azar (ejecutada aparte,
                         sobre el mismo archivo preparado), el archivo fue casi igual, 4 288 902 bytes; su exactitud no se puede
                         juzgar sin fotos reales.
@@ -7449,7 +7473,7 @@ for r in ('despliegue/cnn.onnx', 'despliegue/cnn_int8.onnx'):
                         <Cita k="jacob2018quantization" p="resumen" />, y con ResNet de 50 capas en ImageNet la exactitud pasó
                         de 76,4 % en coma flotante a 74,9 % cuantizada a enteros{' '}
                         <Cita k="jacob2018quantization" p="§4.1.1, tabla 4.1" />. Lo que hace el bloque 3, en cambio, es
-                        cuantizar un modelo ya entrenado, sin ese procedimiento. El §7 del Capítulo 2.1 hizo la misma cuenta
+                        cuantizar un modelo ya entrenado, sin ese procedimiento. La sección 7 del Capítulo 2.1 hizo la misma cuenta
                         para 25 millones de parámetros y advirtió que cuantizar un modelo ya entrenado produce caídas notables
                         de exactitud en los modelos pequeños; por eso la exactitud se comprueba después, clase por clase. Que el{' '}
                         <span className="inline-code">ClasificadorAgua</span> casi no perdiera exactitud no contradice esa
@@ -7464,12 +7488,12 @@ for r in ('despliegue/cnn.onnx', 'despliegue/cnn_int8.onnx'):
                         cálculos, con un posible costo en exactitud{' '}
                         <Cita k="litert_model_optimization" p="«Latency reduction»" />. El bloque 4 mide cuatro versiones del mismo
                         modelo con un lote de 1, como una aplicación que diagnostica una muestra a la vez, y sigue el protocolo
-                        de la Fase 3 del proyecto (Actividad 3), que pide el mismo motor antes y después, lote 1, un número de
-                        hilos fijo y declarado, 20 inferencias de calentamiento y al menos 100 medidas, y la mediana con el rango
-                        intercuartílico. El bloque usa un solo hilo en los dos motores y más llamadas que ese mínimo: 50 de
-                        calentamiento y 1 000 medidas. La comparación que mide la
-                        cuantización es la de ONNX Runtime antes y después, con el mismo motor; la de PyTorch con ONNX Runtime
-                        mide el motor.
+                        de la Fase 3 del proyecto (Actividad 3), que pide el mismo entorno de ejecución antes y después, lote 1, un
+                        número de hilos fijo y declarado, 20 inferencias de calentamiento y al menos 100 medidas, y la mediana con
+                        el rango intercuartílico. El bloque usa un solo hilo en los dos entornos y más llamadas que ese mínimo: 50
+                        de calentamiento y 1 000 medidas. La comparación que mide la
+                        cuantización es la de ONNX Runtime antes y después, con el mismo entorno de ejecución; la de PyTorch con
+                        ONNX Runtime mide el entorno.
                     </p>
                     <CodeBlock lang="pytorch" title="4 · Medir la latencia en CPU" code={`# Se ejecuta después de los bloques 1 a 3, en la misma sesión
 import time
@@ -7522,7 +7546,7 @@ for nombre, funcion in candidatas.items():
                         lo que se ganó. Tercera: la estática fue la más rápida en los dos casos. Son cifras de este equipo y de
                         este modelo, y no se generalizan. Jacob et al. advierten que el balance que reportan depende de forma crítica de
                         la velocidad relativa de la aritmética de coma flotante y la entera en el <em>hardware</em>: donde la coma
-                        flotante está mejor optimizada, la reducción de latencia de los modelos cuantizados se nota menos <Cita k="jacob2018quantization" p="§4.2.1" />; el §7 del Capítulo 2.1 ya lo había
+                        flotante está mejor optimizada, la reducción de latencia de los modelos cuantizados se nota menos <Cita k="jacob2018quantization" p="§4.2.1" />; la sección 7 del Capítulo 2.1 ya lo había
                         recordado. La latencia que importa para la aplicación se mide en el teléfono.
                     </p>
 
@@ -7533,8 +7557,7 @@ for nombre, funcion in candidatas.items():
                         la probabilidad de que supere el límite, que es la sigmoide del <em>logit</em>. La sesión de ONNX Runtime se crea
                         una sola vez, al cargar el módulo, y atiende todas las peticiones; crearla dentro de la función la
                         repetiría en cada una (criterio del curso). En el bloque 5a, la clase <span className="inline-code">Muestra</span>{' '}
-                        declara con anotaciones de tipo lo que debe traer cada petición. FastAPI construye API con Python a partir
-                        de las anotaciones de tipo estándar del lenguaje <Cita k="fastapi_docs" p="encabezado" />.
+                        declara con anotaciones de tipo lo que debe traer cada petición.
                     </p>
                     <CodeBlock lang="python" title="5a · servicio.py: la aplicación" code={`# servicio.py: se guarda como archivo junto a la carpeta despliegue/
 import math
@@ -7702,7 +7725,7 @@ print(urllib.request.urlopen(peticion).read().decode())`} />
                             La recomendación se sostiene si se cumplen cuatro condiciones: que el convertidor elegido cubra todos
                             los operadores de la CNN (LiteRT Torch declara una buena cobertura de los operadores Core ATen, pero
                             no dice que sea completa); que la exactitud por clase después de cuantizar quede dentro del margen
-                            fijado de antemano, como pide el §7 del Capítulo 2.1; que la latencia, medida en un teléfono de gama
+                            fijado de antemano, como pide la sección 7 del Capítulo 2.1; que la latencia, medida en un teléfono de gama
                             media y no en un portátil, sea aceptable para quien toma la foto en el campo; y que las versiones
                             estén disponibles, con un convertidor de PyTorch en fase Beta y una exportación de Keras en
                             desarrollo. Si falla la primera, queda la otra vía. Si falla la segunda, la documentación de ONNX
@@ -7719,7 +7742,7 @@ print(urllib.request.urlopen(peticion).read().decode())`} />
                         </p>
                         <ul>
                             <li><strong>Un umbral con salida alternativa.</strong> El servicio del paso 5 devuelve una probabilidad. Conviene fijar, con datos de validación, un valor por debajo del cual la aplicación pida otra foto o remita a un agrónomo en lugar de dar un diagnóstico firme. Mitchell et al. incluyen los umbrales de decisión entre los apartados de métricas que proponen para documentar un modelo <Cita k="mitchell2019model" p="§4, figura 1" />.</li>
-                            <li><strong>La deriva.</strong> Un modelo entrenado con fotos de una sola región y de la estación seca puede fallar en otras zonas o con lluvia; por eso se vigila después de desplegarlo. El Marco ético para la inteligencia artificial en Colombia recoge, como recomendación de IMDA y PDPC (2020), hacer mantenimiento, monitoreo, documentación y revisión de los modelos de IA desplegados, para tomar remedios si hace falta <Cita k="guio2021marco" p="p. 50" />.</li>
+                            <li><strong>La deriva.</strong> Un modelo entrenado con fotos de una sola región y de la estación seca puede fallar en otras zonas o con lluvia; por eso se vigila después de desplegarlo. El aumento de datos no lo corrige: transforma las fotos que ya hay, pero no trae las de otra región ni las de la temporada de lluvias (criterio del curso). El Marco ético para la inteligencia artificial en Colombia recoge, como recomendación de IMDA y PDPC (2020), hacer mantenimiento, monitoreo, documentación y revisión de los modelos de IA desplegados, para tomar remedios si hace falta <Cita k="guio2021marco" p="p. 50" />.</li>
                             <li><strong>Los datos personales.</strong> La Ley 1581 de 2012 define el dato personal como cualquier información vinculada o que pueda asociarse a una o varias personas naturales determinadas o determinables <Cita k="ley1581_2012" p="art. 3, lit. c" />. Una foto enviada a un servidor, con los datos que la acompañen (quién la tomó, de qué finca), puede quedar asociada a una persona: conviene tratarla como dato personal y enviar solo lo necesario. La misma ley llama sensibles a los datos que afectan la intimidad del titular o cuyo uso indebido puede generar su discriminación, y entre ellos cuenta los relativos a la salud <Cita k="ley1581_2012" p="art. 5" />; una aplicación que diagnostica hojas no necesita recogerlos. La inferencia en el teléfono evita enviar cada foto a un servidor; lo que lo evita es dónde corre el modelo, no la cuantización.</li>
                             <li><strong>La transparencia y la documentación.</strong> El Marco ético entiende la transparencia y la explicación como la apertura para dar información significativa y comprensible sobre el diseño, el funcionamiento y el impacto de los sistemas de IA, también a quienes pueden verse afectados por sus decisiones <Cita k="guio2021marco" p="p. 23" />. El CONPES 4144 advierte que, en técnicas como el aprendizaje profundo, los humanos no pueden observar, verificar ni redirigir los procesos y factores de decisión, y que eso afecta la explicabilidad y la transparencia <Cita k="conpes2025ia" p="p. 37" />; dice que la seguridad operacional de los sistemas de IA mejora, entre otras prácticas, con información clara para quienes los implementan sobre su uso responsable y con explicaciones y documentación de riesgos basadas en evidencia empírica <Cita k="conpes2025ia" p="p. 38" />; y recuerda que Colombia adoptó en 2019 los Principios de IA de la OCDE, uno de los cuales es la transparencia y la explicabilidad <Cita k="conpes2025ia" p="p. 39" />. Una forma concreta de documentar es la tarjeta de modelo que proponen Mitchell et al.: un documento corto que acompaña al modelo entrenado con su evaluación en distintas condiciones y que declara el contexto de uso previsto y los procedimientos de evaluación <Cita k="mitchell2019model" p="resumen" />. Sus apartados incluyen el uso previsto y los usos fuera de alcance, los factores, que pueden incluir las condiciones del entorno, las métricas y los datos de evaluación y de entrenamiento <Cita k="mitchell2019model" p="§4, figura 1" />; los autores aclaran que la lista no pretende ser completa ni exhaustiva y que puede adaptarse según el modelo, el contexto y los interesados <Cita k="mitchell2019model" p="§4, párrafo inicial" />. La tarjeta del modelo de Planadas diría, por ejemplo, que se entrenó con fotos de una sola región y de la estación seca.</li>
                         </ul>
@@ -7856,7 +7879,7 @@ print(urllib.request.urlopen(peticion).read().decode())`} />
                         las claves que faltaron o sobraron, y la línea reemplaza el modelo por ese resumen. Se corrige llamando a{' '}
                         <span className="inline-code">modelo.load_state_dict(…)</span> sin asignar lo que devuelve. b){' '}
                         <span className="inline-code">False</span>: el modelo quedó en modo de entrenamiento, el abandono sigue activo y
-                        cada pasada apaga otras neuronas. Falta <span className="inline-code">modelo.eval()</span> antes de predecir,
+                        cada llamada al modelo apaga otras neuronas. Falta <span className="inline-code">modelo.eval()</span> antes de predecir,
                         como en el bloque «2 · Cargar el state_dict en una sesión nueva»; <span className="inline-code">torch.no_grad()</span>{' '}
                         no lo sustituye, porque evita registrar las operaciones, pero no cambia el comportamiento de{' '}
                         <span className="inline-code">Dropout</span> (Capítulo 3.1). c) <span className="inline-code">map_location</span>{' '}
@@ -7865,7 +7888,7 @@ print(urllib.request.urlopen(peticion).read().decode())`} />
                         con la corrección, <span className="inline-code">load_state_dict</span> devolvió{' '}
                         <span className="inline-code">&lt;All keys matched successfully&gt;</span>, y las dos salidas difirieron sin{' '}
                         <span className="inline-code">eval()</span> y coincidieron con él; en dos ejecuciones, de uno y de diez
-                        pares de pasadas, la mayor diferencia fue de 0,11 y de 0,2. El caso c) no se ejecutó: requiere
+                        pares de llamadas, la mayor diferencia fue de 0,11 y de 0,2. El caso c) no se ejecutó: requiere
                         una GPU con CUDA para guardar el archivo.
                     </>}>
                         <p>
@@ -7904,8 +7927,8 @@ print(torch.equal(p1, p2))`} />
                     </>}>
                         Para llevar al teléfono la CNN del caso, entrenada en PyTorch, Samuel propone copiar el .pt2 de{' '}
                         <span className="inline-code">torch.export.save</span>, «porque se carga sin la clase»; Daniela, rehacer el
-                        modelo en Keras y exportarlo con <span className="inline-code">format='litert'</span>; María, llevar el .onnx
-                        cuantizado y ejecutarlo con ONNX Runtime en Android. El agrónomo, que trabaja en la oficina con conexión,
+                        modelo en Keras y exportarlo con <span className="inline-code">format='litert'</span>; María, fiel a su idea de un
+                        puente entre marcos, llevar el .onnx cuantizado y ejecutarlo con ONNX Runtime en Android. El agrónomo, que trabaja en la oficina con conexión,
                         necesita además un servidor. ¿Qué propuesta para el teléfono se descarta, de qué condiciones dependen las
                         otras dos y cómo se comparan con la ruta del recuadro «De vuelta al caso de Planadas»? ¿Qué formato y qué entorno de ejecución van en el servidor? ¿Qué se mide antes de dar el visto
                         bueno?
@@ -7913,14 +7936,15 @@ print(torch.equal(p1, p2))`} />
 
                     <Box type="tip" label="Puntos clave del Capítulo 3.3">
                         <ul>
-                            <li>Una GPU rápida puede quedarse esperando al flujo de datos (la «hambruna de GPU»). La precarga oculta el menor de los dos tiempos, preparar o entrenar; si preparar tarda más, hacen falta más trabajadores (<span className="inline-code">num_workers</span>, <span className="inline-code">num_parallel_calls</span>).</li>
-                            <li>En tf.data, <span className="inline-code">cache</span> va después de un <span className="inline-code">map</span> costoso, <span className="inline-code">shuffle</span> después de <span className="inline-code">cache</span> y <span className="inline-code">prefetch</span> al final; TensorFlow 2.21 añade por su cuenta un <span className="inline-code">prefetch</span> al final. El DataLoader se configura con los argumentos de su constructor, y su precarga llega con <span className="inline-code">num_workers</span> mayor que 0; las etiquetas para <span className="inline-code">BCEWithLogitsLoss</span> van en float32 con forma (N, 1).</li>
+                            <li>Una GPU rápida puede quedarse esperando al flujo de datos (la «hambruna de GPU»). La precarga oculta el menor de los dos tiempos, preparar o entrenar; si preparar tarda más, hacen falta más procesos o hilos de carga (<span className="inline-code">num_workers</span>, <span className="inline-code">num_parallel_calls</span>).</li>
+                            <li>En tf.data, <span className="inline-code">cache</span> va después de un <span className="inline-code">map</span> costoso, <span className="inline-code">shuffle</span> después de <span className="inline-code">cache</span> y <span className="inline-code">prefetch</span> al final; TensorFlow 2.21 añade por su cuenta un <span className="inline-code">prefetch</span> al final. El DataLoader se configura con los argumentos de su constructor, y su precarga llega con <span className="inline-code">num_workers</span> mayor que 0.</li>
                             <li>El aumento de datos se aplica, por lo general, solo al entrenamiento, y no debe cambiar lo que define la clase: donde el color es la señal, como en el ejemplo de la roya, el tono no se toca. Mixup y CutMix mezclan también las etiquetas.</li>
-                            <li>Para reanudar no basta el <span className="inline-code">state_dict</span> del modelo: el punto de control del Capítulo 3.2 guarda el modelo, el optimizador, el escalador, la época y el estado del azar. <span className="inline-code">weights_only=True</span> restringe lo que <span className="inline-code">torch.load</span> deserializa, y aun así conviene cargar solo archivos de confianza.</li>
+                            <li>Guardar no es reanudar: el <span className="inline-code">state_dict</span> o el <span className="inline-code">.keras</span> conservan el modelo, y el punto de control del Capítulo 3.2, el entrenamiento. <span className="inline-code">weights_only=True</span> restringe lo que <span className="inline-code">torch.load</span> deserializa, y aun así conviene cargar solo archivos de confianza.</li>
                             <li>Guardar no es desplegar: .onnx y .pt2 llevan el modelo fuera del cuaderno, y .tflite (LiteRT) y .pte (ExecuTorch), al teléfono. Lo exportado se comprueba: paridad con PyTorch, tamaño y latencia, medidos donde el modelo va a correr.</li>
                             <li>Cuantizar a 8 bits pasa cada peso de 4 bytes a 1, pero el archivo no siempre se divide por cuatro: con 2 433 parámetros se dividió por 1,8, y con una MobileNetV3-L, por 3,9. La cuantización dinámica fue más fiel que la estática y, en ese modelo pequeño, más lenta que no cuantizar. Exactitud y latencia se miden, no se suponen.</li>
                             <li>Un servicio con FastAPI carga la sesión de ONNX Runtime una vez y devuelve la probabilidad; en el campo, un umbral con salida alternativa, la vigilancia de la deriva, el cuidado de los datos personales y una tarjeta de modelo hacen explícitos los límites del modelo.</li>
                         </ul>
+                        La evaluación final integra los tres capítulos, y la Fase 3 del Proyecto Centinela los lleva a la práctica.
                     </Box>
 
                     <h3>Comprobación de la comprensión</h3>
@@ -8009,11 +8033,11 @@ print(torch.equal(p1, p2))`} />
                         {
                             pregunta: 'Con una fila, el bloque 4 dio medianas de unos 12,5 µs en PyTorch, 4,3 µs en ONNX Runtime sin cuantizar y 5,4 µs con la cuantización dinámica (cifras representativas de las medidas en el equipo de la sesión). Alguien concluye que cuantizar aceleró el modelo 2,3 veces (12,5 / 5,4). ¿Qué falla en esa cuenta?',
                             opciones: [
-                                { texto: 'Compara dos motores; en el mismo motor, la dinámica fue 1,3 veces más lenta.', correcta: true },
-                                { texto: 'Nada: los pesos pasaron a INT8, y la aritmética entera es más rápida.', correcta: false, nota: 'que la aritmética entera sea más rápida depende del equipo, y aquí la versión dinámica tardó más que la de FP32 en el mismo motor.' },
+                                { texto: 'Compara dos entornos de ejecución; en el mismo, la dinámica fue 1,3 veces más lenta.', correcta: true },
+                                { texto: 'Nada: los pesos pasaron a INT8, y la aritmética entera es más rápida.', correcta: false, nota: 'que la aritmética entera sea más rápida depende del equipo, y aquí la versión dinámica tardó más que la de FP32 en el mismo entorno de ejecución.' },
                                 { texto: 'Que con una sola fila las medidas son puro ruido y no permiten comparar los casos.', correcta: false, nota: 'con 1 000 medidas, los rangos intercuartílicos fueron estrechos al lado de las diferencias entre los casos y el orden se repitió en las veinte ejecuciones; lo que falla es qué se compara.' },
                             ],
-                            justificacion: 'El efecto de cuantizar se mide con el mismo motor, antes y después: 4,3 µs sin cuantizar frente a 5,4 µs con la dinámica, 5,4 / 4,3 ≈ 1,26 veces más lenta. El cociente 12,5 / 4,3 ≈ 2,9 entre PyTorch y ONNX Runtime mide el motor, no la cuantización. Son cifras del equipo de la sesión y de un modelo pequeño.'
+                            justificacion: 'El efecto de cuantizar se mide con el mismo entorno de ejecución, antes y después: 4,3 µs sin cuantizar frente a 5,4 µs con la dinámica, 5,4 / 4,3 ≈ 1,26 veces más lenta. El cociente 12,5 / 4,3 ≈ 2,9 entre PyTorch y ONNX Runtime mide el entorno de ejecución, no la cuantización. Son cifras del equipo de la sesión y de un modelo pequeño.'
                         },
                         {
                             pregunta: 'El modelo de Planadas se entrenó con fotos de una sola región y de la estación seca. ¿Qué propone el capítulo para ese límite?',
@@ -8080,7 +8104,7 @@ print(torch.equal(p1, p2))`} />
                             <tr><td>2. Desplegar un modelo</td><td>(B) Varios meseros que traen ingredientes en paralelo para que el chef no espere.</td></tr>
                             <tr><td>3. VRAM y error CUDA OOM</td><td>(C) La notaría digital: cada trámite se ejecuta y se verifica en el acto.</td></tr>
                             <tr><td>4. Aumento de datos</td><td>(D) El río Magdalena: el cauce lo va trazando el agua que llega.</td></tr>
-                            <tr><td>5. Paso de TensorFlow 1.x a TensorFlow 2: de armar todo el grafo antes a ejecutar cada operación al instante</td><td>(E) Un pasaporte que deja al modelo cruzar de un <em>framework</em> o motor a otro.</td></tr>
+                            <tr><td>5. Paso de TensorFlow 1.x a TensorFlow 2: de armar todo el grafo antes a ejecutar cada operación al instante</td><td>(E) Un pasaporte que deja al modelo cruzar de un marco de trabajo a otro entorno de ejecución.</td></tr>
                             <tr><td>6. <span className="inline-code">num_workers</span> en el DataLoader</td><td>(F) La bodega de la plaza de mercado: si se llena, no entra un camión más.</td></tr>
                             <tr><td>7. ONNX</td><td>(G) La minga: mucha gente trabaja a la vez en una tarea común y junta su avance.</td></tr>
                             <tr><td>8. GPU frente a CPU</td><td>(H) Llevar el diseño de la maqueta del laboratorio a la obra, con las condiciones del sitio.</td></tr>
@@ -8100,11 +8124,11 @@ print(torch.equal(p1, p2))`} />
                         <thead><tr><th>Código</th><th>Acción</th></tr></thead>
                         <tbody>
                             <tr><td>1. <span className="inline-code">modelo.to(device)</span></td><td>(J) Guarda solo los parámetros aprendidos; para cargarlos hay que volver a declarar la arquitectura.</td></tr>
-                            <tr><td>2. <span className="inline-code">dataset.cache()</span></td><td>(K) Produce un archivo en formato abierto que un motor de inferencia independiente ejecuta fuera de PyTorch.</td></tr>
+                            <tr><td>2. <span className="inline-code">dataset.cache()</span></td><td>(K) Produce un archivo en formato abierto que un entorno de ejecución independiente ejecuta fuera de PyTorch.</td></tr>
                             <tr><td>3. <span className="inline-code">torch.save(modelo.state_dict(), 'm.pth')</span></td><td>(L) Traslada los parámetros y búferes del modelo al dispositivo elegido (p. ej., la GPU).</td></tr>
                             <tr><td>4. <span className="inline-code">torch.export.export(modelo, (x,))</span></td><td>(M) Calcula en 16 bits y conserva las variables en 32 bits para acelerar y ahorrar memoria.</td></tr>
-                            <tr><td>5. <span className="inline-code">torch.onnx.export(modelo, (x,), 'm.onnx', external_data=False)</span></td><td>(N) Captura el modelo como un grafo sin semántica de Python, que se guarda en un .pt2 y se carga sin el código de la clase.</td></tr>
-                            <tr><td>6. <span className="inline-code">keras.mixed_precision.set_global_policy('mixed_float16')</span></td><td>(O) Activa el modo de inferencia: desactiva el <em>dropout</em> y fija las estadísticas de BatchNorm.</td></tr>
+                            <tr><td>5. <span className="inline-code">torch.onnx.export(modelo, (x,), 'm.onnx', external_data=False)</span></td><td>(N) Captura el modelo como un grafo sin semántica de Python, que se guarda en un .pt2 y que en el Capítulo 3.3 se cargó sin el código de la clase.</td></tr>
+                            <tr><td>6. <span className="inline-code">keras.config.set_dtype_policy('mixed_float16')</span></td><td>(O) Activa el modo de inferencia: desactiva el <em>dropout</em> y fija las estadísticas de BatchNorm.</td></tr>
                             <tr><td></td><td>(P) Guarda los elementos de la primera pasada; en las épocas siguientes, lo anterior a ella no se vuelve a ejecutar.</td></tr>
                         </tbody>
                     </table>
@@ -8171,20 +8195,20 @@ print(torch.equal(p1, p2))`} />
                         opciones: [
                             { texto: 'Guardar el state_dict y cargarlo en el teléfono con torch.load(weights_only=True).', correcta: false },
                             { texto: 'Convertirlo a .pte o .tflite (o usar el .onnx), cuantizarlo y medirlo en el teléfono.', correcta: true },
-                            { texto: 'Copiar al teléfono el .pt2 de torch.export.save, que se carga sin la clase del modelo.', correcta: false },
+                            { texto: 'Exportar un SavedModel con model.export() y copiarlo tal cual al teléfono.', correcta: false },
                             { texto: 'Optimizarlo con torch.compile() y copiar el archivo resultante al teléfono.', correcta: false },
                         ],
-                        justificacion: 'Sin conexión, el modelo viaja al teléfono en un formato que ejecuta un entorno del dispositivo: .pte con ExecuTorch, .tflite con LiteRT o .onnx con ONNX Runtime, que también corre en Android. La cuantización reduce el tamaño, y la exactitud por clase y la latencia se comprueban después, en el teléfono. El state_dict exige PyTorch y la clase del modelo; el .pt2 se carga sin la clase, pero con PyTorch, y no es el archivo de ExecuTorch; torch.compile acelera dentro de Python, pero no produce un archivo desplegable (Capítulo 3.1).'
+                        justificacion: 'Sin conexión, el modelo viaja al teléfono en un formato que ejecuta un entorno del dispositivo: .pte con ExecuTorch, .tflite con LiteRT o .onnx con ONNX Runtime, que también corre en Android. La cuantización reduce el tamaño, y la exactitud por clase y la latencia se comprueban después, en el teléfono. El state_dict exige PyTorch y la clase del modelo; el SavedModel sirve para servir con las herramientas de TensorFlow, y al teléfono llega otro formato, como el .tflite (Tabla 3.3.2); torch.compile compila al ejecutar, dentro de Python, y la captura de antemano para exportar es la de torch.export (Capítulo 3.1, Tabla 3.1.1).'
                     },
                     {
-                        pregunta: 'Colab desconecta la sesión durante la época 15 de 30 de un entrenamiento con Adam, autocast y GradScaler en una T4; el último punto de control se guardó al terminar la época 14. ¿Qué debió guardarse en él para reanudar en la época 15 sin perder el estado del entrenamiento?',
+                        pregunta: 'Colab desconecta la sesión durante la época 15 de 30 de un entrenamiento con Adam, autocast y GradScaler en la T4 que Colab le asignó ese día; el último punto de control se guardó al terminar la época 14. ¿Qué debió guardarse en él para reanudar en la época 15 sin perder el estado del entrenamiento?',
                         opciones: [
                             { texto: 'Solo el state_dict del modelo: Adam recupera sus medias móviles en la primera iteración.', correcta: false },
                             { texto: 'El modelo exportado a ONNX, que conserva los pesos y el estado del optimizador.', correcta: false },
                             { texto: 'Un SavedModel, porque almacena el grafo y la lógica de servicio del modelo.', correcta: false },
                             { texto: 'Los state_dict del modelo, del optimizador y del escalador, más la época alcanzada.', correcta: true },
                         ],
-                        justificacion: 'Para reanudar hacen falta los state_dict del modelo y del optimizador (con las medias móviles de Adam del Módulo 1), el del escalador —sin él, la escala de la pérdida vuelve a su valor inicial— y la época, guardados fuera de la máquina virtual, por ejemplo en Drive. Para repetir exactamente los mismos pesos hace falta, además, el estado del generador aleatorio (Capítulo 3.2). ONNX y SavedModel sirven para desplegar, no para continuar el entrenamiento.'
+                        justificacion: 'Para reanudar hacen falta los state_dict del modelo y del optimizador (con las medias móviles de Adam del Capítulo 3 del Módulo 1), el del escalador —sin él, la escala de la pérdida vuelve a su valor inicial— y la época, guardados fuera de la máquina virtual, por ejemplo en Drive. Para repetir exactamente los mismos pesos hace falta, además, el estado del generador aleatorio (Capítulo 3.2). ONNX y SavedModel sirven para desplegar, no para continuar el entrenamiento.'
                     },
                     {
                         pregunta: 'La aplicación clasifica como «sana» una hoja con 55 % de probabilidad. ¿Qué propone el Capítulo 3.3 para casos así?',
@@ -8194,7 +8218,7 @@ print(torch.equal(p1, p2))`} />
                             { texto: 'Bajar el umbral al 50 % para que la aplicación entregue siempre un diagnóstico firme.', correcta: false },
                             { texto: 'Reentrenar con Mixup, que según su artículo reduce el exceso de confianza del modelo.', correcta: false },
                         ],
-                        justificacion: 'Con 55 %, casi la mitad de la probabilidad queda en otras clases. El recuadro de despliegue responsable propone fijar, con datos de validación, un valor por debajo del cual la aplicación pida otra foto o remita a un agrónomo en lugar de dar un diagnóstico firme; mostrar siempre la clase más probable o bajar el umbral convierte esas dudas en diagnósticos firmes. Sobre Mixup, el artículo de CutMix informa lo contrario: Mixup agrava el exceso de confianza de las redes base.'
+                        justificacion: 'Con 55 %, casi la mitad de la probabilidad queda en otras clases. El recuadro de despliegue responsable propone fijar, con datos de validación, un valor por debajo del cual la aplicación pida otra foto o remita a un agrónomo en lugar de dar un diagnóstico firme; mostrar siempre la clase más probable o bajar el umbral convierte esas dudas en diagnósticos firmes. Sobre Mixup, lo que el capítulo cita de su artículo no trata del exceso de confianza, y el de CutMix informa lo contrario: Mixup lo agrava en las redes base.'
                     },
                     {
                         pregunta: 'Un equipo aplica RandomRotation y ColorJitter también al conjunto de validación, «para que se parezca al de entrenamiento». ¿Qué consecuencia tiene?',
@@ -8250,27 +8274,27 @@ print(torch.equal(p1, p2))`} />
         const conCursivas = (s) => typeof s === 'string' ? s.split(/\*([^*]+)\*/).map((p, i) => i % 2 ? <em key={i}>{p}</em> : p) : s;
 
         const GLOSARIO_M3 = [
-            ['TensorFlow', 'Marco de trabajo de código abierto de Google para aprendizaje profundo. Incluye Keras como API de alto nivel y un ecosistema de despliegue (TF Serving, LiteRT, TF.js). Analogía: la notaría digital, con ejecución inmediata.'],
-            ['PyTorch', 'Biblioteca de aprendizaje profundo nacida en Meta y alojada desde 2022 en la Linux Foundation. Ejecuta de inmediato y construye el grafo al ejecutar. Analogía: el río Magdalena, cuyo cauce lo va trazando el agua que llega.'],
-            ['Keras 3', <>API multi-<em>backend</em> (TensorFlow, PyTorch, JAX) lanzada a finales de 2023. Permite escribir el código una vez y ejecutarlo en cualquier motor; el <em>backend</em> se elige con KERAS_BACKEND antes de importar Keras.</>],
+            ['TensorFlow', 'Marco de trabajo de código abierto de Google para aprendizaje profundo. Incluye Keras como API de alto nivel y un ecosistema de despliegue (TF Serving, LiteRT, TF.js). Analogía: de la notaría de los años 90 (TensorFlow 1.x) a la notaría digital (TensorFlow 2).'],
+            ['PyTorch', 'Biblioteca de aprendizaje profundo que en 2022 pasó de Meta a la Linux Foundation. Ejecuta de inmediato y construye el grafo al ejecutar.'],
+            ['Keras 3', <>Reescritura completa de Keras, de 2023, que corre sobre varios motores (<em>backends</em>): JAX, TensorFlow y PyTorch, y OpenVINO solo para inferencia. Un modelo guardado en un motor se puede cargar en otro si sus componentes propios usan operaciones independientes del motor, como las de keras.ops; el motor se elige con KERAS_BACKEND antes de importar Keras.</>],
             ['GPU', 'Unidad de procesamiento gráfico: ejecuta miles de hilos en paralelo con el mismo código (SIMT) y dedica más transistores al cálculo que a la caché y al control. Acelera el entrenamiento cuando hay mucho trabajo idéntico que repartir (Capítulo 3.2). Analogía: la despulpadora de café.'],
             ['CUDA', 'Plataforma de NVIDIA para usar la GPU en cómputo general, sin pasar por las API gráficas; las fuentes la fechan en 2006 o 2007. Sobre ella corren cuDNN y NCCL.'],
             ['Tensor Core', 'Unidad de la GPU especializada en multiplicar y acumular matrices, desde las arquitecturas Volta y Turing. Su ventaja aparece en 16 bits: en la A100, 312 TFLOPS de pico en FP16 con Tensor Cores, frente a 19,5 en FP32 (16×) y a 78 en FP16 (4×) sin ellos.'],
             ['VRAM', 'Memoria de la GPU. Al entrenar guarda pesos, gradientes, estados del optimizador y activaciones; decide qué modelo y qué lote caben, no qué tan rápido se entrena. Analogía: la bodega de la plaza de mercado.'],
             ['Precisión mixta automática (AMP, *automatic mixed precision*)', 'Entrena con torch.autocast, que da a cada operación un tipo de 16 bits (float16 o bfloat16) o float32, y, con float16, con GradScaler, que escala la pérdida; en Keras, con la política mixed_float16. La guía de NVIDIA da hasta 3× en los modelos más intensivos en aritmética. Con autocast, los pesos siguen en FP32: el ahorro de memoria viene de las activaciones, es menor que la mitad y puede ser negativo si dominan los estados del modelo.'],
             ['DataLoader (PyTorch)', 'Clase de PyTorch que recorre un Dataset y entrega lotes; sus argumentos fijan el tamaño del lote, el barajado, los procesos de carga (num_workers), la precarga por proceso (prefetch_factor) y la memoria fijada (pin_memory).'],
-            ['tf.data (TensorFlow)', 'API de TensorFlow para construir flujos de entrada encadenando transformaciones (map, cache, shuffle, batch, prefetch); su motor se encarga de ejecutarlos de forma eficiente.'],
-            ['Precarga (*prefetch*)', 'Prepara el lote siguiente mientras se entrena con el actual: el paso dura el mayor de los dos tiempos, no la suma. Si preparar tarda más que entrenar, hacen falta además varios trabajadores. Analogía: preparar el siguiente plato mientras el actual se cocina.'],
+            ['tf.data (TensorFlow)', 'API de TensorFlow para construir flujos de entrada encadenando transformaciones (map, cache, shuffle, batch, prefetch); su entorno de ejecución se encarga de ejecutarlos de forma eficiente.'],
+            ['Precarga (*prefetch*)', 'Prepara el lote siguiente mientras se entrena con el actual: el paso dura el mayor de los dos tiempos, no la suma. Si preparar tarda más que entrenar, hacen falta además varios procesos o hilos de carga. Analogía: preparar el siguiente plato mientras el actual se cocina.'],
             ['pin_memory', <>Parámetro del DataLoader que copia los tensores en memoria fijada (<em>page-locked</em>) antes de devolverlos; con CUDA, la copia a la GPU es más rápida y, con non_blocking=True, puede ser asíncrona.</>],
-            ['num_workers', 'Número de subprocesos que cargan los datos del DataLoader; con 0, el valor por omisión, la carga ocurre en el proceso principal y el entrenamiento la espera. Analogía: varios meseros que trabajan en paralelo.'],
+            ['num_workers', 'Número de subprocesos que cargan los datos del DataLoader; con 0, el valor por omisión, la carga ocurre en el proceso principal y el entrenamiento la espera. Analogía: varios meseros que trabajan en paralelo; en la simulación, los trabajadores de carga.'],
             ['Aumento de datos (*data augmentation*)', 'Técnica de regularización que amplía el conjunto de entrenamiento con versiones transformadas de sus ejemplos (volteo, rotación, color) que deben conservar la etiqueta. Usualmente se aplica solo al entrenamiento; el aumento en tiempo de prueba es la excepción. Analogía: entrenar a la Selección Colombia en condiciones variadas.'],
             ['Mixup / CutMix', 'Técnicas de aumento que mezclan dos ejemplos y sus etiquetas: Mixup interpola las entradas y las etiquetas con un peso λ sorteado de una distribución Beta(α, α); CutMix pega un recorte de una imagen en otra y reparte la etiqueta según el área. En el artículo de CutMix, Mixup agrava el exceso de confianza del modelo y CutMix lo alivia.'],
-            ['AlbumentationsX', 'Sucesora de Albumentations, cuyo repositorio (licencia MIT, última versión 2.0.8) se archivó el 10 de julio de 2025. Se publica con licencia AGPL-3.0-only o con licencia comercial, y pide Python 3.11 o superior y OpenCV 5.1 o posterior (consulta: 2026-12-02).'],
-            ['Hambruna de GPU', 'Nombre que usa este curso para la espera de la GPU cuando el flujo de datos no le entrega los lotes a tiempo. Se mitiga con precarga, más trabajadores de carga (num_workers, num_parallel_calls) y cache.'],
+            ['AlbumentationsX', 'Sucesora de Albumentations, cuyo repositorio (licencia MIT, última versión 2.0.8) se archivó el 10 de julio de 2025. Se publica con licencia AGPL-3.0-only y con licencias comerciales; su README pide Python 3.11 o superior e instalar PyTorch antes que ella, y trae una instrucción aparte para quien ya tenga OpenCV 5.1 o posterior (consulta: 2026-12-02).'],
+            ['Hambruna de GPU', 'Nombre que usa este curso para la espera de la GPU cuando el flujo de datos no le entrega los lotes a tiempo. Se mitiga con precarga, más procesos o hilos de carga (num_workers, num_parallel_calls) y cache.'],
             ['ONNX', 'Open Neural Network Exchange: formato abierto para representar modelos; proyecto comunitario creado por Facebook y Microsoft. Cada grafo lleva un opset, la versión de sus operadores. Desde PyTorch 2.9 se exporta por defecto con el exportador basado en torch.export. Analogía: el pasaporte del modelo.'],
-            ['torch.export', 'Captura un módulo de PyTorch como un grafo trazado de antemano, sin semántica de Python. Se guarda como .pt2 y se carga sin la clase del modelo, aunque con PyTorch. Reemplaza a TorchScript. De él parten el exportador ONNX (por defecto desde la 2.9), AOTInductor y ExecuTorch, que produce archivos .pte, no .pt2.'],
+            ['torch.export', 'Captura un módulo de PyTorch como un grafo trazado de antemano, sin semántica de Python. Se guarda como .pt2; en el Capítulo 3.3 se cargó sin la clase del modelo, aunque con PyTorch. Reemplaza a TorchScript. De él parten el exportador ONNX (por defecto desde la 2.9), AOTInductor y ExecuTorch, que produce archivos .pte, no .pt2.'],
             ['Transferencia de aprendizaje (*transfer learning*)', 'Reutilizar un modelo preentrenado (ResNet-18, MobileNetV3) para una tarea nueva con menos datos y cómputo; clave en entornos con recursos limitados.'],
-            ['Cuantización', 'Representar pesos y activaciones con enteros de 8 bits, más una escala y un punto cero; en la cuantización estática, la escala de las activaciones se fija de antemano con datos de calibración, y en la dinámica se calcula al vuelo. Cada peso pasa de 4 bytes a 1, pero el archivo solo se divide por cerca de cuatro cuando los pesos dominan su tamaño: con 2 433 parámetros, por 1,8; con MobileNetV3-L, por 3,9 (Capítulo 3.3). Que el modelo sea más rápido depende del hardware, y la exactitud se comprueba clase por clase.'],
+            ['Cuantización', <>Representar pesos y activaciones con enteros de 8 bits, más una escala y un punto cero; en la cuantización estática, la escala de las activaciones se fija de antemano con datos de calibración, y en la dinámica se calcula al vuelo. Cada peso pasa de 4 bytes a 1, pero el archivo solo se divide por cerca de cuatro cuando los pesos dominan su tamaño: con 2 433 parámetros, por 1,8; con MobileNetV3-L, por 3,9 (Capítulo 3.3). Que el modelo sea más rápido depende del <em>hardware</em>, y la exactitud se comprueba clase por clase.</>],
             ['LiteRT', 'Entorno de ejecución de Google para inferencia en dispositivos de borde, construido sobre TensorFlow Lite; usa el formato .tflite y convierte modelos de PyTorch (con LiteRT Torch), TensorFlow y JAX.'],
             ['ExecuTorch', <>Solución de PyTorch para inferencia en dispositivos de borde. Parte de torch.export.export y produce un archivo .pte especializado en un <em>backend</em>, como XNNPACK en la CPU o Vulkan en la GPU; la documentación de PyTorch Mobile, que ya no tiene soporte activo, remite a él.</>],
             ['SavedModel', 'Formato de TensorFlow que guarda un programa completo, con sus parámetros entrenados y su cómputo, y no necesita el código que construyó el modelo; sirve para desplegar con TensorFlow Serving, TensorFlow.js o LiteRT (antes TensorFlow Lite). En Keras 3 se escribe con model.export(), no con save().'],
@@ -8279,24 +8303,28 @@ print(torch.equal(p1, p2))`} />
             ['Google Colab', 'Servicio de cuadernos Jupyter alojado por Google, con acceso sin costo a GPU y TPU, sin garantías y con límites que no publica; en su versión gratuita, un cuaderno corre como máximo 12 h, según la disponibilidad. Los planes de pago (Pro, Pro+ y pago por uso) se miden en unidades de cómputo, que caducan a los 90 días (consulta: 2026-12-01).'],
             ['Kaggle Notebooks', 'Cuadernos de Kaggle con GPU gratuitas (una P100, o dos T4) y una cuota semanal de GPU de 30 h o a veces más; sesiones de hasta 12 h con GPU y 9 h con TPU, que se cierran por inactividad (consulta: 2026-12-01). Integra conjuntos de datos y modelos.'],
             ['Unidad de cómputo (Colab)', 'Medida del uso de los planes de pago de Colab; lo que permite cada una depende de la máquina virtual y del acelerador. Caducan a los 90 días (consulta: 2026-12-01).'],
-            ['torch.compile', 'Compila el modelo (vía Dynamo) para acelerarlo dentro de Python; no produce un archivo desplegable.'],
+            ['torch.compile', 'Compila el modelo al ejecutarlo, con TorchDynamo y TorchInductor, para acelerarlo dentro de Python; capturarlo de antemano para exportarlo es tarea de torch.export.'],
             ['TorchScript', 'Antiguo formato de serialización de PyTorch (torch.jit). Su documentación lo declara obsoleto y remite a torch.export, y desde la 2.10 su API emite avisos de obsolescencia. El exportador ONNX heredado (dynamo=False) se basa en él.'],
             ['Ejecución inmediata (*eager*)', <>Cada operación se ejecuta y devuelve su resultado en el acto; es el modo predeterminado de TensorFlow 2.x y de PyTorch (<em>define-by-run</em>). Analogía: la notaría digital.</>],
-            ['Grafo estático y grafo dinámico', 'El grafo estático se define completo antes de ejecutarse (TensorFlow 1.x, tf.function); el dinámico se construye operación por operación mientras el código corre (PyTorch), lo que permite usar if y for de Python.'],
-            ['Autograd', 'Motor de diferenciación automática de PyTorch: registra las operaciones sobre tensores con requires_grad=True y, al llamar a .backward(), aplica la regla de la cadena en orden inverso. Es la retropropagación del Capítulo 4 del Módulo 1, hecha por la biblioteca.'],
+            ['Grafo estático y grafo dinámico', 'El grafo estático se define completo antes de ejecutarse (TensorFlow 1.x, tf.function); el dinámico se construye operación por operación mientras el código corre (PyTorch), lo que permite usar if y for de Python. Analogía: el canal de riego y el río Magdalena.'],
+            ['Autograd', 'Sistema de diferenciación automática de PyTorch: registra las operaciones sobre tensores con requires_grad=True y, al llamar a .backward(), aplica la regla de la cadena en orden inverso. Es la retropropagación del Capítulo 4 del Módulo 1, hecha por la biblioteca.'],
             ['SIMT', <><em>Single Instruction, Multiple Threads</em>: los hilos de un <em>warp</em> (32) ejecutan el mismo código, aunque cada uno puede seguir ramas distintas; las ramas divergentes se recorren una tras otra.</>],
-            ['DDP (DistributedDataParallel)', 'Un proceso por GPU; los procesos suman sus gradientes con AllReduce (con GPU, el motor recomendado es NCCL). La documentación de PyTorch lo recomienda en lugar de DataParallel, aun en un solo nodo. Analogía: la minga.'],
+            ['DDP (DistributedDataParallel)', <>Un proceso por GPU; los procesos suman sus gradientes con AllReduce (con GPU, el <em>backend</em> de comunicación recomendado es NCCL). La documentación de PyTorch lo recomienda en lugar de DataParallel, aun en un solo nodo. Analogía: la minga.</>],
             ['Recomputación de activaciones (*activation checkpointing*)', 'Guarda solo algunas activaciones y recalcula las demás en el paso hacia atrás; ahorra VRAM a cambio de cómputo (no confundir con el punto de control del entrenamiento).'],
             ['Acumulación de gradientes', 'Suma los gradientes de k lotes pequeños antes de actualizar los pesos: el lote efectivo es k veces mayor, pero en memoria solo hay un lote pequeño. No libera memoria, y las capas de normalización por lotes siguen viendo el lote pequeño.'],
             ['Escalado de pérdida', 'Multiplica la pérdida antes de backward para que los gradientes pequeños no se anulen por subdesbordamiento en FP16; GradScaler ajusta el factor de forma dinámica (por defecto empieza en 65 536, lo reduce a la mitad ante inf o NaN y lo duplica tras 2 000 pasos sin ellos). Innecesario con BF16.'],
             ['state_dict', 'Diccionario interno en que un modelo de PyTorch guarda sus parámetros aprendidos (el optimizador tiene el suyo). Guardarlo es el método recomendado para conservar un modelo; para cargarlo hay que crear antes una instancia de la misma clase.'],
             ['weights_only', 'Argumento de torch.load (True por defecto desde PyTorch 2.6, si no se pasa pickle_module) que limita el deserializador a lo necesario para cargar state_dict de tensores y algunos tipos primitivos. Reduce el riesgo de ejecutar código al cargar, pero no protege de la denegación de servicio: conviene cargar solo archivos de confianza.'],
             ['API REST', <>Servicio web que expone el modelo en un punto de acceso (<em>endpoint</em>) HTTP y devuelve la predicción en JSON. En el curso, FastAPI con ONNX Runtime, probado con TestClient (Capítulo 3.3, sección 4).</>],
-            ['Computación en el borde (*edge computing*)', 'Ejecutar el modelo en el propio dispositivo (teléfono, tableta, sensor) en lugar de en un servidor: funciona sin conexión y no necesita enviar los datos fuera. Pide modelos compactos, con cuantización, poda o destilación (Capítulo 2.1, §7).'],
+            ['Cómputo en el borde (*edge computing*)', 'Ejecutar el modelo en el propio dispositivo (teléfono, tableta, sensor) en lugar de en un servidor: funciona sin conexión y no necesita enviar los datos fuera. Pide modelos compactos, con cuantización, poda o destilación (Capítulo 2.1, sección 7).'],
             ['.keras (formato de Keras 3)', 'Archivo zip con la configuración del modelo (JSON), los pesos (H5) y metadatos; guarda también el estado del optimizador, si lo hay. Se carga con keras.saving.load_model, con safe_mode=True por defecto.'],
-            ['ONNX Runtime', 'Motor multiplataforma que ejecuta modelos ONNX en Linux, Windows, Mac, Android, iOS y navegadores web, y que trabaja con distintas bibliotecas de aceleración a través de sus proveedores de ejecución. El curso lo usa en la CPU, con CPUExecutionProvider.'],
+            ['ONNX Runtime', 'Acelerador multiplataforma: el entorno de ejecución que corre modelos ONNX en Linux, Windows, Mac, Android, iOS y navegadores web, y que trabaja con distintas bibliotecas de aceleración a través de sus proveedores de ejecución. El curso lo usa en la CPU, con CPUExecutionProvider.'],
             ['Paridad numérica', 'Que el modelo exportado dé, con las mismas entradas, las mismas salidas que el original, dentro de una tolerancia fijada de antemano. En FP32, la Fase 3 usa np.allclose(atol=1e-4).'],
             ['FastAPI', <><em>Framework</em> web de Python que construye API a partir de las anotaciones de tipo. En el curso sirve el modelo ONNX y se prueba con TestClient.</>],
+            ['Tensor', 'Arreglo de números con cualquier cantidad de ejes: un escalar, un vector y una matriz son tensores de orden 0, 1 y 2 (Capítulo 3.1).'],
+            ['Opset', 'Versión del conjunto de operadores de ONNX que lleva cada grafo; fija la versión de todos los operadores que contiene. Para cuantizar, ONNX Runtime exige modelos con opset 10 o superior (Capítulo 3.3).'],
+            ['FP16, BF16 y FP8', 'Formatos de coma flotante de 16 y de 8 bits. FP16: 1 bit de signo, 5 de exponente y 10 de mantisa. BF16: 1 de signo, 8 de exponente y 7 de mantisa; representa el mismo rango de valores que FP32, y ese rango ampliado le permite representar gradientes más pequeños sin recurrir al escalado de la pérdida. FP8: dos codificaciones, E4M3 (4 bits de exponente y 3 de mantisa) y E5M2 (5 y 2) (Capítulo 3.2).'],
+            ['cuDNN', 'Biblioteca de CUDA-X que NVIDIA describe como de bloques de construcción («primitivas») para redes profundas, acelerada por GPU, con implementaciones muy afinadas de rutinas como la convolución hacia adelante y hacia atrás, la atención, el producto de matrices, el agrupamiento y la normalización; corre encima de CUDA (Capítulo 3.2).'],
             ['Tarjeta de modelo (*model card*)', 'Documento corto que acompaña a un modelo entrenado con su evaluación en distintas condiciones, el contexto de uso previsto y los usos fuera de alcance; la proponen Mitchell et al. (Capítulo 3.3).'],
         ];
 
