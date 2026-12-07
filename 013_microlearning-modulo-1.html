@@ -1027,9 +1027,9 @@
                 ` L ${xS(xRange[1]).toFixed(1)} ${yS(0).toFixed(1)} L ${xS(xRange[0]).toFixed(1)} ${yS(0).toFixed(1)} Z`;
 
             const scenarios = [
-                { lr: 0.05, label: 'η = 0.05', desc: 'Muy lento', color: '#B45309', icon: '🐌' },
-                { lr: 0.3,  label: 'η = 0.30', desc: 'Ideal',     color: '#15803D', icon: '🎯' },
-                { lr: 2.2,  label: 'η = 2.20', desc: 'Diverge',   color: '#DC2626', icon: '💥' },
+                { lr: 0.05, label: 'η = 0,05', desc: 'Muy lento', color: '#B45309', icon: '🐌' },
+                { lr: 0.3,  label: 'η = 0,30', desc: 'Ideal',     color: '#15803D', icon: '🎯' },
+                { lr: 2.2,  label: 'η = 2,20', desc: 'Diverge',   color: '#DC2626', icon: '💥' },
             ];
 
             const makePath = (pts) => pts.map((p, i) =>
@@ -1044,7 +1044,7 @@
                     <h4 className="visual-title">
                         <i className="fas fa-person-hiking text-secondary mr-2"></i>Tres tasas de aprendizaje, tres destinos
                     </h4>
-                    <Eq>{String.raw`$$\theta_{t+1} = \theta_t - \eta \cdot \nabla L(\theta_t)$$`}</Eq>
+                    <Eq>{String.raw`$$\theta_{t+1} = \theta_t - \eta \cdot \nabla \mathcal{L}(\theta_t)$$`}</Eq>
                     <div ref={anchoRef}>
                     <svg viewBox={`0 0 ${W} ${H}`} className="svg-chart mt-2" role="img"
                         aria-label="Trayectorias del descenso del gradiente sobre una superficie de pérdida en forma de valle, según la tasa de aprendizaje: una tasa baja converge muy lento, una tasa ideal alcanza el mínimo y una tasa alta diverge rebotando por las laderas.">
@@ -1143,9 +1143,9 @@
             const nodes = [
                 { label: 'x·w', sub: 'producto', x: 30 },
                 { label: '+b', sub: 'sesgo', x: 150 },
-                { label: 'σ', sub: 'activación', x: 270 },
+                { label: 'f', sub: 'activación', x: 270 },
                 { label: 'ŷ', sub: 'predicción', x: 390 },
-                { label: 'L', sub: 'pérdida', x: 510 },
+                { label: 'ℒ', sub: 'pérdida', x: 510 },
             ];
 
             const runAnimation = (dir) => {
@@ -1227,7 +1227,7 @@
                                 style={{ transition: 'stroke 0.3s' }} />
                         ))}
                         {/* Derivative labels on backward arrows (cada derivada local entre los nodos que enlaza) */}
-                        {['∂z/∂w', '∂σ/∂z', '∂ŷ/∂σ', '∂ℒ/∂ŷ'].map((label, i) => (
+                        {['∂z/∂w', '∂f/∂z', '∂ŷ/∂f', '∂ℒ/∂ŷ'].map((label, i) => (
                             <text key={`dl${i}`}
                                 x={(G.xs[i] + G.nw + G.xs[i + 1]) / 2} y={G.dy}
                                 textAnchor="middle" fontSize={G.fsD} fill="#DC2626" fontWeight="600"
@@ -1351,7 +1351,7 @@
                     <div ref={anchoRef}>
                     <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="svg-chart cursor-crosshair"
                         role="img"
-                        aria-label="Curvas de aprendizaje a lo largo de 50 épocas: la pérdida de entrenamiento sigue bajando, mientras que la pérdida de validación deja de mejorar y empieza a subir a partir de la época 22, marcada con una línea de parada temprana como punto ideal para detener el entrenamiento."
+                        aria-label="Curvas de aprendizaje a lo largo de 50 épocas: la pérdida de entrenamiento sigue bajando, mientras que la pérdida de validación deja de mejorar y empieza a subir a partir de la época 22, marcada con una línea en el mínimo de validación: la parada temprana se detiene unas épocas después y restaura los pesos de ese punto."
                         onMouseMove={handleMouse} onMouseLeave={() => setHoveredEpoch(null)}>
                         <defs>
                             <linearGradient id="overfitGrad" x1="0" y1="0" x2="1" y2="0">
@@ -1385,7 +1385,7 @@
                         {/* Early stop line */}
                         <line className="stop-line" x1={xS(stopX)} y1={m.t} x2={xS(stopX)} y2={m.t + ph} />
                         <text x={xS(stopX)} y={m.t - (ang ? 6 : 4)} textAnchor="middle" fontSize={ang ? 12 : 9} fill="#15803D" fontWeight="bold">
-                            ✋ Parada temprana
+                            Mínimo de validación
                         </text>
                         {/* Curves */}
                         <path className={`train-curve ${mounted ? 'draw-animated-slow' : ''}`} d={trainPath}
@@ -1523,9 +1523,8 @@
                 contenidoExtra: (
                     <div>
                         <p>
-                            En 1958, Frank Rosenblatt presentó el perceptrón, que luego materializó en el hardware del
-                            <em> Mark I</em>, una máquina que aprendía a clasificar patrones visuales simples. La Marina de EE. UU. lo financió
-                            esperando aplicaciones militares. Pero en 1969, Minsky y Papert publicaron
+                            En 1958, Frank Rosenblatt publicó el perceptrón, el primer modelo que aprende, a partir de
+                            ejemplos, los pesos que definen las categorías. Pero en 1969, Minsky y Papert publicaron
                             <em> Perceptrons</em>, demostrando matemáticamente que el perceptrón simple
                             <strong> no podía resolver problemas no linealmente separables</strong>, como el
                             operador XOR.
@@ -1560,7 +1559,7 @@
             },
             {
                 id: 2, num: '02', icon: 'fa-bolt', badgeColor: 'secondary',
-                title: 'ReLU: la activación que destrabó las redes profundas',
+                title: 'ReLU: la opción por defecto en las capas ocultas',
                 duracion: '≈ 3 min',
                 video: {
                     titulo: 'But what is a Neural Network? | Deep Learning cap. 1',
@@ -1588,10 +1587,9 @@
                 contenidoExtra: (
                     <div>
                         <p>
-                            Hacia finales de los 90 y comienzos de los 2000, durante el segundo «invierno» de las redes
-                            neuronales, entrenar redes profundas era casi imposible por el <strong>desvanecimiento del
-                            gradiente</strong> (<em>vanishing gradient</em>): los gradientes se volvían microscópicos en las
-                            capas tempranas y frenaban el aprendizaje.
+                            Con la sigmoide o la tanh, entrenar redes profundas tropieza con el <strong>desvanecimiento del
+                            gradiente</strong> (<em>vanishing gradient</em>): el gradiente se vuelve diminuto al retropropagarse
+                            por muchas capas y las primeras capas apenas aprenden.
                         </p>
                         <p>
                             La causa: la sigmoide y tanh <strong>aplastan</strong> los valores en
@@ -1601,7 +1599,7 @@
                             prácticamente desaparece.
                         </p>
                         <p>
-                            <strong>ReLU</strong> (unidad lineal rectificada, <em>rectified linear unit</em>) es brutalmente simple: si z &gt; 0,
+                            <strong>ReLU</strong> (unidad lineal rectificada, <em>rectified linear unit</em>) es muy simple: si z &gt; 0,
                             devuelve z; si z ≤ 0, devuelve 0. Su derivada es exactamente 1 para z &gt; 0.
                             Esto significa que el gradiente <strong>fluye sin reducirse</strong> por todas las
                             capas positivas, permitiendo entrenar redes mucho más profundas (para llegar a
@@ -1614,7 +1612,7 @@
                     pregunta: '¿Por qué ReLU mitigó el desvanecimiento del gradiente?',
                     opciones: [
                         { texto: 'Porque acota la salida entre 0 y 1, como una probabilidad.', correcta: false, justificacion: 'Eso lo hace la sigmoide; ReLU no acota por arriba: devuelve z tal cual si z > 0.' },
-                        { texto: 'Porque su cálculo es más barato que el de una exponencial.', correcta: false, justificacion: 'ReLU sí es más barata de calcular, pero esa no es la razón por la que mitiga el desvanecimiento del gradiente.' },
+                        { texto: 'Porque su cálculo es más barato que el de una exponencial.', correcta: false, justificacion: 'Esa no es la razón por la que mitiga el desvanecimiento del gradiente: lo mitiga porque su derivada se mantiene grande mientras la unidad está activa.' },
                         { texto: 'Porque centra las activaciones en cero, igual que hace la tanh.', correcta: false, justificacion: 'ReLU no está centrada en cero (sus salidas son ≥ 0); además, centrar en cero no evita que tanh se sature.' },
                         { texto: 'Porque su derivada vale 1 para z > 0 y no encoge el gradiente.', correcta: true, justificacion: 'En una red de 10 capas, multiplicar 10 derivadas de 1 da 1: en la zona positiva el gradiente no se desvanece. Con la sigmoide, la derivada máxima es 0,25 y el producto se encoge exponencialmente.' },
                     ],
@@ -1622,7 +1620,7 @@
             },
             {
                 id: 3, num: '03', icon: 'fa-person-hiking', badgeColor: 'gold',
-                title: 'Descenso del gradiente: el excursionista del Páramo de Letras',
+                title: 'Descenso del gradiente: el excursionista en el páramo',
                 duracion: '≈ 5 min',
                 video: {
                     titulo: 'Gradient descent, how neural networks learn | Deep Learning cap. 2',
@@ -1632,7 +1630,7 @@
                 objetivo: 'Comprender intuitivamente el algoritmo fundamental del Deep Learning y el impacto de la tasa de aprendizaje η.',
                 analogia: {
                     tipo: 'warn',
-                    titulo: 'Analogía andina: el excursionista en el Páramo de Letras',
+                    titulo: 'Analogía (ilustrativa): el excursionista en el páramo',
                     contenido: (
                         <>
                             <p>
@@ -1662,20 +1660,20 @@
                         </p>
                     </div>
                 ),
-                formula: String.raw`$$\theta_{t+1} = \theta_t - \eta \cdot \nabla L(\theta_t)$$`,
+                formula: String.raw`$$\theta_{t+1} = \theta_t - \eta \cdot \nabla \mathcal{L}(\theta_t)$$`,
                 mcq: {
                     pregunta: 'Si η supera el umbral que la pérdida tolera, el descenso del gradiente…',
                     opciones: [
                         { texto: 'Sobrepasa el mínimo cada vez por más y diverge: la pérdida crece.', correcta: true, justificacion: 'Por encima del umbral, cada paso deja al descenso más lejos del mínimo. Por debajo, una tasa alta puede sobrepasar el mínimo y aun así converger oscilando.' },
                         { texto: 'Avanza a pasos diminutos y tarda muchas épocas en converger.', correcta: false, justificacion: 'Eso ocurre con η muy baja. Con η muy alta, los pasos son demasiado grandes y el algoritmo rebota.' },
                         { texto: 'Llega al mínimo global en muy pocas iteraciones, sin oscilar.', correcta: false, justificacion: 'Pasos grandes no garantizan llegar al óptimo; de hecho, si η supera cierto umbral, el algoritmo oscila o diverge y no llega al mínimo.' },
-                        { texto: 'Queda atrapado sin moverse en el primer mínimo local cercano.', correcta: false, justificacion: 'Quedar atrapado en un mínimo local es más probable con pasos pequeños; con η muy alta el problema es la inestabilidad, no el estancamiento.' },
+                        { texto: 'Queda atrapado sin moverse en el primer mínimo local cercano.', correcta: false, justificacion: 'Con η muy alta el problema es la inestabilidad, no el estancamiento: los pasos sobrepasan el mínimo.' },
                     ],
                 },
             },
             {
                 id: 4, num: '04', icon: 'fa-diagram-project', badgeColor: 'primary',
-                title: 'Retropropagación: leer la bitácora al revés',
+                title: 'Retropropagación: el problema de asignación de crédito',
                 duracion: '≈ 5 min',
                 video: {
                     titulo: 'What is backpropagation really doing? | Deep Learning cap. 3',
@@ -1696,12 +1694,10 @@
                                 <li>¿Del <strong>conductor de la última milla</strong> (capa de salida)?</li>
                                 <li>¿Del <strong>despachador en El Dorado</strong> (capa oculta 2)?</li>
                                 <li>¿Del <strong>agrónomo que demoró la cosecha</strong> (capa oculta 1)?</li>
-                                <li>¿O de una <strong>política mal diseñada</strong> (pesos iniciales)?</li>
                             </ul>
                             <p>
                                 En el aprendizaje profundo esto es el <strong>problema de asignación de crédito</strong>:
-                                la red falló, pero hay miles de neuronas. <em>¿Cuáles deben ajustar sus pesos
-                                y en qué medida?</em>
+                                la red falló, pero hay miles de pesos. <em>¿Cuáles deben ajustarse, y cuánto?</em>
                             </p>
                         </>
                     ),
@@ -1772,8 +1768,9 @@
                         <p>
                             La firma visual del sobreajuste: la <strong>curva de entrenamiento sigue bajando</strong>{' '}
                             pero la <strong>curva de validación empieza a subir</strong> (divergen). Si la
-                            divergencia empieza en la época 22, esa es la <strong>época ideal para detener
-                            el entrenamiento</strong> y guardar los pesos.
+                            validación alcanza su mínimo en la época 22, el entrenamiento no se detiene ahí: sigue
+                            unas épocas más (las de la <strong>paciencia</strong>) y, agotada la paciencia,{' '}
+                            <strong>recupera los pesos guardados</strong> en la época 22.
                         </p>
                     </div>
                 ),
