@@ -311,6 +311,8 @@
         .cita { cursor: help; }
         /* Un término en cursiva dentro de un texto ya en cursiva pasa a redonda (convención tipográfica) */
         .italic em, em em { font-style: normal; }
+        .plegable > summary { list-style: none; }
+        .plegable > summary::-webkit-details-marker { display: none; }
     </style>
 </head>
 
@@ -960,6 +962,29 @@
         };
 
         /* ============================================================
+           PLEGABLE: lectura opcional que no entra en retos, minicuestionario ni evaluación
+        ============================================================ */
+        const Plegable = ({ titulo, children }) => {
+            const ref = useRef(null);
+            const [open, setOpen] = useState(false);
+            useTypeset(ref, [open]);
+            return (
+                <details ref={ref} className="plegable my-5 border border-gray-200 rounded-xl bg-white" onToggle={(e) => setOpen(e.currentTarget.open)}>
+                    <summary className="flex justify-between items-center gap-3 px-4 py-3 cursor-pointer hover:bg-gray-50 rounded-xl">
+                        <span>
+                            <span className="block font-semibold text-navy"><i className="fas fa-book-open text-secondary mr-2" aria-hidden="true"></i>Para saber más · {titulo}</span>
+                            <span className="block text-xs text-gray-500 mt-0.5">Lectura opcional: no entra en los retos, el minicuestionario ni la evaluación del módulo.</span>
+                        </span>
+                        <i className={`fas fa-chevron-down transition-transform duration-300 text-secondary ${open ? 'rotate-180' : ''}`} aria-hidden="true"></i>
+                    </summary>
+                    <div className="px-4 pb-3 pt-1 border-t border-gray-100">
+                        {children}
+                    </div>
+                </details>
+            );
+        };
+
+        /* ============================================================
            RETO con SOLUCIÓN OCULTA
         ============================================================ */
         const Reto = ({ titulo = 'Reto práctico', children, solucion }) => {
@@ -1479,7 +1504,7 @@
             <div className="prose-usta">
                 <Box type="tip" label="Cómo estudiar este módulo">
                     Este material es <strong>autónomo</strong>: permite avanzar a ritmo propio con los botones <em>Anterior / Siguiente</em>.
-                    Cada capítulo combina teoría breve, una analogía local, un diagrama, código comentado y práctica.
+                    Cada capítulo combina teoría, una analogía local, diagramas, código comentado y práctica; el 3.2 y el 3.3 son los más extensos.
                     El navegador <strong>recuerda la última lección</strong>, de modo que es posible pausar y retomar en cualquier momento.
                     Se recomienda intentar las preguntas <em>antes</em> de ver la retroalimentación. Textos de referencia del módulo, citados en los capítulos:{' '}
                     <Cita k="chollet2025deep" n />, <Cita k="goodfellow2016deep" n /> y <Cita k="zhang2023dive" n />. Para
@@ -1525,9 +1550,9 @@
 
                 <div className="grid md:grid-cols-3 gap-3 my-4">
                     {[
-                        { n: '3.1', t: 'Frameworks de Deep Learning (TensorFlow/Keras 3 y PyTorch)', icon: 'Layers' },
-                        { n: '3.2', t: 'Computación de alto rendimiento (GPU, Colab y Kaggle)', icon: 'Cpu' },
-                        { n: '3.3', t: 'Pipelines de datos y despliegue (tf.data, DataLoader, ONNX, cuantización y FastAPI)', icon: 'Share' },
+                        { n: '3.1', t: 'Frameworks de Deep Learning (TensorFlow/Keras 3 y PyTorch)', lectura: '≈ 30 min', icon: 'Layers' },
+                        { n: '3.2', t: 'Computación de alto rendimiento (GPU, Colab y Kaggle)', lectura: '≈ 1 h 15 min', icon: 'Cpu' },
+                        { n: '3.3', t: 'Pipelines de datos y despliegue (tf.data, DataLoader, ONNX, cuantización y FastAPI)', lectura: '≈ 1 h 30 min', icon: 'Share' },
                     ].map((c, i) => (
                         <div key={i} className="usta-card p-4 flex flex-col gap-2">
                             <span className="inline-flex items-center gap-2 text-primary font-bold">
@@ -1535,9 +1560,14 @@
                                 Cap. {c.n}
                             </span>
                             <span className="text-sm text-gray-700">{c.t}</span>
+                            <span className="text-xs text-gray-500"><i className="fas fa-clock mr-1" aria-hidden="true"></i>Lectura: {c.lectura}</span>
                         </div>
                     ))}
                 </div>
+                <p className="text-xs text-gray-500">
+                    Tiempos orientativos de lectura a unas 200 palabras por minuto, con los retos y el minicuestionario; no
+                    cuentan la ejecución del código ni las lecturas opcionales plegadas («Para saber más»).
+                </p>
 
                 <Box type="warn" label="Por qué el orden importa">
                     La progresión es deliberada. De nada sirve dominar PyTorch si no se tiene una GPU para entrenar; de nada sirve una
@@ -3574,6 +3604,7 @@ else:
                         escritorio, de modo que el ancho de banda de la memoria suele limitar la velocidad, y ahí la GPU ofrece una
                         ventaja clara sobre la CPU por su alto ancho de banda <Cita k="goodfellow2016deep" p="§12.1.2, p. 440" />.
                     </p>
+                    <Plegable titulo="las primeras redes entrenadas en GPU">
                     <p>
                         La idea no es nueva. Según Goodfellow, Bengio y Courville, Steinkrau et al. (2005) implementaron en una GPU una
                         red de dos capas completamente conectadas y reportaron una aceleración de tres veces frente a su línea base en
@@ -3592,6 +3623,7 @@ else:
                         de 2009, con el <em>hardware</em> de entonces y con redes de creencia profunda, no con las CNN del Módulo 2:
                         muestran el tamaño de las ventajas que motivaron el cambio, no cuánto acelera hoy un entrenamiento concreto.
                     </p>
+                    </Plegable>
 
                     <h4>Núcleos CUDA frente a Tensor Cores</h4>
                     <p>
@@ -3623,6 +3655,7 @@ else:
                         mixta, que se estudia justo después de la VRAM: no basta con que el modelo corra en la GPU para
                         aprovecharlos.
                     </p>
+                    <Plegable titulo="el formato TF32">
                     <p>
                         Desde la arquitectura Ampere hay un camino intermedio, el formato TF32: los Tensor Cores leen datos en FP32 y
                         usan su mismo rango con una precisión interna reducida, y el artículo de NVIDIA sobre Ampere lo presenta como
@@ -3634,6 +3667,7 @@ else:
                         unas 7 veces más rápido con TF32, con un error relativo, medido contra la doble precisión, unos dos órdenes de
                         magnitud mayor <Cita k="pytorch_cuda_semantics" p="«TensorFloat-32 (TF32) on Ampere (and later) devices»" />.
                     </p>
+                    </Plegable>
 
                     <h4>La pila de <em>software</em>: del controlador a cuDNN</h4>
                     <p>
@@ -4774,6 +4808,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                     </ul>
 
                     <h4>Más allá de Colab y Kaggle</h4>
+                    <Plegable titulo="condiciones y precios de otras plataformas">
                     <p>Las condiciones y los precios que siguen son los que mostraban las páginas de cada plataforma el 1 de diciembre de 2026; cambian sin aviso.</p>
                     <ul>
                         <li><strong>Amazon SageMaker Studio Lab.</strong> Ya no admite clientes nuevos; quienes ya lo usaban pueden seguir haciéndolo con normalidad, y AWS no planea añadirle funciones nuevas <Cita k="aws_studiolab" p="«Studio Lab availability change»" />.</li>
@@ -4781,6 +4816,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         <li><strong>Lightning AI.</strong> Su página de precios anuncia hasta 50 horas gratuitas de GPU y después pago por uso <Cita k="lightning_pricing" p="encabezado de la página de precios" />; en la tabla de planes, el gratuito trae hasta 30 créditos para empezar <Cita k="lightning_pricing" p="tabla de planes" />. Cada <em>Studio</em> arranca en una CPU gratuita, con VS Code y JupyterLab en el navegador <Cita k="lightning_docs_getstarted" p="«Start a Studio»" />.</li>
                         <li><strong>Alquiler por horas.</strong> RunPod alquilaba la A100 PCIe a 2,09 dólares la hora y la A100 SXM a 2,19, en su <em>Secure Cloud</em> y con cobro por segundo <Cita k="runpod_pricing" p="«How much does the A100 PCIe cost per hour on Runpod?»" />. Lambda listaba la A100 PCIe de 40 GB a 1,99 dólares por GPU y hora <Cita k="lambda_instances" p="tabla de instancias, columna «PRICE/GPU/HR»" />. Vast.ai fija sus precios por oferta y demanda y ofrece instancias interrumpibles, que pueden ser reclamadas <Cita k="vastai_pricing" p="«GPU Pricing — Live Platform Rates»" />. Con una instancia así, los puntos de control dejan de ser opcionales.</li>
                     </ul>
+                    </Plegable>
 
                     <h4>Estrategias para el contexto colombiano</h4>
                     <CalloutPro tema="warn" titulo="Principio de austeridad: lo gratuito primero, lo de pago al final" subtitulo="Criterio del curso" icon="fa-piggy-bank">
@@ -4811,10 +4847,12 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         investigación; conviene preguntar allí antes de pagar una nube comercial. Algunos programas dan, además, créditos
                         o herramientas a estudiantes; sus condiciones son las que mostraban sus páginas el 1 de diciembre de 2026.
                     </p>
+                    <Plegable titulo="programas con créditos para estudiantes">
                     <ul>
                         <li><strong>GitHub Student Developer Pack.</strong> Incluye, para estudiantes de 18 años o más, acceso gratuito a más de 25 servicios de Microsoft Azure y 100 dólares de crédito en Azure <Cita k="github_studentpack" p="tarjeta «Microsoft Azure»" />, y GitHub Copilot Student, para estudiantes verificados, con completado de código ilimitado, una asignación de créditos de IA de GitHub y uso limitado del chat y de los agentes <Cita k="github_studentpack" p="tarjeta «GitHub Copilot»" />. Para calificar hay que estar matriculado en un programa que otorgue un título o diploma, probar la condición de estudiante con documentos —por ejemplo, un carné con la fecha de matrícula vigente o una carta de verificación de matrícula—, tener una cuenta personal de GitHub y al menos 13 años <Cita k="github_docs_student" p="«Do I qualify for GitHub Education?» y «What documents can I use to prove I’m a student?»" />.</li>
                         <li><strong>Azure para Estudiantes.</strong> Es solo para estudiantes universitarios de tiempo completo y no pide tarjeta de crédito <Cita k="microsoft_azurestudents" p="«Azure for Students»" />; trae un crédito de 100 dólares que puede usarse durante 12 meses en la mayoría de los productos de Azure <Cita k="microsoft_azurestudents" p="«How much is Azure for Students?»" />. El paquete de GitHub también menciona 100 dólares en Azure; conviene no sumarlos sin comprobar si son el mismo crédito.</li>
                     </ul>
+                    </Plegable>
                     <p>
                         Un crédito en la nube sirve para lo que la cuenta permita usar: antes de planear un entrenamiento con él,
                         conviene comprobar si deja usar GPU (en la prueba gratuita de Google Cloud, por ejemplo, no se puede).
@@ -6444,7 +6482,11 @@ print(np.array_equal(p1, p2))                 # True: predict() no aumenta`} />
                         Sus autores reportan que Mixup mejora la generalización de arquitecturas de punta en ImageNet-2012, CIFAR-10,
                         CIFAR-100, Google commands y conjuntos de UCI, y que además reduce la memorización de etiquetas corruptas, aumenta
                         la robustez ante ejemplos adversarios y estabiliza el entrenamiento de redes generativas adversarias{' '}
-                        <Cita k="zhang2018mixup" p="resumen" />. Las cifras tienen condiciones. En ImageNet-2012, el entrenamiento ya
+                        <Cita k="zhang2018mixup" p="resumen" />.
+                    </p>
+                    <Plegable titulo="las cifras de Mixup y sus condiciones">
+                    <p>
+                        Las cifras tienen condiciones. En ImageNet-2012, el entrenamiento ya
                         incluía el aumento habitual (distorsiones de escala y de proporción, recortes aleatorios y volteos horizontales),
                         y en la evaluación se probó solo el recorte central de 224 × 224 <Cita k="zhang2018mixup" p="§3.1" />; con 200
                         épocas, el error <em>top-1</em> de validación de ResNet-50 bajó de 23,6 % a 22,1 % con α = 0,2{' '}
@@ -6455,6 +6497,7 @@ print(np.array_equal(p1, p2))                 # True: predict() no aumenta`} />
                         ImageNet-2012 y el ataque FGSM de caja blanca, el modelo con Mixup fue 2,7 veces más robusto que el entrenado sin
                         él, medido por el error <em>top-1</em> <Cita k="zhang2018mixup" p="§3.5" />.
                     </p>
+                    </Plegable>
                     <p>
                         <strong>CutMix</strong> recorta parches y los pega entre imágenes de entrenamiento, y mezcla las etiquetas en
                         proporción al área de los parches <Cita k="yun2019cutmix" p="resumen" />. Su operación es{' '}
@@ -6558,6 +6601,7 @@ print('exactitud en prueba:', round(float(exactitud), 3))`} />
                     </Box>
 
                     <h4>Bibliotecas de aumento: estado y licencias</h4>
+                    <Plegable titulo="bibliotecas de aumento, su estado y sus licencias">
                     <p>
                         torchvision ofrece las transformaciones de visión por computador más comunes en el módulo{' '}
                         <span className="inline-code">torchvision.transforms.v2</span>, y sirven para transformar y aumentar datos,
@@ -6606,8 +6650,10 @@ print('exactitud en prueba:', round(float(exactitud), 3))`} />
                         AlbumentationsX fuera del aula —en un servicio web o en una aplicación que se distribuya— conviene leer la licencia
                         completa y consultarlo con quien asesore a la institución en estos temas (criterio del curso).
                     </Box>
+                    </Plegable>
 
                     <h4>Aumento de datos de texto</h4>
+                    <Plegable titulo="aumento de datos de texto">
                     <p>
                         Para clasificar textos, Wei y Zou proponen EDA (<em>easy data augmentation</em>), que consta de cuatro
                         operaciones: reemplazo de sinónimos, inserción aleatoria, intercambio aleatorio y eliminación aleatoria{' '}
@@ -6652,6 +6698,7 @@ print('exactitud en prueba:', round(float(exactitud), 3))`} />
                     </Box>
 
                     {/* ============== 3. Guardado y despliegue ============== */}
+                    </Plegable>
                     <h3>3. Guardado de modelos y despliegue</h3>
                     <Box type="info" label="Analogía (ilustrativa) · la maqueta y la obra real">
                         Un modelo que solo vive en el cuaderno se parece a la <strong>maqueta de un puente</strong> en el laboratorio de
@@ -7244,6 +7291,7 @@ for nombre in sorted(os.listdir('despliegue')):
                         <Cita k="pytorch_v29" p="«Backwards Incompatible Changes»" />. El bloque 1b lo prueba, solo para
                         comparar.
                     </p>
+                    <Plegable titulo="bloque 1b, el exportador heredado">
                     <CodeBlock lang="pytorch" title="1b · El exportador heredado, para comparar" code={`# Continúa el bloque 1, en la misma sesión
 torch.onnx.export(modelo, ejemplo, 'despliegue/agua_heredado.onnx',
                   input_names=['variables'], output_names=['logit'],
@@ -7273,6 +7321,7 @@ for nombre in sorted(os.listdir('despliegue')):
                         heredado descansa en TorchScript, que la documentación declara obsoleto (Capítulo 3.1), el curso lo deja
                         como plan de respaldo.
                     </Box>
+                    </Plegable>
 
                     <h4>Paso 2 · Comprobar la paridad</h4>
                     <p>
