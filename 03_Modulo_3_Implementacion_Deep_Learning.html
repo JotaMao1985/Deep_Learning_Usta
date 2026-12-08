@@ -1572,7 +1572,7 @@
                 <h3>Problematización: la aplicación de café de María, Samuel y Daniela</h3>
                 <p>
                     María, Samuel y Daniela, estudiantes de Ingeniería de Sistemas en Colombia, desarrollan una aplicación de visión
-                    por computador para detectar enfermedades y plagas del café (<strong>roya, cercospora, ojo de gallo y broca</strong>)
+                    por computador para detectar enfermedades de la hoja del café (<strong>roya, cercospora y ojo de gallo</strong>)
                     usando fotos de celulares. La iniciativa —un caso hipotético— nace en Planadas (Tolima). La roya no es un riesgo menor: entre 2008 y 2011
                     redujo la producción cafetera de Colombia en un 31 % en promedio <Cita k="angel2020roya" />. Cuentan con <strong>4 200 imágenes etiquetadas</strong>, acceso gratuito a <strong>Colab y Kaggle</strong>,
                     y fundamentos de Deep Learning. En cuatro meses deben tomar decisiones técnicas interdependientes que definirán si
@@ -7431,7 +7431,7 @@ for r in (ruta, dinamica, estatica):
                     <p>
                         Con un modelo grande, la descripción del grafo pesa poco y la cuenta de 4 a 1 se cumple casi entera. El
                         bloque 3b lo comprueba con una MobileNetV3-L de torchvision sin entrenar, la arquitectura que el Capítulo
-                        3.2 propuso para el caso de Planadas, con cinco clases (un supuesto ilustrativo: las cuatro afecciones del
+                        3.2 propuso para el caso de Planadas, con cuatro clases (un supuesto ilustrativo: las tres enfermedades del
                         caso y la hoja sana). Para medir el tamaño basta la cuantización dinámica.
                     </p>
                     <CodeBlock lang="pytorch" title="3b · La misma cuenta con una CNN" code={`import os
@@ -7442,8 +7442,8 @@ import torchvision
 from onnxruntime.quantization import quantize_dynamic, QuantType
 from onnxruntime.quantization.shape_inference import quant_pre_process
 
-# MobileNetV3-L sin entrenar, con 5 clases (supuesto ilustrativo)
-cnn = torchvision.models.mobilenet_v3_large(weights=None, num_classes=5).eval()
+# MobileNetV3-L sin entrenar, con 4 clases (supuesto ilustrativo)
+cnn = torchvision.models.mobilenet_v3_large(weights=None, num_classes=4).eval()
 print(sum(p.numel() for p in cnn.parameters()), 'parámetros')
 
 os.makedirs('despliegue', exist_ok=True)
@@ -7463,14 +7463,14 @@ for r in ('despliegue/cnn.onnx', 'despliegue/cnn_int8.onnx'):
     print(r, os.path.getsize(r), 'bytes;', ops['Conv'], 'Conv y',
           ops['ConvInteger'], 'ConvInteger')`} />
                     <Box type="code" label="Lectura del código">
-                        Ejecutado dos veces, con el mismo resultado: 4 208 437 parámetros, 16 772 078 bytes en FP32 (algo menos
-                        que la cuenta, 4 208 437 × 4 = 16 833 748) y 4 252 912 bytes en INT8, 3,9 veces menos; las 62
-                        convoluciones pasaron a <span className="inline-code">ConvInteger</span>. Los 5,4 millones del Capítulo 3.2
+                        Ejecutado dos veces con PyTorch 2.15.0 y ONNX Runtime 1.32.0, con el mismo resultado: 4 207 156 parámetros,
+                        16 766 936 bytes en FP32 (algo menos que la cuenta, 4 207 156 × 4 = 16 828 624) y 4 251 575 bytes en INT8,
+                        3,9 veces menos; las 62 convoluciones pasaron a <span className="inline-code">ConvInteger</span>. Los 5,4 millones del Capítulo 3.2
                         son los de la misma red con la salida de las 1 000 clases de ImageNet: la última capa tiene 1 280 entradas, y
-                        pasa de 1 280 × 1 000 + 1 000 = 1 281 000 parámetros a 1 280 × 5 + 5 = 6 405; 4 208 437 − 6 405 + 1 281 000 =
+                        pasa de 1 280 × 1 000 + 1 000 = 1 281 000 parámetros a 1 280 × 4 + 4 = 5 124; 4 207 156 − 5 124 + 1 281 000 =
                         5 483 032 (comprobado con torchvision 0.29.2). Los dos archivos se cargaron y
                         corrieron en ONNX Runtime. Con la cuantización estática y datos de calibración al azar (ejecutada aparte,
-                        sobre el mismo archivo preparado), el archivo fue casi igual, 4 288 902 bytes; su exactitud no se puede
+                        sobre el mismo archivo preparado), el archivo fue casi igual, 4 287 387 bytes; su exactitud no se puede
                         juzgar sin fotos reales.
                     </Box>
                     <p>
