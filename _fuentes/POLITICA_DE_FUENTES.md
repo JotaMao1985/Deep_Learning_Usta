@@ -42,6 +42,15 @@ En este orden de preferencia:
 prensa, salidas de un modelo de IA ni lo que un modelo «recuerda». Pueden ayudar a
 encontrar la fuente y pueden recomendarse en una lista aparte, sin atribuirles nada.
 
+**Excepción acotada: tutoriales de los sitios oficiales** (decisión del docente,
+2026-12-08). Un tutorial publicado en el sitio oficial de un framework (por ejemplo,
+`docs.pytorch.org/tutorials` o `tensorflow.org/tutorials`) puede respaldar **cómo se usa
+una API**: qué hace una función, en qué orden se llama, qué pide y qué devuelve, y lo
+que el propio tutorial hace en su ejemplo. Se cita con versión y fecha de consulta, como
+la documentación. **No respalda** hechos generales del área, cifras de rendimiento ni
+explicaciones de por qué algo funciona: eso va por el artículo, el libro o la referencia
+de la API. Los tutoriales de terceros siguen sin respaldar nada.
+
 **Solo acceso abierto** (decisión del docente, 2026-11-22). Un clásico que no se pudo
 leer —un artículo de pago, un libro sin copia abierta— no se cita: la afirmación se
 respalda con una fuente abierta que sí se leyó, con su página o sección, y el clásico va
