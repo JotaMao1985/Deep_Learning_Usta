@@ -1255,7 +1255,7 @@
             <div className="prose-usta">
                 <Box type="tip" label="Cómo estudiar este módulo">
                     Este material es <strong>autónomo</strong>: permite avanzar a ritmo propio con los botones <em>Anterior / Siguiente</em>.
-                    Cada capítulo combina teoría breve, una analogía colombiana, un diagrama, código comentado y práctica.
+                    Cada capítulo combina teoría breve, ejemplos y analogías del contexto colombiano, figuras, código comentado y preguntas de práctica.
                     El navegador <strong>recuerda la última lección</strong>, de modo que es posible pausar y retomar en cualquier momento.
                     Se recomienda intentar las preguntas <em>antes</em> de ver la retroalimentación. Textos de referencia del módulo:{' '}
                     <Cita k="goodfellow2016deep" n /> y <Cita k="zhang2023dive" n />.
@@ -1289,9 +1289,9 @@
                     {[
                         { n: 'RA1', t: 'Reconstruye la evolución del Deep Learning (McCulloch-Pitts → ImageNet 2012), identificando los hitos que explican su renacimiento.' },
                         { n: 'RA2', t: 'Explica la arquitectura del MLP y el Teorema de Aproximación Universal, justificando el rol de las funciones de activación.' },
-                        { n: 'RA3', t: 'Formula las funciones de pérdida (MSE, BCE) y el descenso del gradiente, analizando el efecto de la tasa de aprendizaje y los optimizadores.' },
+                        { n: 'RA3', t: 'Formula las funciones de pérdida (MSE, MAE, BCE y entropía cruzada categórica) y el descenso del gradiente, analizando el efecto de la tasa de aprendizaje y los optimizadores.' },
                         { n: 'RA4', t: 'Aplica el algoritmo de retropropagación relacionándolo con la regla de la cadena y el autograd de PyTorch.' },
-                        { n: 'RA5', t: <>Diagnostica el sobreajuste y aplica técnicas de regularización (L1, L2, <em>dropout</em>, BatchNorm) para mejorar la generalización.</> },
+                        { n: 'RA5', t: <>Diagnostica el sobreajuste y aplica técnicas de regularización (L1, L2, <em>dropout</em>, parada temprana) y la normalización por lotes para estabilizar el entrenamiento.</> },
                         { n: 'RA6', t: <>Evalúa modelos de clasificación con métricas apropiadas (matriz de confusión, sensibilidad o <em>recall</em>, exactitud) y argumenta implicaciones éticas en Colombia.</> },
                     ].map((r, i) => (
                         <div key={i} className="usta-card p-4 flex gap-3">
@@ -1309,6 +1309,12 @@
                     { num: 4, title: 'Retropropagación', desc: 'Regla de la cadena' },
                     { num: 5, title: 'Ajuste y ética', desc: 'Regularización y evaluación' },
                 ]} />
+                <p>
+                    Dos ejemplos atraviesan el módulo: el <strong>café</strong> (Capítulos 1, 2, 3 y 5 y la evaluación final), con la roya
+                    como enfermedad de referencia, que es también el escenario que propone la actividad del Proyecto Centinela; y el{' '}
+                    <strong>dengue grave</strong> (Capítulos 1 y 5 y la evaluación final), que sirve para hablar de errores que no cuestan lo
+                    mismo. La reflexión ética aparece en los Capítulos 1, 3 y 5.
+                </p>
 
                 <Box type="warn" label="Prerrequisitos suaves">
                     Conviene tener nociones básicas de <strong>álgebra lineal</strong> (vectores, producto punto y matrices), de{' '}
@@ -1768,6 +1774,16 @@ def caracteristicas_manuales(imagen):
                     límites de hoy.
                 </p>
 
+                <Box type="info" label="Resultados de aprendizaje del capítulo">
+                    <p>Al terminar el capítulo se espera poder:</p>
+                    <ul>
+                        <li><strong>Ubicar</strong> los hitos del aprendizaje profundo en sus tres olas y <strong>explicar</strong> qué límite frenó cada una y qué lo levantó.</li>
+                        <li><strong>Describir</strong> una neurona artificial (suma ponderada, sesgo y activación), <strong>distinguirla</strong> del perceptrón y <strong>demostrar</strong> por qué una sola unidad lineal no resuelve XOR.</li>
+                        <li><strong>Explicar</strong> cómo datos, cómputo y algoritmos coincidieron hacia 2012, dando cada cifra con sus condiciones.</li>
+                        <li><strong>Decidir</strong> entre aprendizaje automático clásico y aprendizaje profundo para un problema dado —incluido uno del contexto colombiano— según el tipo y el volumen de datos, y <strong>justificar</strong> la decisión.</li>
+                    </ul>
+                </Box>
+
                 <Box type="info" label="Idea central">
                     La historia del aprendizaje profundo avanza en <strong>tres olas</strong>: la cibernética (décadas de 1940 a 1960),
                     el conexionismo (décadas de 1980 y 1990) y el resurgimiento con el nombre «deep learning» desde 2006 <Cita k="goodfellow2016deep" p="§1.2.1, pp. 12-13" />.
@@ -1988,6 +2004,19 @@ def caracteristicas_manuales(imagen):
                         { texto: 'Solo ML clásico con características diseñadas a mano: sin GPU, el aprendizaje profundo queda descartado.', correcta: false, justificacion: 'el modelo clásico es un buen punto de partida sin GPU, pero descartar el aprendizaje profundo deja por fuera la transferencia, que no entrena la red desde cero sino que reutiliza una ya entrenada.' },
                     ]} />
 
+                <Reto titulo="Reto · ¿Qué compuerta calcula esta neurona?"
+                    solucion={
+                        <div className="space-y-2 text-[0.95rem]">
+                            <p><strong>(a) Con {String.raw`\(b = -1\)`}:</strong> para (0, 0), (0, 1), (1, 0) y (1, 1), {String.raw`\(z = -1;\ 0;\ 0;\ 1\)`} y la salida es 0; 1; 1; 1. Es la compuerta <strong>OR</strong>. Donde {String.raw`\(z = 0\)`} la salida es 1, porque la neurona se activa cuando {String.raw`\(z \ge 0\)`}.</p>
+                            <p><strong>(b) Con {String.raw`\(b = -1{,}5\)`}:</strong> {String.raw`\(z = -1{,}5;\ -0{,}5;\ -0{,}5;\ 0{,}5\)`} y la salida es 0; 0; 0; 1. Es la compuerta <strong>AND</strong>.</p>
+                            <p><strong>(c) XOR:</strong> haría falta cumplir a la vez {String.raw`\(b < 0\)`}, {String.raw`\(w_1 + b \ge 0\)`}, {String.raw`\(w_2 + b \ge 0\)`} y {String.raw`\(w_1 + w_2 + b < 0\)`}. Al sumar la segunda y la tercera se obtiene {String.raw`\(w_1 + w_2 + 2b \ge 0\)`}; al sumar la primera y la cuarta, {String.raw`\(w_1 + w_2 + 2b < 0\)`}. Las dos cosas no pueden ser ciertas: ninguna recta separa los puntos, de modo que ninguna neurona de umbral calcula XOR, sean cuales sean sus pesos y su sesgo. La salida es combinar unidades en una capa oculta (Capítulo 2).</p>
+                        </div>
+                    }>
+                    Una neurona de umbral, con salida 1 si {String.raw`\(z \ge 0\)`}, recibe dos entradas binarias y tiene pesos {String.raw`\(w_1 = w_2 = 1\)`}.
+                    Se pide: (a)&nbsp;con sesgo {String.raw`\(b = -1\)`}, calcular {String.raw`\(z\)`} y la salida para las cuatro entradas (0, 0), (0, 1), (1, 0) y (1, 1), e indicar qué compuerta resulta;
+                    (b)&nbsp;lo mismo con {String.raw`\(b = -1{,}5\)`}; (c)&nbsp;explicar, con las cuatro condiciones del recuadro «El problema XOR», por qué ninguna neurona de umbral, con ningún par de pesos y ningún sesgo, calcula XOR.
+                </Reto>
+
                 <Quiz titulo="Minicuestionario · Capítulo 1" preguntas={[
                     {
                         pregunta: 'La primera gran caída de popularidad de las redes neuronales —el primer «invierno» de la línea de tiempo— se asocia sobre todo a…',
@@ -2033,6 +2062,15 @@ def caracteristicas_manuales(imagen):
                             { texto: 'Que falte el algoritmo: la retropropagación aún no se había presentado.', correcta: false, nota: 'la retropropagación se presentó en 1986, durante la segunda ola.' },
                         ],
                         justificacion: <>Según los organizadores del reto, los grandes avances en exactitud no habrían sido posibles con un conjunto más pequeño <Cita k="russakovsky2015imagenet" p="§7.1" />; la tarea de clasificación tiene cerca de 1,2 millones de imágenes de entrenamiento <Cita k="russakovsky2015imagenet" p="§3.1.4, Tabla 2" />. El resultado de 2012 necesitó las tres fuerzas a la vez: datos, cómputo y algoritmos.</>
+                    },
+                    {
+                        pregunta: 'En «Deep Learning en Colombia y América Latina», Cenicafé, el INS y el IDEAM aparecen como «oportunidades». ¿Qué significa esa etiqueta en el capítulo?',
+                        opciones: [
+                            { texto: 'Que esas entidades ya usan aprendizaje profundo en producción.', correcta: false, nota: 'el capítulo señala lo contrario: en las fuentes consultadas, ninguna describe el uso de aprendizaje profundo.' },
+                            { texto: 'Que el aprendizaje profundo ya resolvió los desafíos de talento, cómputo, datos, conectividad y gobernanza.', correcta: false, nota: 'los desafíos son los que diagnostican el CONPES y el ILIA, y el capítulo los presenta aparte, junto a las oportunidades; no dice que estén resueltos.' },
+                            { texto: 'Que esas entidades ya trabajan con imágenes o con modelos predictivos, y el aprendizaje profundo podría aplicarse a esos datos.', correcta: true },
+                        ],
+                        justificacion: 'Así lo plantea el apartado: las entidades de la lista ya trabajan con imágenes o con modelos predictivos y, como las fuentes consultadas no describen el uso de aprendizaje profundo, se presentan como oportunidades. Los desafíos de talento, cómputo, datos, conectividad y gobernanza se tratan aparte, bajo «Desafíos».'
                     },
                 ]} />
 
@@ -3948,20 +3986,22 @@ criterio = nn.BCEWithLogitsLoss()  # aplica la sigmoide por dentro
                 <p>
                     Son los {String.raw`\(\mathbf{W}\)`} y {String.raw`\(\mathbf{b}\)`} que el entrenamiento ajustará.
                 </p>
-                <p>
-                    Si una capa oculta basta para representar cualquier función continua, ¿para qué apilar varias? Porque esa capa única
-                    puede ser inviablemente grande y, además, fallar al aprender y al generalizar <Cita k="goodfellow2016deep" p="§6.4.1, p. 195" />. En muchas circunstancias, un
-                    modelo más profundo puede reducir el número de unidades necesarias para representar la función y también el error de
-                    generalización <Cita k="goodfellow2016deep" p="§6.4.1, pp. 195-196" />. Hay resultados teóricos en esa dirección, para funciones construidas a propósito:
-                    existe una función que una red pequeña con dos capas ocultas expresa y que una red con una sola capa oculta no puede
-                    aproximar más allá de cierta exactitud, salvo que su anchura sea exponencial en la dimensión de la entrada <Cita k="eldan2016power" p="resumen y §1" />;
-                    y, para todo entero positivo {String.raw`\(k\)`}, existen redes con del orden de {String.raw`\(k^3\)`} capas y un número constante de nodos por capa que
-                    ninguna red con, a lo sumo, del orden de {String.raw`\(k\)`} capas puede aproximar, a menos que tenga al menos del orden de {String.raw`\(2^k\)`} nodos; el
-                    resultado vale para una clase de unidades que incluye la ReLU <Cita k="telgarsky2016benefits" p="resumen" />. Son
-                    resultados de existencia: no dicen que cualquier problema se resuelva mejor con más capas. En la práctica, una mayor
-                    profundidad sí parece dar mejor generalización en una amplia variedad de tareas <Cita k="goodfellow2016deep" p="§6.4.1, p. 197" />: de ahí el
-                    «profundo» de <em>aprendizaje profundo</em>.
-                </p>
+                <Box type="tip" label="Para profundizar · lectura opcional: por qué varias capas">
+                    <p>
+                        Si una capa oculta basta para representar cualquier función continua, ¿para qué apilar varias? Porque esa capa única
+                        puede ser inviablemente grande y, además, fallar al aprender y al generalizar <Cita k="goodfellow2016deep" p="§6.4.1, p. 195" />. En muchas circunstancias, un
+                        modelo más profundo puede reducir el número de unidades necesarias para representar la función y también el error de
+                        generalización <Cita k="goodfellow2016deep" p="§6.4.1, pp. 195-196" />. Hay resultados teóricos en esa dirección, para funciones construidas a propósito:
+                        existe una función que una red pequeña con dos capas ocultas expresa y que una red con una sola capa oculta no puede
+                        aproximar más allá de cierta exactitud, salvo que su anchura sea exponencial en la dimensión de la entrada <Cita k="eldan2016power" p="resumen y §1" />;
+                        y, para todo entero positivo {String.raw`\(k\)`}, existen redes con del orden de {String.raw`\(k^3\)`} capas y un número constante de nodos por capa que
+                        ninguna red con, a lo sumo, del orden de {String.raw`\(k\)`} capas puede aproximar, a menos que tenga al menos del orden de {String.raw`\(2^k\)`} nodos; el
+                        resultado vale para una clase de unidades que incluye la ReLU <Cita k="telgarsky2016benefits" p="resumen" />. Son
+                        resultados de existencia: no dicen que cualquier problema se resuelva mejor con más capas. En la práctica, una mayor
+                        profundidad sí parece dar mejor generalización en una amplia variedad de tareas <Cita k="goodfellow2016deep" p="§6.4.1, p. 197" />: de ahí el
+                        «profundo» de <em>aprendizaje profundo</em>.
+                    </p>
+                </Box>
 
                 <h3>Laboratorio: la arquitectura en acción</h3>
                 <p>
@@ -3985,6 +4025,22 @@ criterio = nn.BCEWithLogitsLoss()  # aplica la sigmoide por dentro
                         <li>El botón <strong>«Congelar frontera»</strong> fija la frontera actual como banda dorada, para comparar el antes y el después de cambiar la arquitectura y volver a entrenar.</li>
                     </ul>
                 </Box>
+
+                <Reto titulo="Reto · Una pasada hacia adelante a mano"
+                    solucion={
+                        <div className="space-y-2 text-[0.95rem]">
+                            <p><strong>(a)</strong> {String.raw`\(\mathbf{z}^{[1]} = \mathbf{W}^{[1]}\mathbf{x} + \mathbf{b}^{[1]} = (1 + 2 - 1;\ 1 - 2 + 0) = (2;\ -1)\)`}. La ReLU deja pasar el 2 y convierte el −1 en 0: {String.raw`\(\mathbf{a}^{[1]} = (2;\ 0)\)`}. La segunda neurona oculta queda apagada.</p>
+                            <p><strong>(b)</strong> {String.raw`\(z^{[2]} = \mathbf{W}^{[2]}\mathbf{a}^{[1]} + b^{[2]} = 1 \cdot 2 + 3 \cdot 0 - 1 = 1\)`}. La salida es lineal, de modo que {String.raw`\(\hat{y} = 1\)`}.</p>
+                            <p><strong>(c)</strong> Capa oculta: {String.raw`\(2 \times 2 + 2 = 6\)`}. Capa de salida: {String.raw`\(2 \times 1 + 1 = 3\)`}. Total: <strong>9 parámetros</strong>.</p>
+                            <p><strong>(d)</strong> Sin la ReLU, {String.raw`\(\mathbf{a}^{[1]} = \mathbf{z}^{[1]} = (2;\ -1)\)`} y {String.raw`\(\hat{y} = 1 \cdot 2 + 3 \cdot (-1) - 1 = -2\)`}. Es lo que da la única transformación afín {String.raw`\(\left(\mathbf{W}^{[2]}\mathbf{W}^{[1]}\right)\mathbf{x} + \left(\mathbf{W}^{[2]}\mathbf{b}^{[1]} + b^{[2]}\right)\)`}, con {String.raw`\(\mathbf{W}^{[2]}\mathbf{W}^{[1]} = (4,\ -2)\)`} y {String.raw`\(\mathbf{W}^{[2]}\mathbf{b}^{[1]} + b^{[2]} = -2\)`}: {String.raw`\(4 \cdot 1 - 2 \cdot 2 - 2 = -2\)`}. Con la ReLU la salida es 1 y sin ella, −2: la no linealidad cambia el resultado porque apaga una neurona, y sin ella apilar capas no añade nada.</p>
+                        </div>
+                    }>
+                    Un MLP tiene dos entradas, una capa oculta de dos neuronas con ReLU y una salida lineal (regresión). Sus parámetros son{' '}
+                    {String.raw`\(\mathbf{W}^{[1]} = \begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}\)`}, {String.raw`\(\mathbf{b}^{[1]} = \begin{pmatrix} -1 \\ 0 \end{pmatrix}\)`},{' '}
+                    {String.raw`\(\mathbf{W}^{[2]} = \begin{pmatrix} 1 & 3 \end{pmatrix}\)`} y {String.raw`\(b^{[2]} = -1\)`}. Para la entrada {String.raw`\(\mathbf{x} = (1,\ 2)^\top\)`}, se pide calcular a mano:
+                    (a)&nbsp;{String.raw`\(\mathbf{z}^{[1]}\)`} y {String.raw`\(\mathbf{a}^{[1]}\)`}; (b)&nbsp;la salida {String.raw`\(\hat{y}\)`}; (c)&nbsp;el número de parámetros de la red; (d)&nbsp;la salida si se quitara la ReLU, y su
+                    relación con la única transformación afín de la sección «Por qué hace falta la no linealidad».
+                </Reto>
 
                 <Quiz titulo="Minicuestionario · Capítulo 2" preguntas={[
                     {
@@ -4429,7 +4485,7 @@ loss = huber(pred, objetivo)  # se elige una, según los datos`;
                 </div>
                 <p className="text-xs text-gray-500 mt-2">Elaboración propia a partir de <Cita k="pytorch_nn" p="MSELoss, L1Loss y HuberLoss, v. 2.15" n /> y de la tabla «La salida y su pérdida» del Capítulo 2.</p>
 
-                <Box type="tip" label="El hilo común: máxima verosimilitud">
+                <Box type="tip" label="Para profundizar · lectura opcional: el hilo común, máxima verosimilitud">
                     Estas pérdidas tienen un origen común. La mayoría de las redes modernas se entrenan por <strong>máxima
                     verosimilitud</strong>: la pérdida es la log-verosimilitud negativa, que equivale a la entropía cruzada entre los datos de
                     entrenamiento y la distribución del modelo; si el modelo supone una distribución gaussiana de varianza fija alrededor de su predicción,
@@ -5687,6 +5743,12 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                     </ul>
                 </Box>
 
+                <Box type="tip" label="Sugerencia de estudio">
+                    El capítulo se aprovecha mejor en <strong>dos sesiones</strong>: la primera, hasta las curvas de aprendizaje y la
+                    parada temprana (bucle de entrenamiento, generalización, regularización y normalización por lotes); la segunda,
+                    desde la partición de los datos hasta el marco ético, con el laboratorio integrador y el Auditor de equidad.
+                </Box>
+
                 <h3>El bucle de entrenamiento</h3>
                 <p>
                     Ya están los tres ingredientes de los capítulos previos: la <strong>arquitectura</strong>, la <strong>función de
@@ -5945,13 +6007,14 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                     <p>
                         Hay <strong>fuga de datos</strong> cuando al construir el modelo se usa información que no estaría disponible en el
                         momento de predecir. El resultado son estimaciones de desempeño demasiado optimistas y un desempeño peor con
-                        datos realmente nuevos <Cita k="sklearn_guide" p="§12.2, v. 1.9.1" />. Tres formas
+                        datos realmente nuevos <Cita k="sklearn_guide" p="§12.2, v. 1.9.1" />. Cuatro formas
                         frecuentes:
                     </p>
                     <ul>
                         <li><strong>Preprocesar antes de partir.</strong> Si se estandariza con la media de todos los datos, la información del conjunto de prueba influye en el modelo: la media debe ser la del subconjunto de entrenamiento <Cita k="sklearn_guide" p="§12.2, v. 1.9.1" />.</li>
                         <li><strong>Grupos repartidos entre conjuntos.</strong> Si hay varias muestras por paciente (o por finca, o por cámara), los datos de un mismo grupo dependen entre sí. Un modelo lo bastante flexible puede aprender rasgos propios de cada persona y no generalizar a personas nuevas; la partición por grupos, que nunca deja el mismo grupo en entrenamiento y en prueba a la vez, permite detectarlo <Cita k="sklearn_guide" p="§3.1, v. 1.9.1" />.</li>
                         <li><strong>Mezclar pasado y futuro.</strong> En series temporales conviene evaluar con observaciones «futuras» respecto de las usadas para entrenar <Cita k="sklearn_guide" p="§3.1, v. 1.9.1" />.</li>
+                        <li><strong>Variables posteriores al desenlace.</strong> Es la aplicación más directa de la definición: una variable que solo se conoce después de lo que se quiere predecir (por ejemplo, los días de hospitalización para anticipar el dengue grave) no estará disponible en el momento de predecir, y con ella la evaluación mide un desempeño que no existe (ejemplo ilustrativo).</li>
                     </ul>
                     <p>
                         <strong>La regla:</strong> primero se parte y después se preprocesa. Toda transformación (escalado, imputación,
@@ -6212,6 +6275,15 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                         justificacion: <>Los dos errores son altos y la brecha entre ellos es pequeña: el modelo puede ser demasiado simple <Cita k="zhang2023dive" p="§3.6.2" />. Es subajuste, y lo que corresponde es más capacidad (o menos regularización), no más freno.</>
                     },
                     {
+                        pregunta: 'En la Figura 5.2, con dos pesos, la región que permite L2 es un círculo y la que permite L1, un rombo. ¿Qué muestra el ejemplo de la figura?',
+                        opciones: [
+                            { texto: 'Con L2 el contacto cae en una esquina, donde un peso vale cero; con L1 los dos pesos quedan distintos de cero.', correcta: false, nota: 'es al revés: el círculo no tiene esquinas, y es el rombo el que tiene las suyas sobre los ejes.' },
+                            { texto: 'Con L2 los dos pesos quedan distintos de cero; con L1 el contacto cae en una esquina del rombo, donde un peso vale cero.', correcta: true },
+                            { texto: 'En los dos casos los dos pesos quedan distintos de cero: la forma de la región no cambia el punto de contacto.', correcta: false, nota: 'la forma sí lo cambia: en el ejemplo, el rombo toca la curva de nivel en una esquina, donde uno de los pesos vale cero.' },
+                        ],
+                        justificacion: 'La solución es el punto de la región que toca la curva de nivel más baja de la pérdida. En el círculo, ese punto tiene los dos pesos distintos de cero; en el rombo, cae en una esquina, donde uno de los pesos vale cero. Es un ejemplo: con otra pérdida, el contacto con el rombo puede no caer en una esquina.'
+                    },
+                    {
                         pregunta: '¿Cuál de estos es un hiperparámetro?',
                         opciones: [
                             { texto: 'Los sesgos de la capa de salida.', correcta: false, nota: 'los sesgos se aprenden con el descenso del gradiente: son parámetros.' },
@@ -6447,14 +6519,14 @@ modelo.load_state_dict(torch.load('mejor.pt'))  # restaura el mejor`;
                         justificacion: 'Los días de hospitalización solo se conocen después de saber si el caso fue grave: es información que no estará disponible en el momento de predecir. Es una fuga de datos: la evaluación nunca midió el desempeño real.'
                     },
                     {
-                        pregunta: 'Un modelo entrenado con datos de Medellín, con la partición y el preprocesamiento bien hechos, logra 98 % de exactitud en prueba y cae a 55 % al usarse en Cúcuta. ¿Qué diagnóstico y qué remedio corresponden?',
+                        pregunta: 'Un clasificador de roya entrenado con fotos de fincas de Caldas, con partición por finca y el preprocesamiento bien hecho, logra 96 % de exactitud en prueba y cae a 60 % con fotos de fincas de Nariño tomadas con otros teléfonos. ¿Qué diagnóstico y qué remedio corresponden?',
                         opciones: [
-                            { texto: <>Sobreajuste: basta con subir λ o el <em>dropout</em> y reentrenar con los mismos datos de Medellín.</>, correcta: false },
-                            { texto: 'Cambio de distribución: validar y reentrenar con datos de Cúcuta.', correcta: true },
+                            { texto: <>Sobreajuste: basta con subir λ o el <em>dropout</em> y reentrenar con las mismas fotos de Caldas.</>, correcta: false },
+                            { texto: 'Cambio de distribución: validar y reentrenar con fotos de Nariño.', correcta: true },
                             { texto: 'Subajuste: conviene añadir capas ocultas y entrenar durante más épocas.', correcta: false },
                             { texto: 'Fuga de datos: hay que repetir el escalado usando solo el conjunto de entrenamiento.', correcta: false },
                         ],
-                        justificacion: 'El sobreajuste es una brecha grande entre el error de entrenamiento y el de prueba dentro de una misma población; aquí la evaluación en Medellín fue buena y lo que cambió fue la población. Más regularización no corrige un cambio de distribución.'
+                        justificacion: 'El sobreajuste es una brecha grande entre el error de entrenamiento y el de prueba dentro de una misma población; aquí la evaluación con las fincas de Caldas fue buena (la partición por finca y el escalado bien hecho descartan las fugas habituales) y lo que cambió fue la población: otras fincas y otros teléfonos. Más regularización no corrige un cambio de distribución.'
                     },
                     {
                         pregunta: 'Un sistema de teledetección marca como cultivo ilícito una parcela de cacao, y la entidad no puede justificar ante la familia campesina en qué se basó la alerta. ¿Qué principio del Marco ético se vulnera en primer lugar?',

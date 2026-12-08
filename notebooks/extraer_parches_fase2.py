@@ -132,8 +132,8 @@ print("balance por clase:", {clases_lista[i]: int((y==i).sum()) for i in range(l
 
 # ─────────────────────────────────────────────────────────────────────
 # 4) Guardar .npz cacheado
-SAL = "/Users/javiermauriciosierra/Documents/Deep learning course/Material html/notebooks/data/sentinel2_parches_polder.npz"
+import os
+SAL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "sentinel2_parches_polder.npz")
 np.savez_compressed(SAL, X=X, y=y, parcela_id=pid, fecha=fechas,
                     clases=np.array(clases_lista), patch=PATCH, bandas=np.array(BANDAS))
-import os
 print(f"\n✔ Guardado: {SAL} ({os.path.getsize(SAL)/1e6:.2f} MB comprimido)")
