@@ -3561,7 +3561,7 @@ else:
                         código se ejecutó en CPU (y, donde se indica, en el acelerador MPS de un Mac) con PyTorch 2.14.1, Keras 3.13.2 y TensorFlow 2.21.0, en un equipo sin GPU de NVIDIA:
                         lo que solo corre con CUDA se revisó contra la documentación y el texto lo marca como no ejecutado. Las
                         activaciones por muestra de la calculadora se midieron antes, con PyTorch 2.12, y el código de GradScaler que se
-                        cita es el de la 2.12.0. Antes de planificar un entrenamiento conviene volver a la fuente.
+                        cita es el de la 2.12.0. Cada «Lectura del código» informa el resultado con esas versiones y, donde depende del azar, el intervalo observado en ejecuciones repetidas. Antes de planificar un entrenamiento conviene volver a la fuente.
                     </Box>
                     <Box type="info" label="Analogía (ilustrativa) · la despulpadora">
                         Un caficultor de Planadas debe despulpar 500 kilos de café antes del amanecer. A mano, grano por grano, no
@@ -3730,7 +3730,7 @@ print('MPS (GPU de Apple) disponible:', torch.backends.mps.is_available())
 if torch.cuda.is_available():
     print(torch.cuda.get_device_name(0), '· cuDNN', torch.backends.cudnn.version())`} />
                     <Box type="code" label="Lectura del código">
-                        Ejecutado con PyTorch 2.14.1 en un Mac con Apple silicon, el bloque imprimió{' '}
+                        Ejecutado en un Mac con Apple silicon, con las versiones de la nota de vigencia, el bloque imprimió{' '}
                         <span className="inline-code">False</span> en las tres comprobaciones de CUDA y cuDNN y{' '}
                         <span className="inline-code">True</span> en la de MPS: el binario no trae CUDA, no hay GPU de NVIDIA ni
                         cuDNN, y sí hay una GPU de Apple. La documentación distingue estar compilado con CUDA de tener CUDA
@@ -3837,7 +3837,7 @@ print('salida:', salida.dtype, '| pesos:', pesos[0].dtype, '| gradientes:', grad
 print('bytes por parámetro:', nbytes(pesos) / P, nbytes(grads) / P, nbytes(adam) / P)
 print('estados del modelo:', nbytes(pesos + grads + adam), 'bytes')`} />
                     <Box type="code" label="Lectura del código">
-                        Ejecutado tres veces en CPU con PyTorch 2.14.1, el bloque imprimió siempre lo mismo: 2 433 parámetros; la
+                        Ejecutado en CPU con las versiones de la nota de vigencia, el bloque imprimió: 2 433 parámetros; la
                         salida en <span className="inline-code">bfloat16</span>, pero los pesos, los gradientes y los estados de Adam
                         en <span className="inline-code">float32</span>; 4, 4 y 8 bytes por parámetro, y 38 928 bytes en total. En
                         CPU el bloque usa <span className="inline-code">bfloat16</span>, que es el tipo que{' '}
@@ -3847,7 +3847,7 @@ print('estados del modelo:', nbytes(pesos + grads + adam), 'bytes')`} />
                         Son 16 bytes por parámetro, como en la cuenta de ZeRO, pero repartidos de otro modo: 4 + 4 + 8 en FP32 en
                         lugar de 2 + 2 + 12. Dentro de{' '}
                         <span className="inline-code">autocast</span>, además, las capas trabajan con copias de 16 bits de los pesos:
-                        en una comprobación aparte con PyTorch 2.14.1 en CPU, el paso hacia atrás guardó en{' '}
+                        en una comprobación aparte, el paso hacia atrás guardó en{' '}
                         <span className="inline-code">bfloat16</span> los pesos de las capas lineales que los necesitan. La
                         calculadora de la Figura 3.2.3 cuenta esa copia como 2 bytes más por parámetro, la «caché de autocast».
                     </Box>
@@ -4193,9 +4193,9 @@ print(type(modelo.optimizer).__name__)`} />
                             Figura 3.2.5.
                         </p>
                         <p>
-                            Ejecutado veinte veces con PyTorch 2.14.1 en CPU, cada vez en un proceso nuevo: sin GPU con CUDA,{' '}
+                            Ejecutado en CPU con las versiones de la nota de vigencia: sin GPU con CUDA,{' '}
                             <span className="inline-code">usa_amp</span> vale <span className="inline-code">False</span>, <span className="inline-code">autocast</span> y
-                            <span className="inline-code">GradScaler</span> quedan apagados, el bloque entrena en FP32 y la exactitud en prueba quedó entre 0,98 y 1,00. Se
+                            <span className="inline-code">GradScaler</span> quedan apagados, el bloque entrena en FP32. En ejecuciones repetidas, la exactitud en prueba quedó entre 0,98 y 1,00. Se
                             ejecutó también una variante con <span className="inline-code">autocast</span> de CPU, <span className="inline-code">dtype=torch.bfloat16</span>{' '}
                             y el <span className="inline-code">GradScaler</span> encendido: los <em>logits</em> salieron en bfloat16, y la pérdida, los pesos y sus
                             gradientes, en float32; la escala siguió en 65 536 al cabo de los 500 pasos (20 épocas de 25 lotes). La
@@ -4218,8 +4218,7 @@ print(type(modelo.optimizer).__name__)`} />
                             <span className="inline-code">LossScaleOptimizer</span>. Ese optimizador funciona así: si un gradiente no es finito, divide la escala
                             entre 2 y salta el paso, y la duplica cuando pasan <span className="inline-code">dynamic_growth_steps</span>{' '}
                             pasos sin gradientes no finitos <Cita k="keras_lossscaleoptimizer" p="LossScaleOptimizer" />. Lo que
-                            imprimen las tres últimas líneas del bloque, ejecutado con Keras 3.13.2 y TensorFlow 2.21.0 en CPU, es lo
-                            que pide predecir el Reto 6; con <span className="inline-code">fit()</span>, el escalado no aparece en el
+                            imprimen las tres últimas líneas del bloque, ejecutado en CPU, es lo que pide predecir el Reto 6; con <span className="inline-code">fit()</span>, el escalado no aparece en el
                             código. En la misma ejecución, <span className="inline-code">keras.mixed_precision.set_global_policy</span>{' '}
                             resultó ser el mismo objeto que <span className="inline-code">keras.config.set_dtype_policy</span>. La
                             instrucción <span className="inline-code">set_memory_growth</span> es un asunto aparte: con el crecimiento
@@ -4275,7 +4274,7 @@ if device.type == 'cuda':          # lo que lleva el asignador de la GPU
     print('pico asignado (MiB):', torch.cuda.max_memory_allocated() / 2**20)
     print('reservada (MiB):', torch.cuda.memory_reserved() / 2**20)`} />
                     <Box type="code" label="Lectura del código">
-                        Ejecutado con PyTorch 2.14.1 en CPU: 16 777 216 parámetros (4 096 × 4 096), 64 MiB de pesos, 64 de
+                        Ejecutado en CPU con las versiones de la nota de vigencia: 16 777 216 parámetros (4 096 × 4 096), 64 MiB de pesos, 64 de
                         gradientes y 128 de estados de Adam. Son 256 MiB (unos 268 MB con 1 MB = 10⁶ bytes, la unidad de la
                         calculadora), 16 bytes por parámetro —4 del peso, 4 de su gradiente y 8 de los dos
                         estados de Adam—, la misma cuenta que hace en FP32 la calculadora de la Figura 3.2.3. En una GPU con CUDA, las
@@ -4353,9 +4352,8 @@ exactitud = ((logits > 0).float() == y_test).float().mean().item()
 print('exactitud en prueba:', round(exactitud, 3))`} />
                     <Box type="code" label="Lectura del código">
                         <p>
-                            Ejecutado cien veces con PyTorch 2.14.1 en CPU, cada vez en un proceso nuevo: siempre 25 lotes y 4
-                            actualizaciones por época —tres grupos de 8 lotes y uno de 1—. La exactitud en prueba quedó entre 0,965 y
-                            1,00, y entre 0,97 y 0,99 en 86 de las 100; en otra tanda, de 140 ejecuciones, una bajó a 0,95.
+                            Ejecutado en CPU con las versiones de la nota de vigencia: 25 lotes y 4
+                            actualizaciones por época —tres grupos de 8 lotes y uno de 1—. En ejecuciones repetidas, la exactitud en prueba quedó entre 0,95 y 1,00, y en la mayoría, entre 0,97 y 0,99.
                             Dos detalles evitan errores. El <span className="inline-code">optimizador.zero_grad()</span> del comienzo de
                             la época impide que entren gradientes de la época anterior, y la condición{' '}
                             <span className="inline-code">i + 1 == n_lotes</span> aplica también el último grupo. Sin esa condición, la
@@ -4365,8 +4363,7 @@ print('exactitud en prueba:', round(exactitud, 3))`} />
                             sus muestras.
                         </p>
                         <p>
-                            La equivalencia con un lote grande no es total. Ejecutado aparte con PyTorch 2.14.1 y diez semillas, sobre
-                            esta red en modo de evaluación, el gradiente acumulado de ocho microlotes de 4 coincidió con el de un lote
+                            La equivalencia con un lote grande no es total. En una comprobación aparte con diez semillas, sobre esta red en modo de evaluación, el gradiente acumulado de ocho microlotes de 4 coincidió con el de un lote
                             de 32 hasta 2 × 10⁻⁸; con una capa <span className="inline-code">BatchNorm1d</span> en modo de entrenamiento,
                             la diferencia llegó a ser de entre el 24 % y el 48 % del mayor componente del gradiente, porque esa capa
                             normaliza cada microlote con su propia media y su propia varianza. Con precisión mixta,{' '}
@@ -4755,10 +4752,9 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         El paso 1 monta Drive solo si el cuaderno corre en Colab; en otro equipo, el punto de control queda en una
                         carpeta local y el bloque corre igual. La rama de Drive no se ejecutó: requiere Colab. El paso 3 reanuda si encuentra el archivo, y el paso 4 entrena un
                         segmento de <span className="inline-code">EPOCAS_POR_SESION</span> épocas y sobrescribe el punto de control al
-                        final de cada una. Se ejecutó tal cual con PyTorch 2.14.1 en CPU, tres veces seguidas y cada vez en un proceso
-                        nuevo, como tres sesiones: la primera entrenó las épocas 0 a 3; la segunda imprimió «Se reanuda en la época 4»
+                        final de cada una. Ejecutado en CPU con las versiones de la nota de vigencia, tres veces seguidas, como tres sesiones: la primera entrenó las épocas 0 a 3; la segunda imprimió «Se reanuda en la época 4»
                         y siguió hasta la 7; la tercera terminó la 8 y la 9. La pérdida media bajó de 0,65 en la época 0 a 0,12 en la
-                        9; con las semillas 0 a 9, la de la época 9 quedó entre 0,096 y 0,121. Para cargar en la CPU un modelo entrenado
+                        9; con otras semillas, la de la época 9 quedó entre 0,096 y 0,121. Para cargar en la CPU un modelo entrenado
                         en una GPU, se pasa <span className="inline-code">torch.device('cpu')</span> a{' '}
                         <span className="inline-code">map_location</span>{' '}
                         <Cita k="pytorch_tutorial_saveload" p="«Save on GPU, Load on CPU»" />; el bloque pasa el dispositivo que haya.
@@ -5690,8 +5686,7 @@ print('Épocas completas:', fin, 'de', EPOCAS_TOTALES)`} />
                         0.141.1 y uvicorn 0.52.4. Lo que solo corre con CUDA se revisó contra la documentación y el texto lo marca
                         como no ejecutado; la conversión para el teléfono (LiteRT, ExecuTorch) tampoco se ejecutó. Los tiempos que
                         se informan son del equipo de la sesión: en otro equipo serán otros, y lo que vale la pena comparar es la
-                        relación entre los casos, no la cifra exacta. Antes de llevar una receta a un proyecto conviene volver a la
-                        fuente.
+                        relación entre los casos, no la cifra exacta. Cada «Lectura del código» informa el resultado con esas versiones y, donde depende del azar, el intervalo observado con otras semillas o en ejecuciones repetidas. Antes de llevar una receta a un proyecto conviene volver a la fuente.
                     </Box>
                     <Box type="info" label="Analogía (ilustrativa) · la planta de café">
                         Una planta de trilla de café de exportación puede tener maquinaria moderna y, aun así, pasar buena parte del
@@ -5788,7 +5783,7 @@ for epoca in range(2):
     lotes = sum(1 for _ in dataset)
     print('época', epoca, '| lotes:', lotes, '| llamadas a preprocesar:', int(llamadas.numpy()))`} />
                     <Box type="code" label="Lectura del código">
-                        Ejecutado con TensorFlow 2.21.0 en CPU, tres veces en procesos limpios, con la misma salida.{' '}
+                        Ejecutado en CPU con las versiones de la nota de vigencia.{' '}
                         <span className="inline-code">element_spec</span> describe cada elemento del flujo: un lote de forma{' '}
                         <span className="inline-code">(None, 4)</span> y sus etiquetas de forma{' '}
                         <span className="inline-code">(None, 1)</span>, las dos en <span className="inline-code">float32</span>; la
@@ -5997,12 +5992,11 @@ for nombre, (precarga, insertar) in casos.items():
     print(f'{nombre}: mediana {np.median(tiempos):.0f} ms, '
           f'de {min(tiempos):.0f} a {max(tiempos):.0f}')`} />
                     <Box type="code" label="Lectura del código">
-                        Ejecutado con TensorFlow 2.21.0 en CPU, en el equipo de la sesión, en dos tandas independientes de cinco
-                        ejecuciones, cada una con 30 repeticiones por caso. En las dos, los 10 lotes tardaron alrededor de 0,9 s
+                        Ejecutado en la CPU del equipo de la sesión, con las versiones de la nota de vigencia, en ejecuciones repetidas: los 10 lotes tardaron alrededor de 0,9 s
                         con la inserción automática (se explica abajo) o con <span className="inline-code">prefetch</span>, frente
                         a alrededor de 1,4 s sin ninguna de las dos. Es el patrón de la simulación, 1 300 y 850 ms, con un sobrecosto del orden de 10 ms
                         por lote que la simulación no tiene. En otra máquina, o en la misma en otro momento, las cifras serán
-                        otras; lo que se repitió en las dos tandas es la relación entre los casos. El caso del medio es el que
+                        otras; lo que se repitió es la relación entre los casos. El caso del medio es el que
                         sorprende: sin escribir <span className="inline-code">prefetch</span> y con las opciones por omisión, el
                         flujo tardó lo mismo que con <span className="inline-code">prefetch</span>. TensorFlow
                         2.21 añade por su cuenta un <span className="inline-code">prefetch</span> al final. La opción que lo
@@ -6106,8 +6100,7 @@ if __name__ == '__main__':      # necesario con num_workers > 0 en macOS y Windo
     perdida = criterio(modelo(lote_x), lote_y)
     print('pérdida sin entrenar:', round(perdida.item(), 3))`} />
                     <Box type="code" label="Lectura del código">
-                        Ejecutado como guion (<span className="inline-code">python guion.py</span>) con PyTorch 2.14.1 en macOS, en
-                        CPU, veintiuna veces, en dos tandas (de once y de diez). Imprime los núcleos (12 en el equipo de la sesión) y el dispositivo, 25 lotes por época,
+                        Ejecutado como guion (<span className="inline-code">python guion.py</span>) en macOS y en CPU, con las versiones de la nota de vigencia. Imprime los núcleos (12 en el equipo de la sesión) y el dispositivo, 25 lotes por época,
                         un lote de forma <span className="inline-code">(32, 4)</span> con etiquetas de forma{' '}
                         <span className="inline-code">(32, 1)</span>, las dos en <span className="inline-code">torch.float32</span>,
                         y una pérdida que varió entre 0,678 y 0,765, porque el azar interviene en los pesos iniciales, en el
@@ -6400,8 +6393,7 @@ print(np.array_equal(p1, p2))                 # True: predict() no aumenta`} />
                         <p>
                             El contraste: en Keras, el factor se elige entre 1 − <em>lower</em> y 1 + <em>upper</em>, y cada píxel pasa a
                             (x − media) · factor + media, con la media de su canal{' '}
-                            <Cita k="keras_image_augmentation_layers" p="RandomContrast" />. Ejecutado con Keras 3.13.2 sobre 4 000
-                            imágenes: con un solo número, <span className="inline-code">RandomContrast(0.2)</span>, el factor quedó entre
+                            <Cita k="keras_image_augmentation_layers" p="RandomContrast" />. Ejecutado sobre 4 000 imágenes: con un solo número, <span className="inline-code">RandomContrast(0.2)</span>, el factor quedó entre
                             1,0 y 1,2, es decir, solo subió el contraste; con la pareja <span className="inline-code">(0.2, 0.2)</span>,
                             entre 0,8 y 1,2. En torchvision 0.29.2, <span className="inline-code">ColorJitter(contrast=0.2)</span> guardó el
                             intervalo de 0,8 a 1,2 (ejecutado). Por eso el bloque de Keras pasa la pareja. El volteo: PyTorch fija la
@@ -6410,13 +6402,11 @@ print(np.array_equal(p1, p2))                 # True: predict() no aumenta`} />
                             ejecuciones.
                         </p>
                         <p>
-                            Los dos bloques se ejecutaron tal cual, cada uno en un proceso nuevo y en CPU, con torchvision 0.29.2
-                            (PyTorch 2.14.1) y con Keras 3.13.2 (motor de TensorFlow 2.21.0, y también con el de PyTorch). El de PyTorch
+                            Los dos bloques se ejecutaron tal cual, en CPU, con las versiones de la nota de vigencia; el de Keras, con el motor de TensorFlow y también con el de PyTorch. El de PyTorch
                             imprime <span className="inline-code">torch.Size([3, 64, 64]) torch.float32</span>,{' '}
                             <span className="inline-code">False</span> y <span className="inline-code">True</span>: dos llamadas al
-                            aumento dieron imágenes distintas, y la transformación de validación, siempre la misma (igual con las semillas
-                            0 a 9). El de Keras imprimió <span className="inline-code">True</span>, <span className="inline-code">False</span>{' '}
-                            y <span className="inline-code">True</span> en cinco ejecuciones: con <span className="inline-code">training=False</span>{' '}
+                            aumento dieron imágenes distintas, y la transformación de validación, siempre la misma (igual con otras semillas). El de Keras imprimió <span className="inline-code">True</span>, <span className="inline-code">False</span>{' '}
+                            y <span className="inline-code">True</span> : con <span className="inline-code">training=False</span>{' '}
                             la capa devuelve la entrada sin cambios, con <span className="inline-code">training=True</span> la transforma, y
                             dos llamadas a <span className="inline-code">predict()</span> dan la misma salida.
                         </p>
@@ -6592,9 +6582,8 @@ print('exactitud en prueba:', round(float(exactitud), 3))`} />
                         también lo está. La documentación de <span className="inline-code">BCEWithLogitsLoss</span> pide que los
                         objetivos sean números entre 0 y 1 <Cita k="pytorch_nn" p="BCEWithLogitsLoss" />, y las mezcladas lo son.
                         Tomar la pareja dentro del lote es una elección de este bloque
-                        (criterio del curso). Ejecutado tal cual con PyTorch 2.14.1 en CPU (la rama con CUDA no se ejecutó: requiere
-                        una GPU con CUDA): exactitud en prueba de 0,99. Con las semillas
-                        0 a 9, la exactitud quedó entre 0,99 y 0,995 con α = 0,2; entre 0,98 y 1,00 sin mezcla (el mismo bloque con λ
+                        (criterio del curso). Ejecutado tal cual en CPU con las versiones de la nota de vigencia (la rama con CUDA no se ejecutó: requiere
+                        una GPU con CUDA): exactitud en prueba de 0,99. Con otras semillas, la exactitud quedó entre 0,99 y 0,995 con α = 0,2; entre 0,98 y 1,00 sin mezcla (el mismo bloque con λ
                         = 1), y entre 0,975 y 0,99 con α = 1. En este problema sintético, que el modelo resuelve casi sin errores, Mixup
                         no mejora nada que se pueda medir; las cifras de su artículo citadas arriba son de ImageNet, con redes ResNet de
                         50 y 101 capas.
@@ -6832,15 +6821,13 @@ print('exactitud en prueba:', round(float(exactitud), 3))`} />
                     <Box type="code" label="Lectura del código">
                         El primer bloque entrena el <span className="inline-code">ClasificadorAgua</span> como en el Capítulo 3.1 y guarda solo su{' '}
                         <span className="inline-code">state_dict</span>; el segundo vuelve a declarar la clase, carga los parámetros y
-                        apaga el abandono con <span className="inline-code">eval()</span>. Se ejecutaron tal cual con PyTorch 2.14.1 en
-                        CPU, cada uno en un proceso nuevo. <span className="inline-code">load_state_dict()</span> carga los
+                        apaga el abandono con <span className="inline-code">eval()</span>. Se ejecutaron tal cual en CPU con las versiones de la nota de vigencia, cada uno en un proceso nuevo. <span className="inline-code">load_state_dict()</span> carga los
                         parámetros en el modelo y no devuelve el modelo, sino un resumen de las claves que faltaron o sobraron: aquí,{' '}
                         <span className="inline-code">&lt;All keys matched successfully&gt;</span> (ejecutado). El <span className="inline-code">state_dict</span> tiene seis entradas, el peso
                         y el sesgo de cada una de las tres capas lineales (<span className="inline-code">red.0</span>,{' '}
                         <span className="inline-code">red.3</span> y <span className="inline-code">red.5</span>; los índices saltan porque{' '}
                         <span className="inline-code">ReLU</span> y <span className="inline-code">Dropout</span> no tienen parámetros). Los tres primeros <em>logits</em> de prueba, −7,62, 10,44 y −24,68, salieron
-                        idénticos en las dos sesiones, y la exactitud en prueba fue 0,995. Con las semillas 0 a 9, la sesión nueva
-                        reprodujo cada vez los mismos <em>logits</em>, y la exactitud quedó entre 0,985 y 1,00. El archivo ocupa 13 077
+                        idénticos en las dos sesiones, y la exactitud en prueba fue 0,995. Con otras semillas, la sesión nueva reprodujo cada vez los mismos <em>logits</em>, y la exactitud quedó entre 0,985 y 1,00. El archivo ocupa 13 077
                         bytes: los 2 433 parámetros, a 4 bytes cada uno, son 9 732 bytes, y el resto es la estructura del archivo. Para
                         cargar en la CPU un modelo entrenado en una GPU, el tutorial pide pasar el dispositivo a{' '}
                         <span className="inline-code">map_location</span>{' '}
@@ -7000,14 +6987,13 @@ print(np.abs(logits - logits_sm).max())`} />
                             arquitectura: la trae el archivo.
                         </p>
                         <p>
-                            Se ejecutaron tal cual con Keras 3.13.2 y TensorFlow 2.21.0 en CPU, cada uno en un proceso nuevo. El{' '}
+                            Se ejecutaron tal cual en CPU con las versiones de la nota de vigencia, cada uno en un proceso nuevo. El{' '}
                             <span className="inline-code">.keras</span> resultó ser un zip con{' '}
                             <span className="inline-code">config.json</span>, <span className="inline-code">metadata.json</span> y{' '}
                             <span className="inline-code">model.weights.h5</span>, y trajo el optimizador: al recargarlo, Adam llevaba 500
                             iteraciones (20 épocas de 25 lotes). En la sesión nueva, los tres primeros <em>logits</em> coincidieron con
                             los de la primera (−7,47, 12,54 y −21,31), la exactitud en prueba fue 0,995 y la diferencia máxima entre el
-                            modelo <span className="inline-code">.keras</span> y el SavedModel fue 0,0. Con las semillas 0 a 9, la
-                            exactitud quedó entre 0,99 y 1,00, y la diferencia fue siempre 0,0. Con{' '}
+                            modelo <span className="inline-code">.keras</span> y el SavedModel fue 0,0. Con otras semillas, la exactitud quedó entre 0,99 y 1,00, y la diferencia fue siempre 0,0. Con{' '}
                             <span className="inline-code">'serving_default'</span>, que este SavedModel también trae, la capa devolvió un
                             diccionario con la clave <span className="inline-code">output_0</span> en lugar de un tensor.
                         </p>
@@ -7087,7 +7073,7 @@ programa = torch.export.load('clasificador_agua.pt2')
 modulo = programa.module()
 print(modulo(torch.randn(7, 4)).shape)    # torch.Size([7, 1])`} />
                     <Box type="code" label="Lectura del código">
-                        Los dos bloques corrieron tal cual con PyTorch 2.14.1 en CPU, el segundo en un proceso nuevo en el que la
+                        Los dos bloques corrieron tal cual en CPU con las versiones de la nota de vigencia, el segundo en un proceso nuevo en el que la
                         clase <span className="inline-code">ClasificadorAgua</span> no estaba definida: cargó el programa y
                         devolvió una salida de forma (7, 1). El .pt2 ocupó unos 28 kB y se abrió como cualquier archivo zip: trae
                         los pesos en archivos aparte y el grafo en un JSON. Que se cargara sin la clase es una observación de esta
@@ -7250,8 +7236,7 @@ for nombre in sorted(os.listdir('despliegue')):
     print(nombre, os.path.getsize(os.path.join('despliegue', nombre)), 'bytes')`} />
                     <Box type="code" label="Lectura del código">
                         El bloque corrió tal cual, en un proceso nuevo y en CPU; la rama de la GPU no se ejecutó, porque requiere
-                        una GPU con CUDA. La exactitud en prueba fue 0,995 con la semilla del bloque, y entre 0,985 y 1,000 con
-                        las semillas 0 a 9. Lo primero que imprime el exportador confirma la vía: obtiene el grafo «with
+                        una GPU con CUDA. La exactitud en prueba fue 0,995 con la semilla del bloque, y entre 0,985 y 1,000 con otras semillas. Lo primero que imprime el exportador confirma la vía: obtiene el grafo «with
                         torch.export.export», que es la vía por defecto desde PyTorch 2.9 (Capítulo 3.1). La exportación con las
                         opciones por defecto dejó dos archivos: <span className="inline-code">agua_por_defecto.onnx</span>, de
                         unos 8,7 kB, y <span className="inline-code">agua_por_defecto.onnx.data</span>, de 9 216 bytes. En la firma de{' '}
@@ -7301,7 +7286,7 @@ torch.onnx.export(modelo, ejemplo, 'despliegue/agua_heredado.onnx',
 for nombre in sorted(os.listdir('despliegue')):
     print(nombre, os.path.getsize(os.path.join('despliegue', nombre)), 'bytes')`} />
                     <Box type="code" label="Lectura del código">
-                        Ejecutado con PyTorch 2.14.1, el bloque emitió un <span className="inline-code">DeprecationWarning</span>{' '}
+                        Ejecutado con las versiones de la nota de vigencia, el bloque emitió un <span className="inline-code">DeprecationWarning</span>{' '}
                         que dice que se está usando el exportador heredado, basado en TorchScript, y que desde PyTorch 2.9 el
                         exportador por defecto es el basado en <span className="inline-code">torch.export</span>. Dejó un solo
                         archivo, <span className="inline-code">agua_heredado.onnx</span>, de 10 550 bytes, aunque{' '}
@@ -7364,8 +7349,7 @@ print('Paridad con atol=1e-4:',
       np.allclose(logits_onnx(X_test), logits_torch(X_test), atol=1e-4))`} />
                     <Box type="code" label="Lectura del código">
                         Con la semilla del bloque 1, la mayor diferencia entre los <em>logits</em> fue 0 con una fila y 3,8 × 10<sup>−6</sup>{' '}
-                        con 7 y con 200 filas, y la clase coincidió en todas. Con las semillas 0 a 9 en el bloque 1, la mayor
-                        diferencia en las 200 filas estuvo entre 1,9 × 10<sup>−6</sup> y 3,8 × 10<sup>−6</sup>, con <em>logits</em> de
+                        con 7 y con 200 filas, y la clase coincidió en todas. Con otras semillas en el bloque 1, la mayor diferencia en las 200 filas estuvo entre 1,9 × 10<sup>−6</sup> y 3,8 × 10<sup>−6</sup>, con <em>logits</em> de
                         hasta 25 en valor absoluto, y la comprobación dio <span className="inline-code">True</span> siempre. Las
                         salidas no son idénticas, pero difieren en millonésimas. La documentación de Keras 3 advierte, en sus
                         preguntas frecuentes, que por la naturaleza de las implementaciones de coma flotante los resultados solo
@@ -7448,12 +7432,11 @@ for r in (ruta, dinamica, estatica):
           '; cambio de exactitud:', round(float(((z > 0) == y_test).mean() - exactitud_ref), 3))`} />
                     <Box type="code" label="Lectura del código">
                         Con la semilla del bloque 1, el archivo pasó de 12 541 bytes a 6 840 con la cuantización dinámica y a
-                        7 191 con la estática; con las semillas 0 a 9, los tamaños fueron los mismos (la estática, 7 191 o 7 200
+                        7 191 con la estática; con otras semillas, los tamaños fueron los mismos (la estática, 7 191 o 7 200
                         bytes). El conteo de operadores muestra que la cuantización alcanzó las tres capas lineales: en la
                         dinámica aparecen tres <span className="inline-code">MatMulInteger</span>, y en la estática, nodos{' '}
                         <span className="inline-code">QuantizeLinear</span> y <span className="inline-code">DequantizeLinear</span>{' '}
-                        alrededor de cada <span className="inline-code">Gemm</span>. Sobre las 200 filas de prueba, con las
-                        semillas 0 a 9, el error máximo en los <em>logits</em> estuvo entre 0,09 y 0,15 con la dinámica y entre 0,7 y 3,7
+                        alrededor de cada <span className="inline-code">Gemm</span>. Sobre las 200 filas de prueba, con otras semillas, el error máximo en los <em>logits</em> estuvo entre 0,09 y 0,15 con la dinámica y entre 0,7 y 3,7
                         con la estática; en la estática, ese máximo cayó siempre en <em>logits</em> lejanos de cero, de 12 a 25 en valor
                         absoluto. La clase cambió, con la dinámica, en 2 de las 200 filas en una de las diez semillas y en
                         ninguna en las otras nueve; con la estática, en hasta 2 filas. La exactitud en prueba de la dinámica fue
@@ -7580,17 +7563,14 @@ for nombre, funcion in candidatas.items():
     print(nombre, ': mediana', round(mediana, 1), 'µs; rango intercuartílico',
           round(q1, 1), 'a', round(q3, 1), 'µs')`} />
                     <Box type="code" label="Lectura del código">
-                        Ejecutado en dos tandas independientes de diez ejecuciones, cada una en un proceso nuevo, en la CPU del
-                        equipo de la sesión. Con una fila, las medianas fueron de alrededor de 12 µs en PyTorch, de alrededor
+                        Ejecutado en la CPU del equipo de la sesión, con las versiones de la nota de vigencia, en veinte ejecuciones. Con una fila, las medianas fueron de alrededor de 12 µs en PyTorch, de alrededor
                         de 4 µs en ONNX Runtime sin cuantizar, de 5 a 6 µs con la cuantización dinámica y de algo menos de 4 µs
                         con la estática. El orden fue el mismo en las veinte ejecuciones, y los rangos intercuartílicos, estrechos
                         al lado de las diferencias entre los casos. Con las 200 filas en una sola llamada (cambiando{' '}
-                        <span className="inline-code">una_fila</span> por <span className="inline-code">X_test</span>, cinco
-                        ejecuciones en cada tanda), alrededor de 22 µs en PyTorch, 18 µs en ONNX Runtime sin cuantizar, 35 µs
+                        <span className="inline-code">una_fila</span> por <span className="inline-code">X_test</span>), alrededor de 22 µs en PyTorch, 18 µs en ONNX Runtime sin cuantizar, 35 µs
                         con la dinámica y 12 µs con la estática. Sin fijar los hilos, ONNX Runtime sin cuantizar tardó con 200
                         filas de 24 a 30 µs, más que con un hilo; por eso el protocolo pide fijarlos y declararlos. En otra
-                        máquina, o en la misma en otro momento, las cifras serán otras; lo que se repitió en las dos tandas es el
-                        orden entre los casos.
+                        máquina, o en la misma en otro momento, las cifras serán otras; lo que se repitió es el orden entre los casos.
                     </Box>
                     <p>
                         Tres lecturas. Primera: con una fila, ONNX Runtime fue unas tres veces más rápido que PyTorch, y con
