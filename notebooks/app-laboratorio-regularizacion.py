@@ -1,7 +1,7 @@
 # =============================================================================
 #  Laboratorio Interactivo: Regularización, Estabilización y Diagnóstico
 #  Curso: Profundización I — Redes Neuronales / Deep Learning (USTA)
-#  Módulo 1 · Acompaña al Capítulo 5 (Regularización, Evaluación y Ética)
+#  Módulo 1 · Acompaña al Capítulo 5 (Ajuste, evaluación y ética)
 # -----------------------------------------------------------------------------
 #  INSTALACIÓN DE DEPENDENCIAS:
 #     pip install streamlit torch numpy matplotlib pandas scikit-learn
@@ -125,21 +125,23 @@ class MLP(nn.Module):
 #  3. ENTRENAMIENTO
 # =============================================================================
 def penalizacion_regularizacion(modelo, lambda_l1, lambda_l2):
-    """Suma manual de los términos L1 y L2 sobre los PESOS (no los sesgos).
+    """Suma manual de los términos L1 y L2 sobre los PESOS de las capas lineales.
 
-        L1 = λ1 · Σ |w|        -> empuja pesos a CERO (dispersión / sparsity)
-        L2 = λ2 · Σ w²         -> ATENÚA pesos grandes (shrinkage)
+    No entran los sesgos ni los parámetros γ y β de BatchNorm.
+
+        L1 = λ1 · Σ |w|        -> empuja pesos pequeños hacia CERO (dispersión)
+        L2 = λ2 · Σ w²         -> ATENÚA pesos grandes
+                                  (sin el factor ½ del Capítulo 5: λ2 equivale a 2λ)
     """
     l1 = torch.tensor(0.0, device=DEVICE)
     l2 = torch.tensor(0.0, device=DEVICE)
-    for nombre, p in modelo.named_parameters():
-        if "weight" in nombre:
-            l1 = l1 + p.abs().sum()
-            l2 = l2 + p.pow(2).sum()
+    for capa in list(modelo.lineales) + [modelo.salida]:
+        l1 = l1 + capa.weight.abs().sum()
+        l2 = l2 + capa.weight.pow(2).sum()
     return lambda_l1 * l1 + lambda_l2 * l2
 
 
-def precision(logits, y):
+def exactitud(logits, y):
     return (logits.argmax(dim=1) == y).float().mean().item()
 
 
@@ -147,10 +149,14 @@ def entrenar(modelo, datos, lr, epocas, lambda_l1, lambda_l2, batch_size,
              contenedor_progreso, contenedor_curvas):
     """Bucle de entrenamiento con registro de métricas y actualización en vivo.
 
-    Si `batch_size` es None se entrena en FULL-BATCH (todo el set por época);
-    en caso contrario se usan MINI-LOTES vía DataLoader. Los mini-lotes hacen
-    que BatchNorm calcule estadísticas distintas en cada paso —exactamente el
-    régimen donde la normalización por lotes muestra su efecto estabilizador—.
+    Si `batch_size` es None se entrena con el LOTE COMPLETO (todo el conjunto
+    por época); en caso contrario se usan MINILOTES vía DataLoader. Con
+    minilotes, BatchNorm calcula su media y su varianza con un lote distinto
+    en cada paso.
+
+    La penalización L1/L2 entra en la pérdida que se optimiza, pero las dos
+    curvas que se grafican son la pérdida de los datos (sin penalización),
+    para que entrenamiento y validación midan lo mismo.
     """
     X_tr, X_val, y_tr, y_val = datos
     optimizador = torch.optim.Adam(modelo.parameters(), lr=lr)
@@ -159,7 +165,7 @@ def entrenar(modelo, datos, lr, epocas, lambda_l1, lambda_l2, batch_size,
     historia = {"perdida_tr": [], "perdida_val": [],
                 "acc_tr": [], "acc_val": []}
 
-    # --- Preparación de los mini-lotes (o full-batch) ---
+    # --- Preparación de los minilotes (o lote completo) ---
     n = X_tr.shape[0]
     usar_minilotes = batch_size is not None and batch_size < n
     if usar_minilotes:
@@ -195,14 +201,13 @@ def entrenar(modelo, datos, lr, epocas, lambda_l1, lambda_l2, batch_size,
         with torch.no_grad():
             logits_tr = modelo(X_tr)
             logits_val = modelo(X_val)
-            perdida_tr = criterio(logits_tr, y_tr) \
-                + penalizacion_regularizacion(modelo, lambda_l1, lambda_l2)
+            perdida_tr = criterio(logits_tr, y_tr)
             perdida_val = criterio(logits_val, y_val)
 
             historia["perdida_tr"].append(perdida_tr.item())
             historia["perdida_val"].append(perdida_val.item())
-            historia["acc_tr"].append(precision(logits_tr, y_tr))
-            historia["acc_val"].append(precision(logits_val, y_val))
+            historia["acc_tr"].append(exactitud(logits_tr, y_tr))
+            historia["acc_val"].append(exactitud(logits_val, y_val))
 
         # ---- Refresco en vivo cada ~5% de las épocas ----
         if epoca % max(1, epocas // 20) == 0 or epoca == epocas - 1:
@@ -254,7 +259,7 @@ def figura_curvas(historia):
     ax1.plot(epocas, historia["perdida_tr"], label="Entrenamiento", color="#3D008D")
     ax1.plot(epocas, historia["perdida_val"], label="Validación",
              color="#ED1E79", linestyle="--")
-    ax1.set_title("Pérdida"); ax1.set_xlabel("Época")
+    ax1.set_title("Pérdida de los datos (sin penalización)"); ax1.set_xlabel("Época")
     ax1.legend(fontsize=8); ax1.grid(alpha=0.3)
 
     ax2.plot(epocas, historia["acc_tr"], label="Entrenamiento", color="#3D008D")
@@ -325,17 +330,20 @@ def diagnosticar(historia):
 
     if acc_tr < 0.80 and acc_val < 0.80:
         return ("warning", "🔶 SUBAJUSTE (underfitting)",
-                "Ambas precisiones son bajas: el modelo es demasiado simple o "
+                "Ambas exactitudes son bajas: el modelo es demasiado simple o "
                 "le falta entrenamiento. Prueba más capas/neuronas o más épocas, "
                 "y reduce la regularización.")
     if brecha > 0.12:
         return ("error", "🔴 SOBREAJUSTE (overfitting)",
                 "El modelo memoriza el entrenamiento pero generaliza mal "
-                f"(brecha de {brecha:.0%}). Sube L1/L2 o el Dropout, activa "
-                "BatchNorm o reduce la complejidad de la red.")
+                f"(brecha de {brecha:.0%}). Sube L1/L2 o el Dropout, entrena "
+                "menos épocas (parada temprana) o reduce la complejidad de la "
+                "red. BatchNorm no es un remedio del sobreajuste: atiende la "
+                "estabilidad del entrenamiento.")
     return ("success", "🟢 AJUSTE ADECUADO",
             f"Train y validación van parejas (brecha de {brecha:.0%}). "
-            "Buen punto de equilibrio sesgo-varianza.")
+            "Es una lectura sobre la validación, que aquí también sirve para "
+            "ajustar los controles: sin conjunto de prueba, es optimista.")
 
 
 # =============================================================================
@@ -360,27 +368,28 @@ with st.sidebar:
     activacion = st.selectbox("Activación", ["relu", "tanh"])
 
     st.header("🛡️ Regularización")
-    lambda_l1 = st.slider("Tasa L1 (dispersión)", 0.0, 0.05, 0.0, step=0.001,
+    lambda_l1 = st.slider("Coeficiente λ de L1 (dispersión)", 0.0, 0.05, 0.0, step=0.001,
                           format="%.3f")
-    lambda_l2 = st.slider("Tasa L2 (atenuación)", 0.0, 0.05, 0.0, step=0.001,
+    lambda_l2 = st.slider("Coeficiente λ de L2 (atenuación)", 0.0, 0.05, 0.0, step=0.001,
                           format="%.3f")
     p_dropout = st.slider("Probabilidad de Dropout", 0.0, 0.7, 0.0, step=0.05)
 
     st.header("⚡ Estabilización")
-    usar_bn = st.toggle("Batch Normalization", value=False)
+    usar_bn = st.toggle("Normalización por lotes (BatchNorm)", value=False)
 
     st.header("📈 Optimización")
     lr = st.select_slider("Tasa de aprendizaje",
                           options=[0.001, 0.003, 0.01, 0.03, 0.1], value=0.01)
     epocas = st.slider("Épocas", 50, 1000, 300, step=50)
-    # Tamaño de lote: mini-lotes hacen vívido el efecto de BatchNorm.
+    # Tamaño de lote: con minilotes, BatchNorm usa un lote distinto en cada paso.
     batch_opcion = st.select_slider(
         "Tamaño de lote (batch size)",
-        options=["8", "16", "32", "64", "128", "Full-batch"], value="32")
-    batch_size = None if batch_opcion == "Full-batch" else int(batch_opcion)
+        options=["8", "16", "32", "64", "128", "Lote completo"], value="32")
+    batch_size = None if batch_opcion == "Lote completo" else int(batch_opcion)
     if usar_bn and batch_size is None:
-        st.caption("💡 BatchNorm luce mejor con mini-lotes (p. ej. 16–32) que "
-                   "en Full-batch.")
+        st.caption("💡 Con lote completo, BatchNorm calcula su media y su "
+                   "varianza con todo el conjunto; con minilotes, con un lote "
+                   "distinto en cada paso.")
 
     entrenar_click = st.button("🚀 Entrenar red", use_container_width=True,
                                type="primary")
