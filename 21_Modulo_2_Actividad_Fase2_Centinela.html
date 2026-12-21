@@ -507,8 +507,8 @@
                         <p class="text-sm text-slate-700 mb-3">Un filtro (o <em>kernel</em>) \(K\) se desliza sobre la imagen \(I\); en cada posición calcula un producto punto que mide cuánto se parece la región a ese patrón:</p>
                         <div class="eq mb-3">$$ S(i,j) = (I * K)(i,j) = \sum_{m}\sum_{n} I(i+m,\, j+n)\, K(m,n) $$</div>
                         <p class="text-xs text-slate-500 mb-3"><i aria-hidden="true" class="fas fa-circle-info text-teal-600 mr-1"></i>Las librerías (PyTorch/Keras) implementan en realidad la <strong>correlación cruzada</strong> (no invierten el <em>kernel</em>); por convención se la llama convolución. La convolución estricta usaría \(I(i-m,\, j-n)\).</p>
-                        <p class="text-sm text-slate-700 mb-2">El tamaño del mapa de características de salida depende del tamaño de entrada \(W\), el tamaño del filtro \(K\), el relleno (<em>padding</em>) \(P\) y el paso (<em>stride</em>) \(S\):</p>
-                        <div class="eq">$$ O = \left\lfloor \dfrac{W - K + 2P}{S} \right\rfloor + 1 $$</div>
+                        <p class="text-sm text-slate-700 mb-2">El tamaño del mapa de características de salida depende del tamaño de entrada \(W\), el lado del filtro \(k\), el relleno (<em>padding</em>) \(p\) y el paso (<em>stride</em>) \(s\):</p>
+                        <div class="eq">$$ O = \left\lfloor \dfrac{W + 2p - k}{s} \right\rfloor + 1 $$</div>
                     </div>
                     <figure class="card p-5">
                         <svg viewBox="0 0 360 220" width="100%" class="svg-d" role="img" aria-labelledby="convTitle convDesc">
@@ -625,7 +625,7 @@ base.fc = nn.<span class="fn">Linear</span>(base.fc.in_features, n_clases)  <spa
                         <h3 class="font-bold text-primary mb-2">La recurrencia y su talón de Aquiles</h3>
                         <p class="text-sm text-slate-700 mb-3">Una RNN simple actualiza su estado oculto \(h_t\) combinando la entrada actual con la memoria previa:</p>
                         <div class="eq mb-3">$$ h_t = \tanh\!\left(W_{hh}\,h_{t-1} + W_{xh}\,x_t + b_h\right) $$</div>
-                        <p class="text-sm text-slate-700 mb-3">Al retropropagar a través de muchos pasos (BPTT), el gradiente se vuelve un <strong>producto de matrices jacobianas</strong>; si sus normas son menores que 1, decae exponencialmente y la red no aprende dependencias largas:</p>
+                        <p class="text-sm text-slate-700 mb-3">Al retropropagar a través de muchos pasos (BPTT), el gradiente se vuelve un <strong>producto de matrices jacobianas</strong>; si sus normas son menores que 1, decae exponencialmente y la señal que enseña las dependencias largas llega mucho más débil que la de las cortas:</p>
                         <div class="eq">$$ \dfrac{\partial h_t}{\partial h_k} = \prod_{\tau=k+1}^{t} \dfrac{\partial h_\tau}{\partial h_{\tau-1}} \;\xrightarrow[\;t-k \text{ grande}\;]{}\; 0 $$</div>
                     </div>
                     <figure class="card p-5">
