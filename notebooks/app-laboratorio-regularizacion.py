@@ -323,25 +323,55 @@ def figura_pesos(modelo, idx_capa):
 #  5. DIAGNÓSTICO AUTOMÁTICO DE LAS CURVAS
 # =============================================================================
 def diagnosticar(historia):
-    """Heurística simple para etiquetar el régimen de entrenamiento."""
+    """Heurística simple para etiquetar el régimen de entrenamiento.
+
+    Lee dos señales de sobreajuste: la brecha de exactitud entre
+    entrenamiento y validación, y la forma de las curvas de pérdida (la de
+    validación vuelve a subir desde su mínimo mientras la de entrenamiento
+    sigue bajando). Los umbrales (12 puntos de exactitud; pérdida de
+    validación 50 % y 0,10 por encima de su mínimo) son orientativos.
+    """
     acc_tr = np.mean(historia["acc_tr"][-5:])
     acc_val = np.mean(historia["acc_val"][-5:])
     brecha = acc_tr - acc_val
+
+    # Forma de las curvas de pérdida: mínimo de validación frente al final.
+    perdida_tr, perdida_val = historia["perdida_tr"], historia["perdida_val"]
+    i_min = int(np.argmin(perdida_val))
+    val_min, val_fin = perdida_val[i_min], np.mean(perdida_val[-5:])
+    tr_fin = np.mean(perdida_tr[-5:])
+    tr_baja = tr_fin < perdida_tr[i_min]
+    val_sube = tr_baja and val_fin > 1.50 * val_min and val_fin - val_min > 0.10
+    val_asoma = tr_baja and not val_sube and val_fin > 1.20 * val_min
 
     if acc_tr < 0.80 and acc_val < 0.80:
         return ("warning", "🔶 SUBAJUSTE (underfitting)",
                 "Ambas exactitudes son bajas: el modelo es demasiado simple o "
                 "le falta entrenamiento. Prueba más capas/neuronas o más épocas, "
                 "y reduce la regularización.")
-    if brecha > 0.12:
+    if brecha > 0.12 or val_sube:
+        if val_sube:
+            evidencia = (f"la pérdida de validación tocó su mínimo ({val_min:.2f}) "
+                         f"en la época {i_min + 1} y terminó en {val_fin:.2f}, "
+                         "mientras la de entrenamiento siguió bajando "
+                         f"(brecha de exactitud de {brecha:.0%})")
+        else:
+            evidencia = f"brecha de exactitud de {brecha:.0%}"
         return ("error", "🔴 SOBREAJUSTE (overfitting)",
-                "El modelo memoriza el entrenamiento pero generaliza mal "
-                f"(brecha de {brecha:.0%}). Sube L1/L2 o el Dropout, entrena "
+                "El modelo memoriza el entrenamiento pero generaliza mal: "
+                f"{evidencia}. Sube L1/L2 o el Dropout, entrena "
                 "menos épocas (parada temprana) o reduce la complejidad de la "
                 "red. BatchNorm no es un remedio del sobreajuste: atiende la "
                 "estabilidad del entrenamiento.")
+    if val_asoma:
+        lectura = (f"la pérdida de validación ya empezó a subir desde su mínimo "
+                   f"({val_min:.2f} en la época {i_min + 1}; termina en "
+                   f"{val_fin:.2f}): con más épocas puede aparecer el sobreajuste. ")
+    else:
+        lectura = "la pérdida de validación no se aleja de su mínimo. "
     return ("success", "🟢 AJUSTE ADECUADO",
-            f"Train y validación van parejas (brecha de {brecha:.0%}). "
+            f"Train y validación van parejas (brecha de {brecha:.0%}) y "
+            + lectura +
             "Es una lectura sobre la validación, que aquí también sirve para "
             "ajustar los controles: sin conjunto de prueba, es optimista.")
 
